@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<title>로또 플래너</title>
+<title>로또 × 윌리엄 플래너</title>
 <meta name="claude:search" content="혼자 쓰는 업무용 일정 앱입니다. 달력, 할 일, 정기 업무, 운동 체크, 가족 교대근무 패턴과 초과근무 기록을 한곳에서 관리합니다. 흰 스피츠 강아지 캐릭터가 곳곳에 나오고 일출·일몰에 맞춰 낮밤 화면이 바뀝니다. 플래너, 투두, 캘린더, 습관 트래커, 교대근무 달력.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <style>
@@ -455,6 +455,33 @@ aside{padding:1.2rem .8rem}
 }
 @media(max-width:400px){.tabbar button{font-size:.66rem}.qacts button{font-size:.76rem}.hero .pic{width:6.4rem}}
 
+
+/* ===== v3 윌리엄 스타일: 단순하고 크게 ===== */
+:root{--w3navy:#12263a;--w3teal:#0e7c7b;--w3amber:#f5c04e}
+body{font-size:1.05rem;line-height:1.65}
+.card{padding:1.15rem;border-radius:1.1rem}
+.w3hero{background:linear-gradient(135deg,var(--w3navy),var(--w3teal));color:#fff;border-radius:1.2rem;padding:1.3rem 1.2rem;box-shadow:0 10px 28px rgba(18,38,58,.25)}
+.w3hero h1{font-size:1.55rem;line-height:1.35}
+.w3grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.7rem}
+.w3tile{background:var(--cardsolid);border:1px solid var(--line);border-radius:1rem;padding:1rem;text-align:left;display:flex;flex-direction:column;gap:.25rem;min-height:6.2rem;box-shadow:var(--shadow)}
+.w3tile:active{transform:scale(.98)}
+.w3tile b{font-size:1.05rem}.w3tile small{color:var(--sub)}
+.w3cat{font-size:.75rem;font-weight:800;color:var(--w3teal);letter-spacing:.04em}
+.w3big{font-size:1.5rem;font-weight:850;margin:.2rem 0}
+.w3bar{height:.8rem;background:var(--soft);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:.5rem 0}
+.w3bar i{display:block;height:100%;background:linear-gradient(90deg,var(--w3teal),var(--w3amber));border-radius:99px;transition:width .4s}
+.w3form{display:grid;gap:.6rem;margin:.8rem 0}
+.w3chart{display:grid;grid-template-columns:5.5rem 1fr auto;align-items:center;gap:.6rem;margin:.35rem 0}
+.w3strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.2rem,1fr));gap:.45rem;margin:.6rem 0}
+.w3strip>div{background:var(--soft);border:1px solid var(--line);border-radius:.8rem;padding:.5rem .3rem;text-align:center;font-size:.85rem;display:flex;flex-direction:column;gap:.25rem}
+.w3strip>div.td{outline:2px solid var(--w3teal)}
+.w3strip b{border-radius:.5rem;padding:.15rem}
+.w3bars{display:flex;align-items:flex-end;gap:.5rem;height:8rem;margin:.8rem 0}
+.w3bars>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:.2rem;font-size:.8rem;color:var(--sub)}
+.w3bars i{width:70%;max-width:2.2rem;background:linear-gradient(180deg,var(--w3amber),var(--w3teal));border-radius:.5rem .5rem 0 0;min-height:4px}
+.w3home{display:flex;align-items:center;gap:1rem;background:linear-gradient(135deg,var(--w3navy),var(--w3teal));color:#fff;border-radius:1.2rem;padding:1.1rem 1.2rem;width:100%;text-align:left;margin:.8rem 0;box-shadow:0 10px 28px rgba(18,38,58,.25)}
+.w3home b{font-size:1.15rem}.w3home small{opacity:.85}
+@media(max-width:480px){.w3grid{grid-template-columns:1fr 1fr}.w3chart{grid-template-columns:4.5rem 1fr auto}}
 </style>
 </head>
 <body>
@@ -482,7 +509,7 @@ const FONTS=[['','기본 (프리텐다드)','"Pretendard Variable",Pretendard,-a
  ['hand','손글씨','"Gaegu","Apple SD Gothic Neo",sans-serif','Gaegu:wght@400;700'],
  ['mono','고정폭 (숫자 줄맞춤)','"Nanum Gothic Coding",ui-monospace,monospace','Nanum+Gothic+Coding:wght@400;700']];
 const PLACES={창원:[35.2279,128.6811],마산:[35.2131,128.5811],진해:[35.1333,128.7104],고성:[34.973,128.3223],김해:[35.2285,128.8894],양산:[35.335,129.0373],함안:[35.2725,128.4065],창녕:[35.5446,128.4924],밀양:[35.5038,128.7467],진주:[35.1798,128.1076],통영:[34.8544,128.4331],거제:[34.8806,128.6211],부산:[35.1796,129.0756],서울:[37.5665,126.978]};
-const DEFAULT_LABELS={app:'로또 플래너',home:'오늘',calendar:'달력',tasks:'할 일',money:'살림',focus:'집중',work:'근무',habits:'운동',settings:'설정',routines:'정기 업무',attend:'출퇴근',more:'더보기'};
+const DEFAULT_LABELS={app:'로또×윌리엄',tools:'도구함',home:'오늘',calendar:'달력',tasks:'할 일',money:'살림',focus:'집중',work:'근무',habits:'운동',settings:'설정',routines:'정기 업무',attend:'출퇴근',more:'더보기'};
 const DEFAULT_PREFS={showShift:true,showOvertime:true,showHolidays:true,showEvents:true,showTasks:true,showRoutines:true,showHabits:true,showCharacters:true,showPartners:true,showWeather:true,keepOcrText:false,showClock:true,dashFocus:false,dashAttend:true,accent:'pink',bg:'pastel',tabs:['home','calendar','tasks','money'],layoutVer:4,showPeek:true,style:'pro',focusSets:'25,50',breakSets:'5,15',stageNames:'할 일,작성 중,검토·결재,완료',workStart:'09:00',lunch:'12:00',lunchEnd:'13:00',off:'18:00',
  dashStats:false,dashToday:true,dashWork:true,dashHabits:false,dashRoutines:false,dashMatrix:false,notify:false,weekStart:0,theme:'light',
  size:1,font:'',bold:false,bigChk:false,lat:35.2279,lon:128.6811,place:'창원',labels:{}};
@@ -797,7 +824,7 @@ function lotto(mood='happy',prop=''){return lottoTag(PROP2TAG[prop]||MOOD2TAG[mo
 function lottoFace(){LK=LSTY[STYLE()]||LSTY.cute;return `<svg viewBox="-52 -66 104 104" aria-hidden="true" style="width:100%;height:100%">${head(0,0,'happy')}</svg>`}
 const logo=()=>`<span class="logo">${lottoFace()}</span>`;
 const PAW=`<svg viewBox="0 0 24 24" aria-hidden="true" class="paw"><ellipse cx="12" cy="15.5" rx="5" ry="4.2"/><circle cx="6" cy="9.5" r="2.2"/><circle cx="10" cy="6" r="2.2"/><circle cx="14" cy="6" r="2.2"/><circle cx="18" cy="9.5" r="2.2"/></svg>`;
-const IC={edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',attend:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4h3M9 2h6M19 5l1.5-1.5"/>',flag:'<path d="M5 21V4M5 4h12l-2.5 4 2.5 4H5"/>',money:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',focus:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',tasks:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/>',work:'<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/>',habits:'<path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',back:'<path d="M15 5l-7 7 7 7"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',move:'<path d="M4 12h16M14 6l6 6-6 6"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>'};
+const IC={edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',attend:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4h3M9 2h6M19 5l1.5-1.5"/>',flag:'<path d="M5 21V4M5 4h12l-2.5 4 2.5 4H5"/>',money:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',focus:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',tasks:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/>',work:'<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/>',habits:'<path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',back:'<path d="M15 5l-7 7 7 7"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',move:'<path d="M4 12h16M14 6l6 6-6 6"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',tools:'<path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18v3h3l5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/>'};
 const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 
 /* ================= 도구 ================= */
@@ -1028,7 +1055,7 @@ function quickParse(txt){
 const narrow=()=>matchMedia('(max-width:860px)').matches;
 const S={sel:null,view:'home',calMode:'month',cur:today(),taskTab:'today',cycle:'daily',taskView:'list',habit:null,otMonth:today().slice(0,7),atMonth:today().slice(0,7),dayOpen:null};
 let depth=0,dlgPushed=false,ignorePop=false;
-const ALL_VIEWS=['home','calendar','tasks','money','focus','attend','work','habits','settings','more'];let TAB_KEYS=['home','calendar','tasks','money','focus','work','habits'];const VIEW_KEYS=ALL_VIEWS;
+const ALL_VIEWS=['home','calendar','tasks','money','focus','attend','work','habits','tools','settings','more'];let TAB_KEYS=['home','calendar','tasks','money','focus','work','habits'];const VIEW_KEYS=ALL_VIEWS;
 const HIDDEN=()=>{const p=prefs();return p.easy?['attend','work','focus']:p.solo?['work']:[]};const showV=k=>!HIDDEN().includes(k);
 const tabsOf=()=>{const t=(prefs().tabs||[]).filter(k=>ALL_VIEWS.includes(k)&&k!=='more'&&showV(k));return t.length?t:['home','calendar','tasks','money']};
 function go(v){if(dlg.open)dlg.close();S.pick=null;if(v===S.view){render();window.scrollTo(0,0);return}S.view=v;depth++;history.pushState({v},'','#'+v);render();window.scrollTo(0,0)}
@@ -1168,6 +1195,7 @@ function vHome(){
  let h=`<section class="hero" data-act="nextMsg" style="cursor:pointer" title="눌러서 다른 말 보기"><div><p class="small" style="font-weight:700;margin:0">${fmtDate(t)} · ${greet}</p><h1 class="msg">${esc(MG.text)}</h1><p class="small">할 일 ${todays.length-done}개 남음${late.length?` · 기한 지남 ${late.length}개`:''}</p>
   ${sun?`<div class="suninfo"><span>🌅 일출 ${hm(sun.rise)}</span><span>🌇 일몰 ${hm(sun.set)}</span><button class="locbtn" data-act="locRefresh" title="현재 위치로 새로고침">📍 ${esc(p.place)} ↻</button>${WX?`<span class="wxtime">${hm(new Date(WX.at))} 기준</span>`:''}</div>`:''}${wxLine()}</div>${chars()?`<div class="pic">${lottoTag(MG.tag,new Date().getDate()+msgOff)}</div>`:''}</section>
  <form class="quick" id="quickForm"><button type="button" class="btn addplus" data-act="addSheet" aria-label="여러 가지 기록하기">＋</button><input id="quickIn" placeholder="내일 3시 회의 · 금요일 공문 회신 !" autocomplete="off" aria-label="빠른 입력: 시간을 쓰면 일정, 없으면 할 일"><button type="button" class="btn addplus" data-act="voice" aria-label="말로 입력">${icon('mic')}</button><button class="btn pri">추가</button></form><div class="qacts"><button data-act="newTask" data-day="${t}">${icon('tasks')}할 일</button><button data-act="newEvent" data-day="${t}">${icon('calendar')}일정</button><button data-act="newTx">${icon('money')}지출</button><button data-go="focus">${icon('focus')}집중</button></div>`;
+ h+=`<button class="w3home" data-go="tools"><span style="flex:1"><b>윌리엄 도구함</b><br><small>새 기능 30개 · 연가, 로또 기록, 예산 알림…</small></span><span style="font-size:1.6rem">›</span></button>`;
  if(p.dashStats){const me=otMonth(t.slice(0,7),'나').reduce((a,b)=>a+(+b.hours||0),0);h+=`<div class="stats"><div class="stat"><b>${pct}%</b><span>오늘 완료 ${done}/${todays.length}</span><div class="bar"><i style="width:${pct}%"></i></div></div>
   <div class="stat"><b style="color:${late.length?'var(--bad)':'inherit'}">${late.length}</b><span>기한 지난 일</span></div>
   <div class="stat"><b>${weekDue}</b><span>이번 주 마감</span></div>
@@ -1468,8 +1496,8 @@ async function openWidget(){
 }
 /* ================= 더보기: 기능을 묶음으로 ================= */
 let migrateLayout=false;
-const GROUPS=[['매일',['home','calendar','tasks']],['일·근무',['attend','work','focus']],['생활',['money','habits']],['앱',['settings']]];
-const VDESC={home:'오늘 할 일·일정·날씨',calendar:'일정과 근무를 달력으로',tasks:'할 일·보드·정기 업무',money:'가계부·영수증·예산',focus:'25분 집중·주간 통계',attend:'출근·퇴근 기록·월 보고서',work:'초과근무·수당·근무 패턴',habits:'운동·산책 체크',settings:'색·글씨·계정·백업'};
+const GROUPS=[['매일',['home','calendar','tasks']],['일·근무',['attend','work','focus']],['생활',['money','habits']],['윌리엄',['tools']],['앱',['settings']]];
+const VDESC={home:'오늘 할 일·일정·날씨',calendar:'일정과 근무를 달력으로',tasks:'할 일·보드·정기 업무',money:'가계부·영수증·예산',focus:'25분 집중·주간 통계',attend:'출근·퇴근 기록·월 보고서',work:'초과근무·수당·근무 패턴',habits:'운동·산책 체크',settings:'색·글씨·계정·백업',tools:'새 기능 30개 모음'};
 const VPOSE={home:['happy','sun'],calendar:['happy','star'],tasks:['happy','note'],money:['wink','coin'],focus:['happy','cup'],attend:['happy','timer'],work:['happy','board'],habits:['happy','dumbbell'],settings:['happy','flower']};
 function vMore(){
  const tabs=tabsOf();
@@ -2198,7 +2226,208 @@ async function scanReceipt(file){
  });
 }
 
-const VIEWS={more:vMore,attend:vAttend,money:vMoney,home:vHome,calendar:vCalendar,tasks:vTasks,focus:vFocus,work:vWork,habits:vHabits,settings:vSettings};
+
+/* ================= 윌리엄 도구함 (v3 새 기능 30개) ================= */
+const W3KEY='lotto-w3';
+let W3={};try{W3=JSON.parse(localStorage.getItem(W3KEY)||'{}')}catch(e){W3={}}
+const w3save=()=>{try{localStorage.setItem(W3KEY,JSON.stringify(W3))}catch(e){}};
+const w3get=(k,d)=>W3[k]??d;
+const w3set=(k,v)=>{W3[k]=v;w3save()};
+const w3list=k=>w3get(k,[]);
+const w3add=(k,it)=>{const a=w3list(k);a.unshift({id:uid(),date:today(),...it});w3set(k,a)};
+const w3del=(k,id)=>w3set(k,w3list(k).filter(x=>x.id!==id));
+let w3tool=null,w3q='',w3cat='전체',w3wx=null,w3dust=null,w3quoteOff=0;
+const W3TOOLS=[
+ ['otGoal','근무','초과근무 목표 게이지','이번 달 목표까지 얼마나 왔는지'],
+ ['leave','근무','연가 잔여 계산기','남은 연가와 소멸 경고'],
+ ['wifeShift','근무','아내 근무 한눈에','앞으로 14일 교대근무'],
+ ['template','근무','반복 업무 템플릿','자주 쓰는 업무를 한 번에 등록'],
+ ['expiry','근무','문서 만료 알림','자격증·보험 만료 D-day'],
+ ['budget','돈','예산 알림','이번 달 지출이 예산에 닿으면 경고'],
+ ['catchart','돈','카테고리 차트','어디에 제일 많이 썼는지'],
+ ['fixed','돈','고정비 자동 등록','매달 나가는 돈과 납부 체크'],
+ ['saving','돈','저축 목표','목표 금액까지 게이지'],
+ ['car','돈','차량 정비·주유','주유 기록과 연비 계산'],
+ ['dog','생활','로또 돌봄 기록','산책·밥·병원 기록'],
+ ['shop','생활','장보기 목록','체크하고 목록 복사해 공유'],
+ ['anniv','생활','기념일 카운트다운','중요한 날까지 며칠'],
+ ['memo','생활','메모·스크랩','떠오른 생각 바로 저장'],
+ ['weather','생활','창원 마산 날씨','오늘·내일 날씨 한눈에'],
+ ['dust','생활','미세먼지','마산 공기질 확인'],
+ ['quote','생활','오늘의 한마디','윌리엄이 건네는 한마디'],
+ ['water','건강','물 마시기','오늘 몇 잔 마셨는지'],
+ ['med','건강','약 알림','먹을 약과 오늘 복용 체크'],
+ ['workout','건강','운동 기록 그래프','최근 7일 운동 시간'],
+ ['weight','건강','체중 그래프','체중 변화 추이'],
+ ['sleep','건강','수면 기록','잠든 시간과 평균 수면'],
+ ['mood','건강','기분 기록','오늘 기분 점수와 그래프'],
+ ['streak','성장','습관 스트릭·뱃지','연속 실천과 뱃지 모으기'],
+ ['focusStat','성장','집중 통계','이번 주 집중 시간'],
+ ['matrix','성장','우선순위 매트릭스','중요·급함으로 나눠 보기'],
+ ['book','성장','독서 기록','읽은 페이지 진행률'],
+ ['movie','성장','영화·드라마 기록','본 작품과 별점'],
+ ['gratitude','성장','감사 일기','오늘 감사한 일 세 가지'],
+ ['backup','앱','백업 내보내기·가져오기','기록을 파일 하나로 보관'],
+];
+const w3bar=(pct,color)=>`<div class="w3bar"><i style="width:${Math.max(0,Math.min(100,pct))}%;${color?`background:${color}`:''}"></i></div>`;
+const w3row=(it,extra='')=>`<div class="item"><div class="t"><span class="tt">${esc(it.t)}</span><div class="meta"><span>${fmtDate(it.date)}</span>${extra}</div></div><div class="acts"><button class="ib" data-wact="del" data-k="${it._k}" data-id="${it.id}" aria-label="삭제">${icon('trash')}</button></div></div>`;
+const w3form=(fields,btn='추가')=>`<form class="w3form" data-wform>${fields}<button class="btn pri">${btn}</button></form>`;
+const w3in=(name,ph,type='text',val='')=>`<label class="f">${ph}<input name="${name}" type="${type}" ${type==='number'?'inputmode="decimal" step="any"':''} value="${esc(val)}" placeholder="${ph}"></label>`;
+function vTools(){
+ if(w3tool)return w3toolView(w3tool);
+ const cats=['전체',...new Set(W3TOOLS.map(x=>x[1]))];
+ const list=W3TOOLS.filter(([k,c,t,d])=>(w3cat==='전체'||c===w3cat)&&(!w3q||(t+d).includes(w3q)));
+ return `<section class="w3hero"><p class="small" style="margin:0;font-weight:800">윌리엄 도구함</p><h1 style="margin:.2rem 0">필요한 것만 골라 쓰세요</h1><p class="small" style="margin:0">새 기능 ${W3TOOLS.length}개가 여기 모여 있어요. 홈은 단순하게, 도구는 여기에요.</p></section>
+ <input id="w3search" placeholder="기능 검색 (예: 연가, 로또, 예산)" value="${esc(w3q)}" aria-label="기능 검색" style="margin:.8rem 0">
+ <div class="chips" style="margin-bottom:.8rem">${cats.map(c=>`<button class="chip" data-wact="cat" data-v="${c}" aria-pressed="${w3cat===c}">${c}</button>`).join('')}</div>
+ <div class="w3grid">${list.map(([k,c,t,d])=>`<button class="w3tile" data-wact="open" data-v="${k}"><span class="w3cat">${c}</span><b>${t}</b><small>${d}</small></button>`).join('')||'<p class="muted">찾는 기능이 없어요.</p>'}</div>
+ <div class="card" style="margin-top:1rem"><div class="row"><div style="flex:1"><b>다크모드 자동</b><p class="small muted" style="margin:.2rem 0 0">밤 7시부터 아침 7시까지 어둡게 바꿔요.</p></div><button class="btn ${w3get('darkAuto')?'pri':''}" data-wact="darkAuto">${w3get('darkAuto')?'켜짐':'꺼짐'}</button></div></div>`;
+}
+function w3toolView(k){
+ const meta=W3TOOLS.find(x=>x[0]===k);
+ return `<button class="btn ghost sm" data-wact="back">‹ 도구함으로</button><section class="w3hero" style="margin-top:.5rem"><p class="small" style="margin:0;font-weight:800">${meta[1]}</p><h1 style="margin:.2rem 0">${meta[2]}</h1><p class="small" style="margin:0">${meta[3]}</p></section><div class="card" style="margin-top:.8rem">${W3VIEW[k]()}</div>`;
+}
+const W3VIEW={
+ otGoal(){const ym=today().slice(0,7);let r;try{r=payCalc(ym)}catch(e){r={otH:0,total:0}}
+  const goal=+w3get('otGoalH',57),pct=goal?r.otH/goal*100:0;
+  return `<p class="w3big">이번 달 초과근무 ${r.otH}시간</p><p class="muted">목표 ${goal}시간 중 ${Math.round(pct)}% · 예상 수당 ${won(r.total)}</p>${w3bar(pct)}<p class="small muted">${r.otH>=goal?'목표를 채웠어요. 이제 쉬어도 돼요.':`목표까지 ${Math.round((goal-r.otH)*10)/10}시간 남았어요.`}</p>${w3form(w3in('goal','월 목표 시간','number',goal),'목표 저장')}`},
+ leave(){const total=+w3get('leaveTotal',21),used=+w3get('leaveUsed',0),left=total-used;
+  const m=new Date().getMonth()+1;
+  return `<p class="w3big">남은 연가 ${left}일</p><p class="muted">올해 ${total}일 중 ${used}일 사용</p>${w3bar(total?used/total*100:0,'#f08c00')}${left>0&&m>=10?`<p class="small" style="color:var(--bad);font-weight:800">연말이 가까워요. 남은 ${left}일, 소멸 전에 계획하세요.</p>`:''}${w3form(w3in('total','올해 연가 일수','number',total)+w3in('used','사용한 일수','number',used),'저장')}`},
+ wifeShift(){if(prefs().solo)return '<p class="muted">솔로 모드에서는 아내 근무를 숨겨요. 설정에서 부부 모드로 바꾸면 보여요.</p>';
+  const days=[...Array(14)].map((_,i)=>ymd(addDays(new Date(),i)));
+  return `<div class="w3strip">${days.map(d=>{const s=shiftOn(d,'아내');return `<div class="${d===today()?'td':''}">${fmtDate(d).split(' ')[1]}<b style="${s?`background:${esc(s.color)};color:${textOn(s.color)}`:''}">${s?esc(s.label):'휴무'}</b></div>`}).join('')}</div><p class="small muted">근무 패턴은 근무 화면에서 바꿀 수 있어요.</p>`},
+ template(){const a=w3list('templates');
+  return `${w3form(w3in('t','템플릿 이름 (예: 월간 보고)')+w3in('items','세부 항목, 쉼표로 구분'),'템플릿 저장')}<div class="list">${a.map(x=>`<div class="item"><div class="t"><span class="tt">${esc(x.t)}</span><div class="meta"><span>${esc(x.items||'')}</span></div></div><div class="acts"><button class="btn sm pri" data-wact="tplUse" data-id="${x.id}">할 일로 등록</button><button class="ib" data-wact="del" data-k="templates" data-id="${x.id}" aria-label="삭제">${icon('trash')}</button></div></div>`).join('')||'<p class="muted">아직 템플릿이 없어요.</p>'}</div>`},
+ expiry(){const a=w3list('expiry').slice().sort((x,y)=>x.date<y.date?-1:1);
+  return `${w3form(w3in('t','이름 (예: 운전면허, 보험)')+w3in('date','만료일','date'),'추가')}<div class="list">${a.map(x=>{const d=diffDays(today(),x.date);return `<div class="item"><div class="t"><span class="tt">${esc(x.t)}</span><div class="meta"><span>${fmtDate(x.date)}</span><span style="font-weight:800;color:${d<0?'var(--bad)':d<=30?'var(--warn)':'var(--ok)'}">${d<0?`${-d}일 지남`:d===0?'오늘 만료':`D-${d}`}</span></div></div><div class="acts"><button class="ib" data-wact="del" data-k="expiry" data-id="${x.id}" aria-label="삭제">${icon('trash')}</button></div></div>`}).join('')||'<p class="muted">등록된 만료일이 없어요.</p>'}</div>`},
+ budget(){const ym=today().slice(0,7);const spent=DB.money_txns.filter(x=>(x.date||'').startsWith(ym)&&(+x.amount)<0).reduce((a,x)=>a-Math.min(0,+x.amount),0);
+  const bud=+w3get('budget',1000000),pct=bud?spent/bud*100:0;
+  return `<p class="w3big">이번 달 지출 ${won(spent)}</p><p class="muted">예산 ${won(bud)} 중 ${Math.round(pct)}%</p>${w3bar(pct,pct>=100?'var(--bad)':pct>=80?'#f08c00':'')}${pct>=100?'<p class="small" style="color:var(--bad);font-weight:800">예산을 넘었어요.</p>':pct>=80?'<p class="small" style="color:var(--warn);font-weight:800">예산의 80%를 넘었어요. 조심하세요.</p>':''}${w3form(w3in('budget','월 예산 (원)','number',bud),'예산 저장')}<p class="small muted">지출은 살림 화면 기록을 자동으로 합산해요.</p>`},
+ catchart(){const ym=today().slice(0,7);const map={};
+  DB.money_txns.filter(x=>(x.date||'').startsWith(ym)&&(+x.amount)<0).forEach(x=>{const c=DB.money_cats.find(c=>c.id===x.cat_id);const n=c?c.name:(x.cat||'기타');map[n]=(map[n]||0)-(+x.amount)});
+  const rows=Object.entries(map).sort((a,b)=>b[1]-a[1]);const max=rows[0]?.[1]||1;
+  return rows.length?rows.map(([n,v])=>`<div class="w3chart"><span>${esc(n)}</span>${w3bar(v/max*100)}<b>${won(v)}</b></div>`).join(''):'<p class="muted">이번 달 지출 기록이 없어요. 살림 화면에서 지출을 적으면 차트가 나와요.</p>'},
+ fixed(){const a=w3list('fixed');const ym=today().slice(0,7);const paid=w3get('fixedPaid',{});
+  const sum=a.reduce((s,x)=>s+(+x.amount||0),0);
+  return `<p class="w3big">매달 고정비 ${won(sum)}</p>${w3form(w3in('t','이름 (예: 통신비)')+w3in('amount','금액 (원)','number')+w3in('day','납부일 (1~31)','number'),'고정비 추가')}<div class="list">${a.map(x=>{const on=paid[ym+':'+x.id];return `<div class="item"><input type="checkbox" class="chk" data-wcheck="fixed" data-id="${x.id}" ${on?'checked':''} aria-label="이번 달 납부"><div class="t"><span class="tt">${esc(x.t)}</span><div class="meta"><span>매달 ${x.day||1}일 · ${won(x.amount)}</span>${on?'<span>납부 완료</span>':''}</div></div><div class="acts"><button class="ib" data-wact="del" data-k="fixed" data-id="${x.id}" aria-label="삭제">${icon('trash')}</button></div></div>`}).join('')||'<p class="muted">고정비가 없어요.</p>'}</div>`},
+ saving(){const goal=+w3get('saveGoal',1000000),cur=+w3get('saveCur',0),pct=goal?cur/goal*100:0;
+  return `<p class="w3big">${won(cur)} 모았어요</p><p class="muted">목표 ${won(goal)} · ${Math.round(pct)}%</p>${w3bar(pct,'#0e7c7b')}${w3form(w3in('goal','목표 금액 (원)','number',goal)+w3in('cur','지금까지 모은 금액 (원)','number',cur),'저장')}`},
+ car(){const a=w3list('car');const fuels=a.filter(x=>x.kind==='주유'&&+x.km>0).sort((x,y)=>x.km-y.km);
+  let eff='';if(fuels.length>=2){const last=fuels[fuels.length-1],prev=fuels[fuels.length-2];const d=last.km-prev.km;if(d>0&&+last.liter>0)eff=`최근 연비 약 ${(d/last.liter).toFixed(1)}km/L`}
+  return `${eff?`<p class="w3big">${eff}</p>`:''}${w3form(`<label class="f">종류<select name="kind"><option>주유</option><option>정비</option><option>세차</option><option>검사</option></select></label>`+w3in('amount','금액 (원)','number')+w3in('km','주행거리 km','number')+w3in('liter','주유량 L (주유일 때)','number'),'기록 추가')}<div class="list">${a.map(x=>w3row({...x,t:`${x.kind} · ${won(x.amount)}`,_k:'car'},`<span>${x.km?Number(x.km).toLocaleString()+'km':''}</span>`)).join('')||'<p class="muted">차량 기록이 없어요.</p>'}</div>`},
+ dog(){const a=w3list('dog');const t=today();const cnt=k=>a.filter(x=>x.date===t&&x.kind===k).length;
+  return `<p class="w3big">오늘 산책 ${cnt('산책')}번 · 밥 ${cnt('밥')}번</p><div class="qacts" style="margin:.6rem 0">${['산책','밥','간식','병원','목욕'].map(k=>`<button data-wact="dogAdd" data-v="${k}">${k} 기록</button>`).join('')}</div><div class="list">${a.slice(0,10).map(x=>w3row({...x,t:`로또 ${x.kind}`,_k:'dog'})).join('')||'<p class="muted">아직 기록이 없어요. 산책 다녀오면 눌러 주세요.</p>'}</div>`},
+ shop(){const a=w3list('shop');
+  return `${w3form(w3in('t','살 것 (예: 우유)'),'장보기 추가')}<div class="list">${a.map(x=>`<div class="item ${x.done?'done':''}"><input type="checkbox" class="chk" data-wcheck="shop" data-id="${x.id}" ${x.done?'checked':''} aria-label="샀어요"><div class="t"><span class="tt">${esc(x.t)}</span></div><div class="acts"><button class="ib" data-wact="del" data-k="shop" data-id="${x.id}" aria-label="삭제">${icon('trash')}</button></div></div>`).join('')||'<p class="muted">장보기 목록이 비었어요.</p>'}</div>${a.length?'<button class="btn" data-wact="shopCopy">목록 복사해서 공유하기</button>':''}`},
+ anniv(){const a=w3list('anniv').map(x=>{let d=x.date;const thisY=today().slice(0,4)+d.slice(4);const next=diffDays(today(),thisY)>=0?thisY:(+today().slice(0,4)+1)+d.slice(4);return{...x,next,dd:diffDays(today(),next)}}).sort((x,y)=>x.dd-y.dd);
+  return `${w3form(w3in('t','기념일 이름')+w3in('date','날짜','date'),'기념일 추가')}<div class="list">${a.map(x=>`<div class="item"><div class="t"><span class="tt">${esc(x.t)}</span><div class="meta"><span>${fmtDate(x.next)}</span><span style="font-weight:800">${x.dd===0?'오늘!':`D-${x.dd}`}</span></div></div><div class="acts"><button class="ib" data-wact="del" data-k="anniv" data-id="${x.id}" aria-label="삭제">${icon('trash')}</button></div></div>`).join('')||'<p class="muted">기념일을 추가해 보세요.</p>'}</div>`},
+ memo(){const a=w3list('memo');
+  return `${w3form(`<label class="f">메모<textarea name="t" rows="3" placeholder="떠오른 생각을 적어 두세요"></textarea></label>`,'메모 저장')}<div class="list">${a.map(x=>w3row({...x,_k:'memo'})).join('')||'<p class="muted">메모가 없어요.</p>'}</div>`},
+ weather(){if(!w3wx){w3fetchWx();return '<p class="muted">창원 마산 날씨를 불러오는 중이에요…</p>'}
+  if(w3wx.err)return `<p class="muted">날씨를 불러오지 못했어요.</p><button class="btn" data-wact="wxRetry">다시 불러오기</button>`;
+  const c=w3wx.cur,d=w3wx.daily;
+  return `<p class="w3big">지금 ${Math.round(c.temperature_2m)}°</p><p class="muted">창원 마산 · 체감 ${Math.round(c.apparent_temperature)}° · 습도 ${c.relative_humidity_2m}%</p><div class="w3strip">${d.time.slice(0,5).map((day,i)=>`<div class="${i===0?'td':''}">${i===0?'오늘':fmtDate(day).split(' ')[1]}<b>${Math.round(d.temperature_2m_min[i])}°/${Math.round(d.temperature_2m_max[i])}°</b><small>비 ${d.precipitation_probability_max[i]??0}%</small></div>`).join('')}</div>`},
+ dust(){if(!w3dust){w3fetchDust();return '<p class="muted">마산 미세먼지를 불러오는 중이에요…</p>'}
+  if(w3dust.err)return `<p class="muted">미세먼지를 불러오지 못했어요.</p><button class="btn" data-wact="dustRetry">다시 불러오기</button>`;
+  const pm=w3dust.pm2_5,pm10=w3dust.pm10;const grade=v=>v<=15?'좋음':v<=35?'보통':v<=75?'나쁨':'매우 나쁨';
+  return `<p class="w3big">초미세먼지 ${Math.round(pm)} · ${grade(pm)}</p><p class="muted">미세먼지(PM10) ${Math.round(pm10)}㎍/㎥ · 창원 마산 기준</p>${pm>35?'<p class="small" style="font-weight:800;color:var(--warn)">마스크 챙기세요. 로또 산책은 짧게요.</p>':'<p class="small muted">산책하기 괜찮은 공기예요.</p>'}`},
+ quote(){const qs=['오늘도 무사히, 그게 제일 큰 성과예요.','하나만 끝내도 충분한 하루예요.','쉬는 것도 근무의 일부예요.','로또랑 산책 한 번이면 머리가 맑아져요.','급한 일보다 중요한 일을 먼저요.','물 한 잔 마시고 다시 시작해요.','어제보다 조금만 나으면 돼요.','퇴근 후엔 일 생각 금지예요.','기록하면 걱정이 절반으로 줄어요.','오늘의 나에게 박수 한 번 쳐 주세요.'];
+  const i=(new Date().getDate()+w3quoteOff)%qs.length;
+  return `<p class="w3big" style="line-height:1.5">“${qs[i]}”</p><p class="muted">— 윌리엄</p><button class="btn pri" data-wact="quoteNext">다른 한마디</button>`},
+ water(){const t=today();const cups=w3get('water',{})[t]||0;const goal=+w3get('waterGoal',8);
+  return `<p class="w3big">오늘 ${cups}잔 / ${goal}잔</p>${w3bar(goal?cups/goal*100:0,'#2f6fbf')}<div class="row" style="margin-top:.6rem"><button class="btn pri" data-wact="waterAdd">한 잔 마셨어요</button><button class="btn" data-wact="waterUndo">되돌리기</button></div>${w3form(w3in('goal','하루 목표 잔 수','number',goal),'목표 저장')}`},
+ med(){const a=w3list('med');const t=today();const taken=w3get('medTaken',{});
+  return `${w3form(w3in('t','약 이름')+w3in('time','먹는 시간','time'),'약 추가')}<div class="list">${a.map(x=>{const on=taken[t+':'+x.id];return `<div class="item"><input type="checkbox" class="chk" data-wcheck="med" data-id="${x.id}" ${on?'checked':''} aria-label="오늘 복용"><div class="t"><span class="tt">${esc(x.t)}</span><div class="meta"><span>${esc(x.time||'시간 미정')}</span>${on?'<span>오늘 먹었어요</span>':''}</div></div><div class="acts"><button class="ib" data-wact="del" data-k="med" data-id="${x.id}" aria-label="삭제">${icon('trash')}</button></div></div>`}).join('')||'<p class="muted">등록된 약이 없어요.</p>'}</div>`},
+ workout(){const a=w3list('workout');const days=[...Array(7)].map((_,i)=>ymd(addDays(new Date(),i-6)));
+  const mins=d=>a.filter(x=>x.date===d).reduce((s,x)=>s+(+x.min||0),0);const max=Math.max(30,...days.map(mins));
+  return `<div class="w3bars">${days.map(d=>`<div><i style="height:${Math.max(4,mins(d)/max*100)}%"></i><span>${DOW[parse(d).getDay()]}</span><small>${mins(d)}분</small></div>`).join('')}</div>${w3form(w3in('kind','운동 종류 (예: 헬스, 러닝)')+w3in('min','시간 (분)','number'),'운동 기록')}<div class="list">${a.slice(0,7).map(x=>w3row({...x,t:`${x.kind} ${x.min}분`,_k:'workout'})).join('')}</div>`},
+ weight(){const a=w3list('weight').slice().sort((x,y)=>x.date<y.date?-1:1);const last=a[a.length-1];
+  const vals=a.slice(-10);const min=Math.min(...vals.map(x=>+x.kg),999),max=Math.max(...vals.map(x=>+x.kg),0);
+  return `${last?`<p class="w3big">최근 ${last.kg}kg</p>`:''}${vals.length?`<div class="w3bars">${vals.map(x=>`<div><i style="height:${max>min?20+(x.kg-min)/(max-min)*80:60}%"></i><span>${x.date.slice(5)}</span><small>${x.kg}</small></div>`).join('')}</div>`:''}${w3form(w3in('kg','오늘 체중 kg','number'),'체중 기록')}`},
+ sleep(){const a=w3list('sleep');const avg=a.length?(a.reduce((s,x)=>s+(+x.hours||0),0)/a.length).toFixed(1):0;
+  return `<p class="w3big">평균 수면 ${avg}시간</p>${w3form(w3in('start','잠든 시간','time')+w3in('end','일어난 시간','time'),'수면 기록')}<div class="list">${a.slice(0,7).map(x=>w3row({...x,t:`${x.start} → ${x.end} · ${x.hours}시간`,_k:'sleep'})).join('')||'<p class="muted">수면 기록이 없어요.</p>'}</div>`},
+ mood(){const a=w3list('mood');const faces=['😖','😐','🙂','😊','🤩'];const t=today();const cur=a.find(x=>x.date===t);
+  const days=[...Array(7)].map((_,i)=>ymd(addDays(new Date(),i-6)));
+  return `<p class="w3big">오늘 기분은 어때요?</p><div class="qacts">${faces.map((f,i)=>`<button data-wact="moodSet" data-v="${i+1}" style="font-size:1.4rem;${cur&&cur.score===i+1?'outline:3px solid var(--acc)':''}">${f}</button>`).join('')}</div><div class="w3bars" style="margin-top:.8rem">${days.map(d=>{const m=a.find(x=>x.date===d);return `<div><i style="height:${m?m.score/5*100:4}%"></i><span>${DOW[parse(d).getDay()]}</span><small>${m?faces[m.score-1]:'-'}</small></div>`}).join('')}</div>`},
+ streak(){const days=w3get('streakDays',[]);const t=today();let s=0;let d=new Date();
+  if(!days.includes(t))d=addDays(d,-1);
+  while(days.includes(ymd(d))){s++;d=addDays(d,-1)}
+  const badges=[[3,'🌱 3일 연속'],[7,'🔥 7일 연속'],[14,'⭐ 14일 연속'],[30,'🏆 30일 연속']];
+  return `<p class="w3big">${s}일 연속 실천 중</p><p class="muted">오늘 실천했으면 눌러 주세요. 하루 한 번이면 돼요.</p><button class="btn ${days.includes(t)?'':'pri'}" data-wact="streakToday">${days.includes(t)?'오늘 완료 ✓':'오늘 실천 완료'}</button><div class="chips" style="margin-top:.8rem">${badges.map(([n,l])=>`<span class="chip" style="${s>=n?'background:var(--accsoft);font-weight:800':'opacity:.45'}">${l}</span>`).join('')}</div>`},
+ focusStat(){const days=[...Array(7)].map((_,i)=>ymd(addDays(new Date(),i-6)));
+  const mins=days.map(d=>focusOn(d).m);const total=mins.reduce((a,b)=>a+b,0);const max=Math.max(25,...mins);
+  return `<p class="w3big">이번 주 집중 ${fmtM(total)}</p><div class="w3bars">${days.map((d,i)=>`<div><i style="height:${Math.max(4,mins[i]/max*100)}%"></i><span>${DOW[parse(d).getDay()]}</span><small>${mins[i]}분</small></div>`).join('')}</div><button class="btn pri" data-go="focus">집중 시작하기</button>`},
+ matrix(){const a=w3list('matrix');const q=[['중요·급함','지금 바로'],['중요','계획 잡기'],['급함','빨리 처리'],['나머지','나중에']];
+  return `${w3form(w3in('t','할 일')+`<label class="f">구분<select name="q">${q.map(([n])=>`<option>${n}</option>`).join('')}</select></label>`,'추가')}<div class="matrix">${q.map(([n,sub])=>`<div class="q"><h3>${n} <span class="muted small">${sub}</span></h3><div class="list">${a.filter(x=>x.q===n).map(x=>w3row({...x,_k:'matrix'})).join('')||'<p class="muted small">없어요</p>'}</div></div>`).join('')}</div>`},
+ book(){const a=w3list('book');
+  return `${w3form(w3in('t','책 제목')+w3in('total','전체 페이지','number')+w3in('page','읽은 페이지','number'),'책 추가')}<div class="list">${a.map(x=>{const pct=x.total?Math.round(x.page/x.total*100):0;return `<div class="item"><div class="t"><span class="tt">${esc(x.t)}</span><div class="meta"><span>${x.page}/${x.total}쪽 · ${pct}%</span></div>${w3bar(pct)}</div><div class="acts"><button class="btn sm" data-wact="bookPage" data-id="${x.id}">페이지 수정</button><button class="ib" data-wact="del" data-k="book" data-id="${x.id}" aria-label="삭제">${icon('trash')}</button></div></div>`}).join('')||'<p class="muted">읽는 책이 없어요.</p>'}</div>`},
+ movie(){const a=w3list('movie');
+  return `${w3form(w3in('t','작품 제목')+`<label class="f">별점<select name="star"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select></label>`,'기록 추가')}<div class="list">${a.map(x=>w3row({...x,_k:'movie'},`<span>${'★'.repeat(+x.star||0)}</span>`)).join('')||'<p class="muted">본 작품 기록이 없어요.</p>'}</div>`},
+ gratitude(){const a=w3list('gratitude');const t=today();const cur=a.find(x=>x.date===t);
+  return `<p class="w3big">오늘 감사한 일</p>${w3form(w3in('a','첫 번째', 'text',cur?.a||'')+w3in('b','두 번째','text',cur?.b||'')+w3in('c','세 번째','text',cur?.c||''),'오늘 일기 저장')}<div class="list">${a.filter(x=>x.date!==t).slice(0,5).map(x=>w3row({...x,t:[x.a,x.b,x.c].filter(Boolean).join(' · '),_k:'gratitude'})).join('')}</div>`},
+ backup(){return `<p class="muted">도구함 기록과 앱 기록을 파일 하나로 내려받아요. 다른 기기에서 가져오기로 복원할 수 있어요.</p><div class="row"><button class="btn pri" data-wact="bkOut">백업 파일 받기</button><label class="btn" style="cursor:pointer">백업 가져오기<input type="file" id="w3bkIn" accept="application/json" hidden></label></div>`},
+};
+async function w3fetchWx(){try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=35.22&longitude=128.58&current=temperature_2m,apparent_temperature,relative_humidity_2m&daily=temperature_2m_min,temperature_2m_max,precipitation_probability_max&timezone=Asia%2FSeoul');const j=await r.json();w3wx={cur:j.current,daily:j.daily}}catch(e){w3wx={err:1}}if(S.view==='tools')render()}
+async function w3fetchDust(){try{const r=await fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=35.22&longitude=128.58&current=pm10,pm2_5&timezone=Asia%2FSeoul');const j=await r.json();w3dust=j.current}catch(e){w3dust={err:1}}if(S.view==='tools')render()}
+function w3darkApply(){if(!w3get('darkAuto'))return;const h=new Date().getHours();const dark=h>=19||h<7;document.documentElement.dataset.theme=dark?'dark':'light'}
+const W3FORM={
+ otGoal:f=>w3set('otGoalH',+f.get('goal')||57),
+ leave:f=>{w3set('leaveTotal',+f.get('total')||0);w3set('leaveUsed',+f.get('used')||0)},
+ template:f=>w3add('templates',{t:f.get('t'),items:f.get('items')}),
+ expiry:f=>w3add('expiry',{t:f.get('t'),date:f.get('date')||today()}),
+ budget:f=>w3set('budget',+f.get('budget')||0),
+ fixed:f=>w3add('fixed',{t:f.get('t'),amount:+f.get('amount')||0,day:+f.get('day')||1}),
+ saving:f=>{w3set('saveGoal',+f.get('goal')||0);w3set('saveCur',+f.get('cur')||0)},
+ car:f=>w3add('car',{kind:f.get('kind'),amount:+f.get('amount')||0,km:+f.get('km')||0,liter:+f.get('liter')||0}),
+ shop:f=>w3add('shop',{t:f.get('t'),done:false}),
+ anniv:f=>w3add('anniv',{t:f.get('t'),date:f.get('date')||today()}),
+ memo:f=>w3add('memo',{t:f.get('t')}),
+ water:f=>w3set('waterGoal',+f.get('goal')||8),
+ med:f=>w3add('med',{t:f.get('t'),time:f.get('time')}),
+ workout:f=>w3add('workout',{kind:f.get('kind'),min:+f.get('min')||0}),
+ weight:f=>w3add('weight',{kg:+f.get('kg')||0}),
+ sleep:f=>{const s=f.get('start'),e=f.get('end');w3add('sleep',{start:s,end:e,hours:spanHours(s,e)})},
+ matrix:f=>w3add('matrix',{t:f.get('t'),q:f.get('q')}),
+ book:f=>w3add('book',{t:f.get('t'),total:+f.get('total')||0,page:+f.get('page')||0}),
+ movie:f=>w3add('movie',{t:f.get('t'),star:+f.get('star')||5}),
+ gratitude:f=>{const t=today();const a=w3list('gratitude').filter(x=>x.date!==t);a.unshift({id:uid(),date:t,a:f.get('a'),b:f.get('b'),c:f.get('c')});w3set('gratitude',a)},
+};
+document.addEventListener('submit',e=>{const form=e.target.closest('[data-wform]');if(!form)return;e.preventDefault();const f=new FormData(form);W3FORM[w3tool]?.(f);toast('저장했어요');render()});
+document.addEventListener('input',e=>{if(e.target.id==='w3search'){w3q=e.target.value;clearTimeout(window._w3q);window._w3q=setTimeout(()=>{render();const el=$('#w3search');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}},300)}});
+document.addEventListener('change',async e=>{
+ const c=e.target.closest('[data-wcheck]');
+ if(c){const ym=today().slice(0,7),t=today();
+  if(c.dataset.wcheck==='fixed'){const p=w3get('fixedPaid',{});p[ym+':'+c.dataset.id]=c.checked;w3set('fixedPaid',p)}
+  if(c.dataset.wcheck==='med'){const p=w3get('medTaken',{});p[t+':'+c.dataset.id]=c.checked;w3set('medTaken',p)}
+  if(c.dataset.wcheck==='shop'){const a=w3list('shop').map(x=>x.id===c.dataset.id?{...x,done:c.checked}:x);w3set('shop',a)}
+  render();return}
+ if(e.target.id==='w3bkIn'){const file=e.target.files[0];if(!file)return;try{const j=JSON.parse(await file.text());if(j.w3){W3=j.w3;w3save()}if(j.db&&mode==='demo'){TABLES.forEach(t=>{if(j.db[t])DB[t]=j.db[t]});saveLocal()}toast('백업을 가져왔어요');render()}catch(err){toast('백업 파일을 읽지 못했어요')}}
+});
+document.addEventListener('click',async e=>{
+ if(e.target.closest("[data-go]"))w3tool=null;
+ const a=e.target.closest('[data-wact]');if(!a)return;const act=a.dataset.wact,{v,id,k}=a.dataset;
+ if(act==='open'){w3tool=v;render();window.scrollTo(0,0)}
+ else if(act==='back'){w3tool=null;render()}
+ else if(act==='cat'){w3cat=v;render()}
+ else if(act==='del'){w3del(k,id);render()}
+ else if(act==='darkAuto'){w3set('darkAuto',!w3get('darkAuto'));w3darkApply();render()}
+ else if(act==='dogAdd'){w3add('dog',{kind:v});toast(`로또 ${v} 기록했어요`);render()}
+ else if(act==='waterAdd'){const w=w3get('water',{});w[today()]=(w[today()]||0)+1;w3set('water',w);render()}
+ else if(act==='waterUndo'){const w=w3get('water',{});w[today()]=Math.max(0,(w[today()]||0)-1);w3set('water',w);render()}
+ else if(act==='quoteNext'){w3quoteOff++;render()}
+ else if(act==='wxRetry'){w3wx=null;render()}
+ else if(act==='dustRetry'){w3dust=null;render()}
+ else if(act==='moodSet'){const t=today();const a=w3list('mood').filter(x=>x.date!==t);a.unshift({id:uid(),date:t,score:+v});w3set('mood',a);render()}
+ else if(act==='streakToday'){const days=w3get('streakDays',[]);if(!days.includes(today())){days.push(today());w3set('streakDays',days)}render()}
+ else if(act==='shopCopy'){const txt=w3list('shop').filter(x=>!x.done).map(x=>'□ '+x.t).join('\n');try{await navigator.clipboard.writeText(txt);toast('장보기 목록을 복사했어요')}catch(err){toast('복사하지 못했어요')}}
+ else if(act==='tplUse'){const tpl=w3list('templates').find(x=>x.id===id);if(tpl){const parent=await upsert('tasks',{id:uid(),title:tpl.t,due_date:today()});for(const s of String(tpl.items||'').split(',').map(x=>x.trim()).filter(Boolean))await upsert('tasks',{id:uid(),title:s,parent_id:parent.id});toast('할 일로 등록했어요');go('tasks')}}
+ else if(act==='bookPage'){const b=w3list('book').find(x=>x.id===id);openDlg(`<h2>읽은 페이지</h2><label class="f">지금까지 읽은 페이지<input name="page" type="number" value="${b?.page||0}"></label>${btns(false)}`,async()=>{const n=+new FormData(body).get('page')||0;w3set('book',w3list('book').map(x=>x.id===id?{...x,page:n}:x));render()})}
+ else if(act==='bkOut'){const blob=new Blob([JSON.stringify({w3:W3,db:mode==='demo'?DB:null,at:new Date().toISOString()},null,2)],{type:'application/json'});const a2=document.createElement('a');a2.href=URL.createObjectURL(blob);a2.download='로또플래너-백업.json';a2.click();toast('백업 파일을 내려받았어요')}
+});
+setTimeout(w3darkApply,500);
+
+const VIEWS={tools:vTools,more:vMore,attend:vAttend,money:vMoney,home:vHome,calendar:vCalendar,tasks:vTasks,focus:vFocus,work:vWork,habits:vHabits,settings:vSettings};
 
 /* ================= 테마·글씨 ================= */
 const loadedFonts=new Set();
@@ -2634,7 +2863,7 @@ async function start(){
  loginScreen();
 })();
 if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude\.(ai|site)|claudeusercontent/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__app={toggleTask,payCalc,parseReceipt,editEvent,go,ymd,addDays,today,parse,FT,ctxMsg,widgetHTML,LSCENES,lottoScene,quickParse,periodKey,shiftOn,DB,ACC,SH,partners,sunTimes,textOn,contrast,spanHours,lotto,S};
+window.__app={W3TOOLS,vTools,toggleTask,payCalc,parseReceipt,editEvent,go,ymd,addDays,today,parse,FT,ctxMsg,widgetHTML,LSCENES,lottoScene,quickParse,periodKey,shiftOn,DB,ACC,SH,partners,sunTimes,textOn,contrast,spanHours,lotto,S};
 }
 </script>
 </body>
