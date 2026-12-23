@@ -620,6 +620,26 @@ html.dropping body::after{content:'📄 여기에 놓으면 공문 분석을 시
 .tabbar button:not(.fab)>span{font-size:.68rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .tabbar .fab span svg{width:1.5rem;height:1.5rem}
 .tabbar .fab span{font-size:0!important}
+
+.sc-modes{display:flex;gap:.3rem;margin:0 0 .7rem;padding:.25rem;border-radius:.9rem;background:var(--hover);width:max-content;max-width:100%}
+.sc-modes button{border:0;background:none;padding:.45rem .95rem;border-radius:.7rem;font:inherit;font-weight:750;font-size:.9rem;color:var(--sub);cursor:pointer;min-height:2.2rem}
+.sc-modes button[aria-pressed=true]{background:var(--card);color:var(--sp);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.rg-nav{display:flex;align-items:center;gap:.5rem;margin-bottom:.8rem}.rg-nav h1{margin:0;font-size:1.35rem}.rg-sum{font-size:.85rem;color:var(--sub);font-weight:700}
+.rg-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.5rem}
+.rg-day{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:.55rem;min-height:9rem;display:flex;flex-direction:column;gap:.3rem}.rg-day.today{border-color:var(--sp);box-shadow:0 0 0 2px color-mix(in srgb,var(--sp) 25%,transparent)}
+.rg-dh{display:flex;align-items:baseline;gap:.35rem;border:0;background:none;padding:0 0 .2rem;font:inherit;color:var(--ink);cursor:pointer}.rg-dh b{font-size:1.3rem}.rg-dh span{font-size:.78rem;color:var(--sub);font-weight:700}
+.rg-ev,.rg-ts{display:flex;align-items:center;gap:.35rem;width:100%;border:0;background:color-mix(in srgb,#2f6fbf 9%,var(--card));border-radius:.55rem;padding:.3rem .45rem;font:inherit;font-size:.8rem;color:var(--ink);text-align:left;cursor:pointer;min-width:0}
+.rg-ev.l{background:color-mix(in srgb,#2b8a3e 10%,var(--card))}.rg-ev i,.rg-ts i{width:.45rem;height:.45rem;border-radius:50%;background:#2f6fbf;flex:none}.rg-ev.l i{background:#2b8a3e}.rg-ts{background:var(--hover)}.rg-ts i{border-radius:.15rem;background:var(--sub)}
+.rg-ev span,.rg-ts span{color:var(--sub);font-weight:700;flex:none}.rg-ev b,.rg-ts b{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.rg-empty{margin:.2rem 0;font-size:.75rem;color:var(--sub)}.rg-more{margin:.2rem 0;font-size:.78rem;color:var(--sub)}
+.rg-dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:.78rem;font-weight:800;color:var(--sub);margin-bottom:.3rem}
+.rg-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.3rem}
+.rg-c{display:flex;flex-direction:column;align-items:stretch;gap:.15rem;min-height:5.6rem;padding:.35rem;border-radius:.7rem;border:1px solid var(--line);background:var(--card);font:inherit;color:var(--ink);text-align:left;cursor:pointer;min-width:0;overflow:hidden}.rg-c.off{border:0;background:none;cursor:default}
+.rg-c b{font-size:.85rem}.rg-c.sun b{color:#c92a2a}.rg-c.sat b{color:#1c64c8}.rg-c.today{border-color:var(--sp);background:color-mix(in srgb,var(--sp) 7%,var(--card))}
+.rg-c span{font-size:.68rem;line-height:1.3;padding:.05rem .25rem;border-radius:.3rem;background:color-mix(in srgb,#2f6fbf 12%,transparent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rg-c span.l{background:color-mix(in srgb,#2b8a3e 14%,transparent)}.rg-c span.k{background:var(--hover)}.rg-c em{font-style:normal;font-size:.68rem;color:var(--sub)}
+.rg-months{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.8rem}.rg-mo{display:flex;flex-direction:column;gap:.3rem}
+.rg-mh{display:flex;align-items:baseline;gap:.5rem;border:0;background:none;padding:0 0 .3rem;font:inherit;color:var(--ink);cursor:pointer;text-align:left}.rg-mh b{font-size:1.25rem}.rg-mh span{font-size:.8rem;color:var(--sub);font-weight:700}
+@media (max-width:760px){.rg-week{grid-template-columns:1fr}.rg-day{min-height:0}.rg-c{min-height:3.6rem}.rg-c span{display:none}.rg-c span:first-of-type{display:block;width:.4rem;height:.4rem;padding:0;font-size:0;border-radius:50%}}
 </style>
 </head>
 <body>
@@ -1400,7 +1420,7 @@ function docShow(r,src,raw,notes){
  ${(r.tasks||[]).map((t,i)=>`<div class="dr-row"><input type="checkbox" class="chk" data-dt="${i}" checked><input class="dr-in" data-dtt="${i}" value="${esc(t.title)}"><input type="date" data-dtd="${i}" value="${esc(/^\d{4}-\d\d-\d\d$/.test(t.due)?t.due:'')}"><select data-dtp="${i}">${pr.map(([v,l])=>`<option value="${v}" ${+t.priority===v?'selected':''}>${l}</option>`).join('')}</select>${t.note?`<small class="dr-note">${esc(t.note)}</small>`:''}</div>`).join('')||'<p class="small muted">뽑은 할 일이 없어요</p>'}
  ${(r.events||[]).length?`<p class="dr-cap">일정</p>${r.events.map((e,i)=>`<div class="dr-row"><input type="checkbox" class="chk" data-de="${i}" checked><span class="dr-ev"><b>${esc(e.title)}</b> · ${/^\d{4}-\d\d-\d\d$/.test(e.date)?fmtDate(e.date):esc(e.date)} ${esc(e.time||'')}${e.place?' · '+esc(e.place):''}</span></div>`).join('')}`:''}
  ${(r.attachments||[]).length?`<p class="dr-cap">붙임 파일 <small>서식은 어떻게 채울지 먼저 여쭤보고 써요</small></p>${r.attachments.map(attCard).join('')}`:''}
- ${(notes||[]).length?`<div class="dr-notes">${notes.map(n=>`<p>⚠️ ${esc(n)}</p>`).join('')}</div>`:''}
+ ${(notes||[]).length?`<div class="dr-notes">${notes.map(n=>`<p>${n.startsWith('읽은 글자')?'📄':'⚠️'} ${esc(n)}</p>`).join('')}</div>`:''}
  ${raw?`<details class="small" style="margin-top:.5rem"><summary>읽은 글자 보기</summary><pre class="dr-raw">${esc(raw.slice(0,3000))}</pre></details>`:''}
  <div class="row" style="margin-top:.7rem"><span class="spacer"></span><button type="button" class="btn pri" id="docSave">선택한 것 업무로 넣기</button></div></div>`;
  $('#docSave').onclick=docSave;attWire();
@@ -1483,6 +1503,7 @@ async function docRun(){
   parts.push({name:it.name,main:isMain(it.name),t:t.replace(/^\s*\[\d+쪽[^\]]*\]\s*$/gm,'')})}
  const text=parts.map(p=>`[파일: ${p.name}]\n${p.t}`).join('\n\n'),mainT=parts.filter(p=>p.main&&p.t.trim()).map(p=>p.t).join('\n');
  if(!parts.some(p=>p.t.trim())){out.innerHTML=`<p class="err">글자를 찾지 못했어요.</p>${notes.map(n=>`<p class="small muted">· ${esc(n)}</p>`).join('')}`;go2.disabled=false;return}
+ notes.unshift('읽은 글자: '+parts.map(p=>`${p.name} ${p.t.replace(/\s/g,'').length.toLocaleString()}자`).join(' · ')+' (아래 「읽은 글자 보기」에서 전부 볼 수 있어요)');
  const r=parseDocText(mainT||text);r.attachments=items.filter(x=>!isMain(x.name)).map(x=>({name:x.name,kind:'붙임',draft:''}));docShow(r,'기본 분석',text,notes);go2.disabled=false;
 }
 let DOCITEMS=[];
@@ -1535,7 +1556,7 @@ const INB_ST={waiting:['대기','Claude가 아직 안 읽었어요'],working:['�
 const INB_PHRASE='로또 플래너 받은 공문함 처리해 줘';
 let PDFJS=null;
 async function pdfText(blob,onPg){try{if(!PDFJS){const base=new URL('vendor/',location.href).href;try{PDFJS=await import(base+'pdf.min.mjs');PDFJS.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.mjs'}catch(e){PDFJS=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');PDFJS.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs'}}
- const doc=await PDFJS.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;let t='',real=0;const N=Math.min(doc.numPages,80);for(let i=1;i<=N;i++){const pg=await doc.getPage(i);const c=await pg.getTextContent();const pt=c.items.map(x=>x.str+(x.hasEOL?'\n':'')).join('');real+=pt.replace(/\s/g,'').length;t+=`\n[${i}쪽]\n`+pt}
+ const doc=await PDFJS.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;let t='',real=0;const N=Math.min(doc.numPages,600);if(doc.numPages>600)t+=`[전체 ${doc.numPages}쪽 중 앞 600쪽만 읽었어요]\n`;for(let i=1;i<=N;i++){const pg=await doc.getPage(i);const c=await pg.getTextContent();const pt=c.items.map(x=>x.str+(x.hasEOL?'\n':'')).join('');real+=pt.replace(/\s/g,'').length;t+=`\n[${i}쪽]\n`+pt}
  if(real<25*N){/* 스캔한 PDF: 쪽을 그림으로 그려 글자 읽기 */let o='';try{await loadTess();if(!OCRW)OCRW=await Tesseract.createWorker('kor+eng',1,tessOpt());for(let i=1;i<=Math.min(N,15);i++){onPg&&onPg(i,Math.min(N,15));const pg=await doc.getPage(i),vp=pg.getViewport({scale:2});const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;const r=await OCRW.recognize(cv);o+=`\n[${i}쪽 · 사진 글자]\n`+(r.data.text||'')}}catch(e){}if(o.replace(/\s|\[[^\]]*\]/g,'').length>real)return o.trim()}
  return t.trim()}catch(e){return null}}
 async function inboxPut(list){
@@ -1547,10 +1568,10 @@ async function inboxPut(list){
   if(it.kind==='text')t=it.text;else if(it.kind==='pdf'){say(`PDF 글자를 꺼내고 있어요 · ${it.name}`);t=await pdfText(it.blob,(i,n)=>say(`스캔한 PDF라 글자를 읽고 있어요 · ${i}/${n}쪽`));if(!t||t.replace(/\s|\[[^\]]*\]/g,'').length<10)notes.push(`${it.name}: 글자를 거의 못 읽었어요. 대화창에 원본을 직접 올려 주세요`)}
   else if(it.kind==='img'){try{say(`사진 글자를 읽고 있어요 · ${it.name}`);await loadTess();if(!OCRW)OCRW=await Tesseract.createWorker('kor+eng',1,tessOpt());const r=await Promise.race([OCRW.recognize(await prepImage(it.blob)),new Promise((_,no)=>setTimeout(()=>no(new Error('time')),90000))]);t=r.data.text||''}catch(e){notes.push(`${it.name}: 사진 글자를 못 읽었어요`)}}
   if(t)text+=`\n\n[파일: ${it.name}]\n${t}`;
-  let path=null;if(mode==='sb'&&it.blob){say(`원본 보관 중 · ${it.name}`);const safe=it.name.replace(/[^\w.\-가-힣]/g,'_');path=`${uid}/${stamp}/${k}_${safe}`;const{error}=await sb.storage.from('docinbox').upload(path,it.blob,{contentType:it.blob.type||mimeOf(it.name),upsert:true});if(error){path=null;notes.push(`${it.name}: 원본을 보관하지 못했어요`)}}
+  let path=null;if(mode==='sb'&&it.blob){say(`원본 보관 중 · ${it.name}`);const ext=(extOf(it.name)||'bin').replace(/[^a-z0-9]/g,'').slice(0,5);path=`${uid}/${stamp}/${k}.${ext}`;if(it.blob.size>50*1024*1024){path=null;notes.push(`${it.name}: 원본이 50MB를 넘어 보관하지 못했어요 (글자는 저장했어요)`)}else{const{error}=await sb.storage.from('docinbox').upload(path,it.blob,{contentType:it.blob.type||mimeOf(it.name),upsert:true});if(error){path=null;notes.push(`${it.name}: 원본을 보관하지 못했어요 (${error.message||error})`)}}}
   files.push({name:it.name,kind:it.kind,path,chars:t?t.length:0,main:isMain(it.name)})}
  const title=(text.match(/^\s*제\s*목\s*[:：]?\s*(.{4,})$/m)||[])[1]?.trim().slice(0,80)||items[0].name.replace(/\.[^.]+$/,'');
- const row=await upsert('doc_inbox',{title,files,text:text.slice(0,400000),status:'waiting',note:notes.join('\n')||null,source:'app'});
+ const row=await upsert('doc_inbox',{title,files,text:text.slice(0,3000000),status:'waiting',note:notes.join('\n')||null,source:'app'});
  if(dlg.open)dlg.close();render();toast('받은 공문함에 넣었어요. Claude 대화창에서 「공문 처리해 줘」라고 하면 분석해요');
  return row;
 }
@@ -1830,7 +1851,40 @@ function schRows(d){
  if(isT&&tm.length&&!put)h+=`<div class="sc-now"><span>지금 ${nowHM}</span></div>`;
  return{ad,h,sh};
 }
+/* v11.4: 일정 보기 전환 (일·주·월·분기·반기) */
+const SCH_MODES=[['day','일'],['week','주'],['month','월'],['quarter','분기'],['half','반기']];
+function schModes(){const m=S.schMode||'day';return `<div class="sc-modes" role="group" aria-label="보기 단위">${SCH_MODES.map(([k,l])=>`<button type="button" data-act="schMode" data-v="${k}" ${m===k?'aria-pressed="true"':''}>${l}</button>`).join('')}</div>`}
+function rangeOf(mode,d){const x=parse(d),y=x.getFullYear(),m=x.getMonth();
+ if(mode==='week'){const s=addDays(x,-x.getDay());return{s,e:addDays(s,6),lab:`${s.getMonth()+1}월 ${s.getDate()}일 ~ ${addDays(s,6).getMonth()+1}월 ${addDays(s,6).getDate()}일`}}
+ if(mode==='month'){const s=new Date(y,m,1);return{s,e:new Date(y,m+1,0),lab:`${y}년 ${m+1}월`}}
+ if(mode==='quarter'){const q=Math.floor(m/3),s=new Date(y,q*3,1);return{s,e:new Date(y,q*3+3,0),lab:`${y}년 ${q+1}분기 (${q*3+1}~${q*3+3}월)`}}
+ const h=m<6?0:1,s=new Date(y,h*6,1);return{s,e:new Date(y,h*6+6,0),lab:`${y}년 ${h?'하반기':'상반기'} (${h*6+1}~${h*6+6}월)`}}
+function shiftRange(mode,d,n){const x=parse(d);if(mode==='week')return ymd(addDays(x,7*n));const k=mode==='month'?1:mode==='quarter'?3:6;return ymd(new Date(x.getFullYear(),x.getMonth()+k*n,1))}
+function dayItems(x){const p=prefs(),ev=(p.showEvents?eventsOn(x):[]).slice().sort((a,b)=>(a.all_day?'':timeOf(a.start_at)).localeCompare(b.all_day?'':timeOf(b.start_at))),ts=(p.showTasks?tasksOn(x):[]);return{ev,ts}}
+function vRange(mode){
+ const t=today(),d=S.schDay||t,R=rangeOf(mode,d);const days=[];for(let x=new Date(R.s);x<=R.e;x=addDays(x,1))days.push(ymd(x));
+ let nEv=0,nTs=0;const per={};for(const x of days){const it=dayItems(x);per[x]=it;nEv+=it.ev.length;nTs+=it.ts.length}
+ const evLine=(e,x)=>`<button class="rg-ev ${areaOf(e)==='work'?'w':'l'}" data-act="editEvent" data-id="${e.id}" data-day="${x}"><i></i><span>${e.all_day?'종일':timeOf(e.start_at)}</span><b>${esc(e.title)}</b></button>`;
+ const tsLine=k=>`<button class="rg-ts" data-act="editTask" data-id="${k.id}"><i></i><b>${esc(k.title)}</b></button>`;
+ let body='';
+ if(mode==='week'){body=`<div class="rg-week">${days.map(x=>{const dd=parse(x),it=per[x];return `<section class="rg-day ${x===t?'today':''}"><button class="rg-dh" data-act="schPick" data-v="${x}"><b>${dd.getDate()}</b><span>${DOW[dd.getDay()]}${HOLI[x]?' · '+HOLI[x]:''}</span></button>${shiftBadges(x,true)||''}${it.ev.map(e=>evLine(e,x)).join('')}${it.ts.map(tsLine).join('')}${!it.ev.length&&!it.ts.length?'<p class="rg-empty">비어 있음</p>':''}</section>`}).join('')}</div>`}
+ else if(mode==='month'){const lead=R.s.getDay(),cells=[];for(let i=0;i<lead;i++)cells.push('<div class="rg-c off"></div>');
+  for(const x of days){const dd=parse(x),it=per[x];const items=[...it.ev.map(e=>`<span class="${areaOf(e)==='work'?'w':'l'}">${esc(e.title)}</span>`),...it.ts.map(k=>`<span class="k">${esc(k.title)}</span>`)];
+   cells.push(`<button class="rg-c ${x===t?'today':''} ${dd.getDay()===0||HOLI[x]?'sun':dd.getDay()===6?'sat':''}" data-act="schPick" data-v="${x}"><b>${dd.getDate()}</b>${items.slice(0,3).join('')}${items.length>3?`<em>+${items.length-3}</em>`:''}</button>`)}
+  body=`<div class="rg-month"><div class="rg-dow">${DOW.map(w=>`<span>${w}</span>`).join('')}</div><div class="rg-grid">${cells.join('')}</div></div>`}
+ else{const months={};for(const x of days){const k=x.slice(0,7);(months[k]=months[k]||[]).push(x)}
+  body=`<div class="rg-months">${Object.entries(months).map(([k,ds])=>{const ev=[],ts=[];for(const x of ds){per[x].ev.forEach(e=>ev.push([x,e]));per[x].ts.forEach(q=>ts.push([x,q]))}const mm=+k.slice(5);
+   return `<section class="card rg-mo"><button class="rg-mh" data-act="schMonth" data-v="${k}-01"><b>${mm}월</b><span>일정 ${ev.length} · 할 일 ${ts.length}</span></button>
+   ${ev.slice(0,8).map(([x,e])=>`<button class="rg-ev ${areaOf(e)==='work'?'w':'l'}" data-act="editEvent" data-id="${e.id}" data-day="${x}"><i></i><span>${parse(x).getDate()}일</span><b>${esc(e.title)}</b></button>`).join('')}${ev.length>8?`<p class="rg-more">외 ${ev.length-8}개</p>`:''}
+   ${ts.slice(0,5).map(([x,q])=>`<button class="rg-ts" data-act="editTask" data-id="${q.id}"><i></i><span>${parse(x).getDate()}일</span><b>${esc(q.title)}</b></button>`).join('')}
+   ${!ev.length&&!ts.length?'<p class="rg-empty">비어 있음</p>':''}</section>`}).join('')}</div>`}
+ return `<div class="sched rg">${schModes()}
+ <div class="rg-nav"><button class="ib" data-act="schShift" data-v="-1" aria-label="이전">‹</button><h1>${R.lab}</h1><button class="ib" data-act="schShift" data-v="1" aria-label="다음">›</button><span class="spacer"></span><span class="rg-sum">일정 ${nEv} · 할 일 ${nTs}</span>${days.includes(t)?'':`<button class="btn sm" data-act="schPick2" data-v="${t}">오늘로</button>`}</div>
+ ${body}</div>`;
+}
+
 function vSched(){
+ if(S.schMode&&S.schMode!=='day')return vRange(S.schMode);
  const p=prefs(),t=today(),d=S.schDay||t,MG=ctxMsg(msgOff),dd=parse(d);
  const wx=p.showWeather&&WX&&WX.key===`${p.lat},${p.lon}`&&WX.t!=null?WX:null,[wn,wi]=wx?WCODE(wx.code):['',''];
  const{ad,h,sh}=schRows(d),ts=(p.showTasks?tasksOn(d):[]).concat(d===t?openTasks().filter(x=>x.due_date&&x.due_date<t):[]);
@@ -1838,6 +1892,7 @@ function vSched(){
  const up=[];for(let i=1;i<=7;i++){const x=ymd(addDays(parse(d),i)),ev=eventsOn(x);if(ev.length)up.push(`<div class="sc-up"><p class="sc-upd">${fmtDate(x)}</p>${ev.map(e=>`<button class="sc-upr" data-act="editEvent" data-id="${e.id}" data-day="${x}"><i class="${areaOf(e)==='work'?'w':'l'}"></i><span>${e.all_day?'종일':timeOf(e.start_at)}</span><b>${esc(e.title)}</b></button>`).join('')}</div>`)}
  return `<div class="sched">
  <section class="sc-top" data-act="nextMsg" title="눌러서 다른 말 보기"><div class="sc-date"><b>${dd.getDate()}</b><span>${dd.getMonth()+1}월 · ${DOW[dd.getDay()]}요일${d===t?' · 오늘':''}${HOLI[d]?' · '+HOLI[d]:''}</span></div><div class="sc-msg">${chars()?`<span class="sc-face">${lottoFace()}</span>`:''}<span>${esc(MG.text)}</span></div>${wx?`<span class="sc-wx">${wi} ${Math.round(wx.t)}°<small>${esc(wn)}</small></span>`:''}</section>
+ ${schModes()}
  ${weekStrip(d)}
  <div class="sc-grid"><section class="card sc-tl"><div class="wd-h"><h2>${d===t?'오늘 일정표':fmtDate(d)+' 일정'}</h2><span class="lgnd"><i class="w"></i>업무 <i class="l"></i>개인</span><span class="spacer"></span>${d!==t?`<button class="btn sm" data-act="schDay" data-v="${t}">오늘</button>`:''}<button class="btn pri sm" data-act="newEvent" data-day="${d}">+ 일정</button></div>
   ${badges?`<div class="sc-badges">${badges}</div>`:''}${ad.map(e=>`<button class="sc-ad ${areaOf(e)==='work'?'w':'l'}" data-act="editEvent" data-id="${e.id}" data-day="${d}">종일 · ${esc(e.title)}</button>`).join('')}
@@ -3402,7 +3457,7 @@ document.addEventListener('click',async e=>{
   setSize:async()=>{await setPref('size',+v);render()},
   mTab:()=>{MS.tab=v;if(S.view!=='money')go('money');else render()},mWho:()=>{MS.who=v;render()},mPrev:()=>{MS.mon=monAdd(MS.mon,-1);render()},mNext:()=>{MS.mon=monAdd(MS.mon,1);render()},mThis:()=>{MS.mon=today().slice(0,7);render()},mKind:()=>{MS.kind=v;render()},
   newTx:()=>editTx(null),editTx:()=>editTx(id),editAsset:()=>editAsset(id),editFixed:()=>editFixed(id),mCats:()=>mCatsDlg(),editMCat:()=>editMCat(id,v),mExport:()=>exportMoney(),editCard:()=>editCard(v!=null&&v!==''?+v:null),mReportPrint:()=>mReportPrint(),
-  inbOpen:()=>inbOpen(id),inbCopy:async()=>{try{await navigator.clipboard.writeText(INB_PHRASE);toast('복사했어요. Claude 대화창에 붙여 넣으세요')}catch(e){toast(INB_PHRASE)}},docOpen:()=>docOpen(id),docK:()=>{DOCK=v;render()},ruleEdit:()=>ruleEdit(),styleAdd:()=>styleEdit(null),styleEdit:()=>styleEdit(id),spGo:()=>spGo(v),schDay:()=>{S.schDay=v;render()},schWk:()=>{S.schDay=ymd(addDays(parse(S.schDay||today()),+v));render()},
+  inbOpen:()=>inbOpen(id),inbCopy:async()=>{try{await navigator.clipboard.writeText(INB_PHRASE);toast('복사했어요. Claude 대화창에 붙여 넣으세요')}catch(e){toast(INB_PHRASE)}},docOpen:()=>docOpen(id),docK:()=>{DOCK=v;render()},ruleEdit:()=>ruleEdit(),styleAdd:()=>styleEdit(null),styleEdit:()=>styleEdit(id),spGo:()=>spGo(v),schDay:()=>{S.schDay=v;render()},schMode:()=>{S.schMode=v;render()},schShift:()=>{S.schDay=shiftRange(S.schMode,S.schDay||today(),+v);render()},schPick:()=>{S.schDay=v;S.schMode='day';render()},schPick2:()=>{S.schDay=v;render()},schMonth:()=>{S.schDay=v;S.schMode='month';render()},schWk:()=>{S.schDay=ymd(addDays(parse(S.schDay||today()),+v));render()},
   docAI:()=>docAI(),aiChip:()=>aiSend(v),aiBrief:()=>aiSend('오늘 브리핑해 줘. 무엇부터 하면 좋을지 3가지로'),aiClear:()=>{AI.chat=[];aiSaveChat();render()},
   aiApply:async()=>{const[i,j]=v.split(':').map(Number);const ok=await aiApply(i,j);render();toast(ok?'넣었어요':'넣지 못했어요. 내용을 확인해 주세요')},aiApplyAll:async()=>{const i=+v;let n=0;for(const j of (AI.chat[i]?.actions||[]).keys())if(await aiApply(i,j))n++;render();toast(`${n}개 넣었어요`)},
   aiKeySave:()=>aiKeySave(),aiPing:async()=>{toast('확인하는 중이에요');const r=await aiCall({action:'ping'});toast(r.ok?`정상 연결 · ${r.name||r.model}`:aiErrMsg(r.error))},aiKeyClear:async()=>{if(!confirm('저장한 Claude 키를 지울까요? 지우면 기본 비서로 돌아가요'))return;await sb.rpc('ai_key_clear');AI.has=false;AI.model=null;render();toast('키를 지웠어요')},
