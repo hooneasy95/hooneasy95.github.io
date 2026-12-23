@@ -1475,14 +1475,15 @@ async function docRun(){
  if(aiReady()){say(`Claude가 ${items.length}개 파일을 읽고 있어요 (20초~1분)`);try{const files=[];let size=0;
    for(const it of items){if(it.kind==='text'){files.push({name:it.name,type:'text/plain',data:it.text.slice(0,40000)});size+=it.text.length;continue}const f=await fileToB64(it.blob.type?it.blob:new Blob([it.blob],{type:mimeOf(it.name)}));size+=f.data.length;if(size>DOC_LIMIT){notes.push(`${it.name}: 용량이 커서 빼고 분석했어요`);continue}files.push({name:it.name,...f})}
    const r=await aiCall({action:'doc',files,today:today()});if(r.data){docShow(r.data,'Claude 분석',null,notes);go2.disabled=false;return}say(aiErrMsg(r.error)+' · 기본 분석으로 해 볼게요')}catch(e){say('파일을 보내지 못했어요. 기본 분석으로 해 볼게요')}}
- let text='';for(const it of items)if(it.kind==='text')text+=`\n${it.text}\n`;
- const imgs=items.filter(x=>x.kind==='img');
- if(imgs.length)try{await loadTess();if(!OCRW){say('한국어 글자 사전을 받는 중이에요 (처음 한 번 30초쯤)');OCRW=await Tesseract.createWorker('kor+eng',1,tessOpt())}
-  for(const it of imgs){say(`사진 글자를 읽고 있어요 · ${it.name}`);const img=await prepImage(it.blob);const r=await Promise.race([OCRW.recognize(img),new Promise((_,no)=>setTimeout(()=>no(new Error('time')),90000))]);text+=(r.data.text||'')+'\n'}}
- catch(e){notes.push('사진 글자 읽기 도구를 불러오지 못했어요')}
- if(items.some(x=>x.kind==='pdf'))notes.push('PDF는 Claude를 연결해야 읽을 수 있어요');
- if(!text.trim()){out.innerHTML=`<p class="err">글자를 찾지 못했어요.</p>${notes.map(n=>`<p class="small muted">· ${esc(n)}</p>`).join('')}`;go2.disabled=false;return}
- const r=parseDocText(text);r.attachments=items.filter(x=>!isMain(x.name)).map(x=>({name:x.name,kind:'붙임',draft:''}));docShow(r,'기본 분석',text,notes);go2.disabled=false;
+ const parts=[];let ocrOk=true;
+ for(const it of items){let t='';
+  if(it.kind==='text')t=it.text;
+  else if(it.kind==='pdf'){say(`PDF 글자를 꺼내고 있어요 · ${it.name}`);t=await pdfText(it.blob,(i,n)=>say(`스캔한 PDF라 글자를 읽고 있어요 · ${i}/${n}쪽`))||'';if(t.replace(/\s|\[[^\]]*\]/g,'').length<10)notes.push(`${it.name}: 글자를 거의 못 읽었어요`)}
+  else if(it.kind==='img'&&ocrOk){try{await loadTess();if(!OCRW){say('한국어 글자 사전을 받는 중이에요 (처음 한 번 30초쯤)');OCRW=await Tesseract.createWorker('kor+eng',1,tessOpt())}say(`사진 글자를 읽고 있어요 · ${it.name}`);const img=await prepImage(it.blob);const r=await Promise.race([OCRW.recognize(img),new Promise((_,no)=>setTimeout(()=>no(new Error('time')),90000))]);t=r.data.text||''}catch(e){ocrOk=false;notes.push('사진 글자 읽기 도구를 불러오지 못했어요')}}
+  parts.push({name:it.name,main:isMain(it.name),t:t.replace(/^\s*\[\d+쪽[^\]]*\]\s*$/gm,'')})}
+ const text=parts.map(p=>`[파일: ${p.name}]\n${p.t}`).join('\n\n'),mainT=parts.filter(p=>p.main&&p.t.trim()).map(p=>p.t).join('\n');
+ if(!parts.some(p=>p.t.trim())){out.innerHTML=`<p class="err">글자를 찾지 못했어요.</p>${notes.map(n=>`<p class="small muted">· ${esc(n)}</p>`).join('')}`;go2.disabled=false;return}
+ const r=parseDocText(mainT||text);r.attachments=items.filter(x=>!isMain(x.name)).map(x=>({name:x.name,kind:'붙임',draft:''}));docShow(r,'기본 분석',text,notes);go2.disabled=false;
 }
 let DOCITEMS=[];
 function attCard(a,i){
