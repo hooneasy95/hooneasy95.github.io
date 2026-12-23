@@ -812,6 +812,47 @@ aside .brand-lotto svg{width:92%!important;height:92%!important;display:block;ma
 .motion-clap .mt-arm-b{animation:mtClapB .55s ease-in-out infinite}
 .motion-clap .mt-fig{animation:mtBob .55s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.mt-office *{animation:none!important}}
+
+/* ===== v12 전면 개편: 우리 집 플래너 ===== */
+:root{--bg:#f4f1e8;--card:rgba(255,253,247,.94);--cardsolid:#fffdf7;--side:rgba(255,253,247,.9);--hover:#e9f0e6;--soft:#f7f3e9;--ink:#1e2b26;--sub:#5c6b62;--line:#ddd8c8;--acc:#0d6e5f;--accbg:#bfe6d8;--accink:#07332b;--accsoft:#e2f2ea;--hero1:#0d6e5f;--hero2:#12836f;--hero3:#f2b04e;--heroink:#ffffff;--pink:#d95d39;--shadow:0 2px 4px rgba(30,60,50,.06),0 14px 34px rgba(30,60,50,.10);--bgimg:radial-gradient(52rem 30rem at -10% -10%,#d9ecdd 0%,transparent 60%),radial-gradient(46rem 30rem at 110% 0%,#fdeeda 0%,transparent 58%)}
+:root[data-theme=dark]{--bg:#14201c;--card:rgba(30,45,40,.92);--cardsolid:#1e2d28;--side:rgba(24,38,33,.92);--hover:#2a3d36;--soft:#22332d;--ink:#eef5ef;--sub:#a9bcb0;--line:#33463e;--acc:#5fd3b3;--accbg:#14532d;--accink:#e6fff4;--accsoft:#1d3a32;--heroink:#ffffff;--bgimg:radial-gradient(52rem 30rem at -10% -10%,#1d3a32 0%,transparent 60%),radial-gradient(46rem 30rem at 110% 0%,#3a2f1d 0%,transparent 58%)}
+.card{border-radius:1.35rem;border-width:1.5px;padding:1.2rem}
+.btn{border-radius:1rem;min-height:2.8rem;font-weight:750}
+.btn.pri{background:linear-gradient(135deg,#0d6e5f,#12836f);color:#fff;box-shadow:0 8px 20px rgba(13,110,95,.32)}
+:root[data-theme=dark] .btn.pri{color:#06231d}
+h1{letter-spacing:-.03em}h2{letter-spacing:-.02em}
+aside{border-right:2px solid var(--line)}
+.nav{border-radius:.95rem}
+main{padding-top:1rem}
+.nx-hero{background:linear-gradient(140deg,#0b5c4f,#12836f 58%,#1a9c7d);color:#fff;border-radius:1.6rem;padding:1.15rem 1.2rem 1rem;margin-bottom:.9rem;box-shadow:0 18px 40px rgba(11,92,79,.35);position:relative;overflow:hidden}
+.nx-hero::after{content:"";position:absolute;right:-3rem;top:-3rem;width:11rem;height:11rem;border-radius:50%;background:rgba(242,176,78,.35)}
+.nx-top{display:flex;align-items:center;gap:.55rem;position:relative;z-index:1}
+.nx-face{width:2.5rem;height:2.5rem;flex:none;background:rgba(255,255,255,.92);border-radius:50%;padding:.18rem;overflow:hidden}
+.nx-face svg{width:100%;height:100%}
+.nx-greet{font-weight:850;font-size:1.02rem;line-height:1.3}
+.nx-date{font-size:.8rem;opacity:.88;font-weight:650}
+.nx-shifts{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.85rem;position:relative;z-index:1}
+.nx-shift{background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.35);border-radius:1.1rem;padding:.7rem .8rem;text-align:left;color:#fff;width:100%}
+.nx-shift small{display:block;font-size:.74rem;font-weight:800;opacity:.9;letter-spacing:.02em}
+.nx-shift b{display:block;font-size:1.28rem;font-weight:900;line-height:1.25;letter-spacing:-.02em}
+.nx-shift span{display:block;font-size:.82rem;font-weight:700;opacity:.95}
+.nx-tasks{margin-top:.7rem;background:rgba(255,255,255,.96);color:#1e2b26;border-radius:1.1rem;padding:.75rem .85rem;position:relative;z-index:1}
+.nx-tasks h2{font-size:.95rem;margin:0 0 .35rem;color:#0b5c4f}
+.nx-tasks label{display:flex;gap:.55rem;align-items:center;padding:.32rem 0;font-weight:700;font-size:.95rem;border-top:1px dashed #d8e2d5}
+.nx-tasks label:first-of-type{border-top:0}
+.nx-tasks .done span{text-decoration:line-through;opacity:.55}
+.nx-empty{font-weight:700;color:#5c6b62;font-size:.92rem;margin:.2rem 0}
+.nx-line{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.7rem;position:relative;z-index:1}
+.nx-line button{flex:1 1 auto;background:rgba(6,35,29,.45);color:#fff;border:1.5px solid rgba(255,255,255,.3);border-radius:.95rem;padding:.55rem .7rem;font-weight:800;font-size:.86rem;text-align:left}
+.nx-line button small{display:block;font-weight:650;opacity:.85;font-size:.74rem}
+.tb-search{width:100%;margin:.4rem 0 .8rem}
+.tb-fav{position:absolute;top:.35rem;right:.45rem;font-size:1.05rem;color:#c9c2ae;line-height:1;padding:.2rem}
+.tb-fav.on{color:#f2a007}
+.tltile{position:relative}
+.ver-foot{text-align:center;color:var(--sub);font-size:.8rem;font-weight:650;margin:1.2rem 0 .4rem;line-height:1.7}
+.bk-line{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.6rem}
+@media(max-width:560px){.nx-shift b{font-size:1.12rem}.nx-hero{padding:1rem .95rem .9rem}}
+
 </style>
 </head>
 <body>
@@ -2256,7 +2297,7 @@ const MORE_ITEMS=[['family','가족','공유·채팅·쪽지','chat'],['cycle','
 function vAll(){const p=prefs(),off=k=>(k==='cycle'&&!p.showCycle)||HIDDEN().includes(k);
  return `<div class="drawer"><h1 style="margin:0 0 .2rem">더보기</h1><p class="small muted" style="margin:0 0 1rem">설정에서 꺼 둔 기능도 여기서 눌러 바로 들어갈 수 있어요. 설정의 체크는 첫 화면·달력에 보일지만 정해요.</p>
  <div class="tlgrid mo-all">${mOrd('more').filter(k=>!mHid('more').includes(k)&&!(k==='family'&&prefs().solo)).map(k=>{const[,,d,i]=MORE_ITEMS.find(x=>x[0]===k);return `<button class="tltile" data-go="${k}" data-dnd="more" data-k="${k}">${icon(i)}<span><b>${esc(mName('more',k))}${off(k)?' <em class="mo-off">꺼 둠</em>':''}${k==='family'&&chatUnreadAll()?` <span class="badge">${chatUnreadAll()}</span>`:''}</b><small>${d}</small></span></button>`}).join('')}</div>${mHiddenBar('more')}<p class="small muted mtip">${matchMedia('(pointer:coarse)').matches?'길게 누르면 순서 옮기기·숨기기·이름 바꾸기 메뉴가 열려요':'끌어서 순서 바꾸기 · 오른쪽 클릭으로 숨기기·이름 바꾸기'}</p>
- <h2 class="mgrp">바로 쓰는 도구</h2><div class="tlgrid">${TOOLS.map(([a,l,d,i])=>`<button class="tltile" data-act="${a}">${icon(i)}<span><b>${l}</b><small>${d}</small></span></button>`).join('')}</div></div>`}
+ <h2 class="mgrp">도구함</h2>${toolsHTML()}</div>`}
 /* v11.5: 메뉴 순서 끌어 바꾸기 · 오른쪽 클릭(휴대폰은 길게 누르기) 메뉴 */
 const MGRP={app:{keys:()=>Object.keys(SPACES).filter(spOn),def:k=>SPACES[k]?.name,lock:['all']},more:{keys:()=>MORE_ITEMS.map(x=>x[0]),def:k=>(MORE_ITEMS.find(x=>x[0]===k)||[])[1],lock:[]}};
 const mOrd=g=>{const p=prefs(),ks=MGRP[g].keys(),o=(p.menuOrder||{})[g]||[];return[...o.filter(k=>ks.includes(k)),...ks.filter(k=>!o.includes(k))]};
@@ -2292,7 +2333,7 @@ function vMore(){
  const cur=curSp();
  return `<div class="drawer"><h1 style="margin:0 0 .2rem">앱</h1><p class="small muted" style="margin:0 0 1rem">하나를 누르면 그 기능 화면만 열려요. 다른 기능은 섞이지 않아요.</p>
  <div class="apgrid">${mOrd('app').filter(k=>!mHid('app').includes(k)).map(k=>{const o=SPACES[k];return `<button class="aptile ${k===cur?'on':''}" data-act="spGo" data-v="${k}" data-dnd="app" data-k="${k}" style="--c:${o.c}"><span class="ap-ic">${o.ic}</span><b>${esc(mName('app',k))}</b><small>${o.sub}</small></button>`}).join('')}</div>${mHiddenBar('app')}<p class="small muted mtip">${matchMedia('(pointer:coarse)').matches?'길게 누르면 순서 옮기기·숨기기·이름 바꾸기 메뉴가 열려요':'끌어서 순서 바꾸기 · 오른쪽 클릭으로 숨기기·이름 바꾸기'}</p>
- <h2 class="mgrp">바로 쓰는 도구</h2><div class="tlgrid">${TOOLS.map(([a,l,d,i])=>`<button class="tltile" data-act="${a}">${icon(i)}<span><b>${l}</b><small>${d}</small></span></button>`).join('')}</div></div>`;
+ <h2 class="mgrp">도구함</h2>${toolsHTML()}</div>`;
 }
 function weekStrip(sel){const s0=weekStartOf(parse(sel));return `<div class="sc-week"><button class="ib" data-act="schWk" data-v="-7" aria-label="이전 주">‹</button>${[...Array(7)].map((_,i)=>{const dd=addDays(s0,i),d=ymd(dd),n=eventsOn(d).length+tasksOn(d).filter(x=>!x.done_at).length;return `<button class="sc-d ${d===sel?'on':''} ${d===today()?'td':''} ${dd.getDay()===0||HOLI[d]?'sun':dd.getDay()===6?'sat':''}" data-act="schDay" data-v="${d}"><small>${DOW[dd.getDay()]}</small><b>${dd.getDate()}</b><i>${n?'•'.repeat(Math.min(3,n)):''}</i></button>`}).join('')}<button class="ib" data-act="schWk" data-v="7" aria-label="다음 주">›</button></div>`}
 function schRows(d){
@@ -2355,7 +2396,54 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
   const say=D.late.length?`기한이 지난 일 ${D.late.length}개부터 정리하면 좋아요.`:D.td.length?`오늘 마감 ${D.td.length}개가 있어요.`:'오늘 급한 마감은 없어요.';
   return `<div class="dk L-deadline">${head}<section class="dk-strip"><div><b>${D.late.length}</b><span>기한 지남</span></div><div><b>${D.td.length}</b><span>오늘 마감</span></div><div><b>${D.wk.length}</b><span>이번 주 마감</span></div><div><b>${inb}</b><span>공문 대기</span></div><p>${say}</p></section><div class="dk-grid g2">${dkDeadlines(12)}<div class="dk-col">${dkToday()}${dkAttend()}${dkInbox()}</div></div></div>`}
  if(L==='flow')return `<div class="dk L-flow">${head}${dkFlowBar()}<div class="dk-grid g3"><section class="card dk-c dk-nowc"><h2>지금 할 일</h2>${nxt?`<div class="dk-nx"><input type="checkbox" class="chk" data-act="toggleTask" data-id="${nxt.id}" aria-label="완료"><button data-act="editTask" data-id="${nxt.id}"><b>${esc(nxt.title)}</b><small>${nxt.due_date?fmtDate(nxt.due_date)+' 마감':'마감 없음'}</small></button></div>`:'<p>지금 급한 일은 없어요</p>'}<button class="btn sm" data-act="ftQuick">25분 집중 시작</button></section>${dkDeadlines(3)}<div class="dk-col">${dkInbox()}${dkUpcoming(5)}</div></div></div>`;
- return `<div class="dk L-today">${head}<div class="dk-grid g2r">${dkToday()}<div class="dk-col">${dkDeadlines(5)}${dkInbox()}${dkUpcoming(7)}</div></div></div>`}
+ return `<div class="dk L-today">${nxHero()}${head}<div class="dk-grid g2r">${dkToday()}<div class="dk-col">${dkDeadlines(5)}${dkInbox()}${dkUpcoming(7)}</div></div></div>`}
+
+
+/* ===== v12 전면 개편 ===== */
+const APP_VER='12.0.0',CACHE_VER='lotto-planner-v12-0';
+const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
+const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
+function nextShift(person){
+ const off=/휴무|비번|휴일|연차|오프|쉬/;
+ for(let i=0;i<31;i++){const d=ymd(addDays(parse(today()),i)),s=shiftOn(d,person);
+  if(s&&!off.test(s.label||'')&&(s.start_time||!/휴/.test(s.label||'')))return{day:d,s,i}}
+ return null}
+function nxShiftCard(person,label){
+ const n=nextShift(person),todayS=shiftOn(today(),person);
+ if(!n)return `<button class="nx-shift" data-go="work"><small>${label} 다음 근무</small><b>${todayS?esc(todayS.label):'근무표 없음'}</b><span>${todayS?'오늘 · 다음 근무 미정':'근무 패턴을 넣어 주세요'}</span></button>`;
+ const when=n.i===0?'오늘':n.i===1?'내일':`${parse(n.day).getMonth()+1}/${parse(n.day).getDate()} ${DOW[parse(n.day).getDay()]}`;
+ return `<button class="nx-shift" data-go="work"><small>${label} 다음 근무</small><b>${esc(n.s.label)} · ${when}</b><span>${shiftTime(n.s)||fmtDate(n.day)}</span></button>`}
+function nxHero(){
+ const t=today(),p=prefs(),hour=new Date().getHours();
+ const greet=hour<5?'늦은 밤이에요':hour<11?'좋은 아침이에요':hour<14?'점심 시간이에요':hour<18?'좋은 오후예요':'편안한 저녁이에요';
+ const ts=tasksOn(t).concat(openTasks().filter(x=>x.due_date&&x.due_date<t));
+ const open=ts.filter(x=>!x.done_at),done=ts.filter(x=>x.done_at);
+ const ym=t.slice(0,7);
+ const spend=DB.money_txns.filter(x=>!x.deleted_at&&x.kind===0&&!x.exclude&&(x.date||'').startsWith(ym)).reduce((a,x)=>a+(+x.amount||0),0);
+ const otH=otMonth(ym).reduce((a,o)=>a+(+o.hours||0),0);
+ const showWife=!p.solo;
+ return `<section class="nx-hero">
+  <div class="nx-top">${chars()?`<span class="nx-face">${lottoFace()}</span>`:''}<div><div class="nx-greet">로또가 인사해요 · ${greet}</div><div class="nx-date">${fmtDate(t)} · 우리 집 플래너</div></div></div>
+  <div class="nx-shifts" style="${showWife?'':'grid-template-columns:1fr'}">${nxShiftCard('나','나')}${showWife?nxShiftCard('아내','아내'):''}</div>
+  <div class="nx-tasks"><h2>오늘 할 일 ${open.length?`${open.length}개 남음`:'다 끝냈어요'}${done.length?` · 완료 ${done.length}`:''}</h2>
+  ${ts.length?ts.slice(0,4).map(x=>`<label class="${x.done_at?'done':''}"><input type="checkbox" class="chk" data-act="toggleTask" data-id="${x.id}" ${x.done_at?'checked':''}><span data-act="editTask" data-id="${x.id}">${flag(x)}${esc(x.title)}${x.due_date<t?' <em>'+ddayLab(x.due_date)+'</em>':''}</span></label>`).join('')+(ts.length>4?`<p class="nx-empty">외 ${ts.length-4}개 · 아래 목록에서 봐요</p>`:''):'<p class="nx-empty">오늘 할 일이 없어요. 아래에 적기만 하면 들어가요.</p>'}</div>
+  <div class="nx-line">
+   <button data-go="money">이번 달 지출 ${spend.toLocaleString()}원<small>살림에서 자세히</small></button>
+   <button data-go="work">이번 달 초과근무 ${Math.round(otH*10)/10}시간<small>근무에서 자세히</small></button>
+   <button data-go="all">🧰 도구함<small>필요할 때만 열어요</small></button>
+  </div></section>`}
+const TB_DEF_FAV=['docAI','search','exportDlg'];
+const tbFavs=()=>{const f=prefs().toolFavs;return Array.isArray(f)?f:TB_DEF_FAV};
+function toolTile([a,l,d,i]){
+ const fav=tbFavs().includes(a);
+ return `<div class="tltile" data-tb-name="${esc(l+' '+d)}"><button type="button" class="tb-fav ${fav?'on':''}" data-act="tbFav" data-v="${a}" aria-label="${esc(l)} 즐겨찾기 ${fav?'빼기':'넣기'}">${fav?'★':'☆'}</button><button type="button" data-act="${a}" style="display:contents;text-align:left">${icon(i)}<span><b>${l}</b><small>${d}</small></span></button></div>`}
+function toolsHTML(){
+ const favs=TOOLS.filter(t=>tbFavs().includes(t[0])),rest=TOOLS.filter(t=>!tbFavs().includes(t[0]));
+ return `<input class="tb-search" id="tbSearch" type="search" placeholder="도구 찾기 · 예: 내보내기, 집중, 검색" aria-label="도구 찾기">
+ ${favs.length?`<h2 class="mgrp">자주 씀</h2><div class="tlgrid">${favs.map(toolTile).join('')}</div>`:''}
+ <h2 class="mgrp">가끔 씀</h2><div class="tlgrid">${rest.map(toolTile).join('')}</div>
+ <p class="small muted">☆를 누르면 자주 쓰는 도구로 올라와요. 도구는 지우지 않고 여기 모아 뒀어요.</p>`}
+const verFoot=()=>`<p class="ver-foot">로또 플래너 v${APP_VER} · 캐시 ${CACHE_VER}<br>${bkWhen()}</p>`;
 
 function vSched(){
  if(S.schMode&&S.schMode!=='day')return vRange(S.schMode);
@@ -2365,7 +2453,7 @@ function vSched(){
  const{ad,h,sh}=schRows(d),ts=(p.showTasks?tasksOn(d):[]).concat(d===t?openTasks().filter(x=>x.due_date&&x.due_date<t):[]);
  const badges=shiftBadges(d,true);
  const up=[];for(let i=1;i<=7;i++){const x=ymd(addDays(parse(d),i)),ev=eventsOn(x);if(ev.length)up.push(`<div class="sc-up"><p class="sc-upd">${fmtDate(x)}</p>${ev.map(e=>`<button class="sc-upr" data-act="editEvent" data-id="${e.id}" data-day="${x}"><i class="${areaOf(e)==='work'?'w':'l'}"></i><span>${e.all_day?'종일':timeOf(e.start_at)}</span><b>${esc(e.title)}</b></button>`).join('')}</div>`)}
- return `<div class="sched">
+ return `<div class="sched">${d===t?nxHero():''}
  <section class="sc-top" data-act="nextMsg" title="눌러서 다른 말 보기"><div class="sc-date"><b>${dd.getDate()}</b><span>${dd.getMonth()+1}월 · ${DOW[dd.getDay()]}요일${d===t?' · 오늘':''}${HOLI[d]?' · '+HOLI[d]:''}</span></div><div class="sc-msg">${chars()?`<span class="sc-face">${lottoFace()}</span>`:''}<span>${esc(MG.text)}</span></div>${wx?`<span class="sc-wx">${wi} ${Math.round(wx.t)}°<small>${esc(wn)}</small></span>`:''}</section>
  ${schModes()}
  ${weekStrip(d)}
@@ -3200,7 +3288,7 @@ function vSettings(){
  return `<h1>${esc(L('settings'))}</h1><div class="grid g2" style="margin-top:.8rem">
  <div class="card"><h2>사용 방식</h2><p class="small muted" style="margin-top:0">혼자 쓰는 분(예: 아버님)은 「솔로 모드」를 고르면 아내 근무·연결 계정 같은 부부용 기능과 교대근무·근무 단가·수당 계산이 모두 빠지고, 평일 출퇴근(회사원) 기준으로 바뀌어요. 다른 사람 기록은 원래부터 보이지 않아요.</p>
  <div class="seg" style="flex-wrap:wrap">${[['couple','부부·교대근무'],['solo','솔로 모드'],['easy','솔로 · 큰 글씨 쉬운 화면']].map(([k,l])=>`<button data-act="setUse" data-v="${k}" aria-pressed="${(p.easy?'easy':p.solo?'solo':'couple')===k}">${l}</button>`).join('')}</div></div>
- <div class="card"><h2>도구 · 데이터</h2><p class="small muted" style="margin-top:0">자주 안 쓰는 도구는 여기에 모아 뒀어요.</p><div class="mini"><button data-act="exportDlg">${icon('download')}내보내기(엑셀·CSV)</button><button data-act="icsOut">${icon('calendar')}일정 .ics</button><button data-act="backupOut">${icon('money')}백업 받기</button><button data-act="voice">${icon('mic')}말로 입력</button><button data-act="search">${icon('search')}전체 검색</button>${mode==='demo'?`<button data-act="sampleClear">${icon('trash')}예시 지우기</button>`:''}</div></div>
+ <div class="card"><h2>기록 지키기 · 백업</h2><p class="small muted" style="margin-top:0">기록은 절대 잃지 않게, 전체 백업 파일을 받아 두세요. 복원할 때는 확인 창이 먼저 떠요.</p><p class="small" style="margin:.2rem 0"><b>${bkWhen()}</b></p><div class="bk-line"><button class="btn pri sm" data-act="backupOut">전체 백업 받기(JSON)</button><label class="btn sm">백업 복원하기<input type="file" accept=".json,application/json" id="bkIn" hidden></label></div><div class="mini" style="margin-top:.7rem"><button data-act="exportDlg">${icon('download')}내보내기(엑셀·CSV)</button><button data-act="icsOut">${icon('calendar')}일정 .ics</button><button data-act="voice">${icon('mic')}말로 입력</button><button data-act="search">${icon('search')}전체 검색</button>${mode==='demo'?`<button data-act="sampleClear">${icon('trash')}예시 지우기</button>`:''}</div><p class="small muted" style="margin:.7rem 0 0">앱 버전 v${APP_VER} · 캐시 ${CACHE_VER}</p></div>
  <div class="card"><h2>PC 넓은 화면</h2><p class="small muted" style="margin-top:0">앱은 「일정」에서 시작해요. 위쪽 이름(📅 일정 ▾)을 누르면 다른 기능으로 바뀌어요.</p><p class="small muted" style="margin:.8rem 0 .3rem">PC처럼 넓은 화면</p><div class="seg"><button data-act="deskLook" data-v="glass" aria-pressed="${p.deskLook!=='off'}">유리 대시보드</button><button data-act="deskLook" data-v="off" aria-pressed="${p.deskLook==='off'}">휴대폰과 같게</button></div><p class="small muted" style="margin:.9rem 0 .3rem">PC 첫 화면 배치</p><div class="dk-pick">${DESK_LAYOUTS.map(([k,l,d])=>`<button data-act="deskHome" data-v="${k}" aria-pressed="${(p.deskHome||'today')===k}"><b>${l}</b><small>${d}</small></button>`).join('')}</div></div>
  ${aiSettingsCard()}
  <div class="card"><h2>위젯</h2><p class="small muted" style="margin-top:0">PC 미니 위젯과 갤럭시 홈 위젯에 보일 항목·순서를 골라요.</p><div class="row"><button class="btn sm" data-act="widgetSet">보일 항목 고르기</button><button class="btn ghost sm" data-act="widget">PC 미니 위젯 열기</button></div></div>
@@ -3235,8 +3323,8 @@ function vSettings(){
  ${accountCard()}
  <div class="card"><h2>구글 캘린더 · 백업</h2><p class="small muted">구글 캘린더에서 내보낸 .ics 파일을 불러오거나, 이 앱 일정을 .ics로 내보내 구글 캘린더에 넣을 수 있어요.</p>
   <div class="row"><label class="btn sm">.ics 불러오기<input type="file" accept=".ics,text/calendar" id="icsIn" hidden></label><button class="btn sm" data-act="icsOut">.ics 내보내기</button></div>
-  <div class="row" style="margin-top:.6rem"><button class="btn sm" data-act="backupOut">전체 백업</button><label class="btn sm">백업 불러오기<input type="file" accept=".json" id="bkIn" hidden></label></div></div>
- </div>`;
+  <div class="row" style="margin-top:.6rem"><button class="btn sm" data-act="backupOut">전체 백업</button><label class="btn sm">백업 불러오기<input type="file" accept=".json" id="bkIn" hidden></label></div><p class="small muted" style="margin:.5rem 0 0">${bkWhen()}</p></div>
+ </div>${verFoot()}`;
 }
 function accountCard(){
  if(mode==='sb'&&!ACC_READY)return `<div class="card"><h2>계정 · 연결 계정</h2><p class="small muted">계정 승인·공유 기능은 서버 준비가 끝나면 열려요.</p></div>`;
@@ -4041,10 +4129,10 @@ document.addEventListener('click',async e=>{
   linkRemove:async()=>{await rpc('link_remove',{conn:id});render();toast('연결을 끊었어요')},
   editName:()=>{openDlg(`<h2>내 이름</h2><label class="f">연결된 사람에게 보이는 이름<input name="n" maxlength="20" required value="${esc(ACC.me?.display_name||'')}"></label>${btns(false)}`,async()=>{await rpc('set_display_name',{name:new FormData(body).get('n')})})},
   back:goBack,search:searchDlg,logout:async()=>{if(mode==='sb')await sb.auth.signOut();mode='';user=null;loginScreen()},
-  icsOut:icsExport,backupOut:backupExport};
+  icsOut:icsExport,backupOut:backupExport,tbFav:async()=>{const f=tbFavs().slice(),i=f.indexOf(v);if(i>=0)f.splice(i,1);else f.push(v);await setPref('toolFavs',f);render()}};
  A[act]?.();
 });
-document.addEventListener('input',e=>{if(e.target.id==='mSearch'){MS.q=e.target.value;clearTimeout(window._mq);window._mq=setTimeout(()=>{const pos=e.target.selectionStart;render();const el=$('#mSearch');if(el){el.focus();el.setSelectionRange(pos,pos)}},350)}});
+document.addEventListener('input',e=>{if(e.target.id==='tbSearch'){const q=e.target.value.trim();document.querySelectorAll('[data-tb-name]').forEach(el=>{el.style.display=!q||el.dataset.tbName.includes(q)?'':'none'});return}if(e.target.id==='mSearch'){MS.q=e.target.value;clearTimeout(window._mq);window._mq=setTimeout(()=>{const pos=e.target.selectionStart;render();const el=$('#mSearch');if(el){el.focus();el.setSelectionRange(pos,pos)}},350)}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches?.('.day[data-day]'))dayView(e.target.dataset.day);if((e.ctrlKey||e.metaKey)&&e.key==='k'&&mode){e.preventDefault();searchDlg()}});
 document.addEventListener('change',async e=>{
  const k=e.target.dataset.pref;if(k){await setPref(k,e.target.checked);if(k==='notify'&&e.target.checked&&'Notification'in window){try{await Notification.requestPermission()}catch(x){}}render();return}
@@ -4101,8 +4189,26 @@ async function icsImport(file){
   await upsert('events',{title:(val(b,'SUMMARY')?.v||'(제목 없음)').replace(/\\([,;\\])/g,'$1'),start_at:s.d.toISOString(),end_at:e?e.d.toISOString():null,all_day:s.all,place:val(b,'LOCATION')?.v||null,rrule:/BYDAY=MO,TU,WE,TH,FR/.test(rr)?'weekdays':/DAILY/.test(rr)?'daily':/WEEKLY/.test(rr)?'weekly':/MONTHLY/.test(rr)?'monthly':/YEARLY/.test(rr)?'yearly':null,source:'google',external_id:u||null,reminders:[]});n++}
  render();toast(`${n}개 일정을 불러왔어요`);
 }
-function backupExport(){download(`lotto-planner-backup-${today()}.json`,JSON.stringify({version:3,at:new Date().toISOString(),data:DB}),'application/json')}
-async function backupImport(file){if(!file)return;try{const o=JSON.parse(await file.text());let n=0;for(const t of TABLES)for(const r of(o.data?.[t]||[])){const row={...r};if(user)row.user_id=user.id;if(t==='settings')row.user_id=user?.id||'demo';await upsert(t,row);n++}render();toast(`${n}건을 불러왔어요`)}catch(x){toast('백업 파일을 읽지 못했어요')}}
+function backupData(){return{app:'lotto-planner',version:4,appVer:APP_VER,at:new Date().toISOString(),data:Object.fromEntries(TABLES.map(t=>[t,DB[t]||[]]))}}
+function backupExport(){download(`lotto-planner-backup-${today()}.json`,JSON.stringify(backupData()),'application/json');try{localStorage.setItem('lotto-last-backup',new Date().toISOString())}catch(e){}toast('전체 백업 파일을 만들었어요');if(S.view==='settings')setTimeout(render,400)}
+function backupCheck(o){
+ if(!o||typeof o!=='object'||Array.isArray(o))return{ok:false,why:'백업 파일 형식이 아니에요'};
+ const data=o.data;
+ if(!data||typeof data!=='object'||Array.isArray(data))return{ok:false,why:'기록 데이터가 들어 있지 않아요'};
+ const known=TABLES.filter(t=>Array.isArray(data[t]));
+ if(!known.length)return{ok:false,why:'로또 플래너 백업이 아니에요'};
+ for(const t of known)for(const r of data[t])if(!r||typeof r!=='object'||Array.isArray(r))return{ok:false,why:'깨진 기록이 섞여 있어요'};
+ const n=known.reduce((a,t)=>a+data[t].length,0);
+ if(!n)return{ok:false,why:'빈 백업 파일이에요'};
+ return{ok:true,n,tables:known,at:o.at||null}}
+async function backupImport(file){if(!file)return;let o;
+ try{o=JSON.parse(await file.text())}catch(x){toast('백업 파일을 읽지 못했어요. JSON 백업 파일인지 확인해 주세요');return}
+ const chk=backupCheck(o);
+ if(!chk.ok){toast('복원을 막았어요: '+chk.why);return}
+ const when=chk.at?new Date(chk.at):null;
+ openDlg(`<h2>백업 복원할까요?</h2><p style="margin:0">백업 파일의 기록 <b>${chk.n}건</b>을 지금 기록에 합쳐요. 같은 기록은 백업 내용으로 바뀌고, 백업에 없는 지금 기록은 지우지 않아요.</p><p class="small muted" style="margin:.4rem 0 0">${when&&!isNaN(when)?`백업 만든 날 ${when.getFullYear()}.${when.getMonth()+1}.${when.getDate()} ${hm(when)} · `:''}항목 ${chk.tables.length}종</p><div class="row" style="margin-top:.8rem"><span class="spacer"></span><button class="btn" value="cancel">취소</button><button class="btn pri" value="save">복원하기</button></div>`,async()=>{
+  let n=0;for(const t of TABLES)for(const r of(o.data?.[t]||[])){const row={...r};if(user)row.user_id=user.id;if(t==='settings')row.user_id=user?.id||'demo';await upsert(t,row);n++}
+  render();toast(`${n}건을 복원했어요`)})}
 
 /* ================= 알림 (앱이 열려 있을 때) ================= */
 const fired=new Set();
@@ -4159,7 +4265,7 @@ async function start(){
  loginScreen();
 })();
 if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude\.(ai|site)|claudeusercontent/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__app={docPreview,docFileDl,docPages,prefs,setPref,expandFiles,pdfText,officeText,loadTess,upsert,inbOpen,docOpen,inboxPut,vInbox,vDocs,ruleEdit,vSched,vWorkHome,SPACES,spGo,S,vDesk,isDesk,parseDocText,SAMPLE_DOC,nudges,localAssistant,vHome2,vAI,AI,docAI,toggleTask,payCalc,parseReceipt,editEvent,go,ymd,addDays,today,parse,FT,ctxMsg,widgetHTML,LSCENES,lottoScene,quickParse,periodKey,shiftOn,DB,ACC,SH,partners,sunTimes,textOn,contrast,spanHours,lotto,S};
+window.__app={APP_VER,CACHE_VER,nextShift,nxHero,backupData,backupCheck,toolsHTML,tbFavs,docPreview,docFileDl,docPages,prefs,setPref,expandFiles,pdfText,officeText,loadTess,upsert,inbOpen,docOpen,inboxPut,vInbox,vDocs,ruleEdit,vSched,vWorkHome,SPACES,spGo,S,vDesk,isDesk,parseDocText,SAMPLE_DOC,nudges,localAssistant,vHome2,vAI,AI,docAI,toggleTask,payCalc,parseReceipt,editEvent,go,ymd,addDays,today,parse,FT,ctxMsg,widgetHTML,LSCENES,lottoScene,quickParse,periodKey,shiftOn,DB,ACC,SH,partners,sunTimes,textOn,contrast,spanHours,lotto,S};
 }
 </script>
 </body>
