@@ -721,6 +721,17 @@ aside .brand-lotto svg{width:92%!important;height:92%!important;display:block;ma
 .cm-stks{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.2rem,1fr));gap:.3rem;max-height:13rem;overflow:auto;padding:.5rem;border-top:1px solid var(--line);background:var(--card)}.cm-stks button{border:0;background:var(--hover);border-radius:.7rem;padding:.2rem;aspect-ratio:1;cursor:pointer}.cm-stks svg{width:100%;height:100%}
 @media(max-width:760px){.chat{height:calc(100dvh - 11.5rem);border-radius:.9rem}.cm{max-width:86%}}
 .cm-stks[hidden]{display:none!important}
+.dfbox{display:flex;align-items:center;gap:.7rem;padding:.7rem .8rem;border:1px solid var(--line);border-radius:12px;background:var(--card2,var(--card))}
+.dfbox.none{border-style:dashed}.dficon{flex:0 0 2.4rem;height:2.4rem;border-radius:8px;background:#1f6fd1;color:#fff;font-weight:800;display:grid;place-items:center;font-size:1.05rem}
+.dfmeta{display:flex;flex-direction:column;gap:.15rem;min-width:0;flex:1}.dfmeta b{word-break:break-all}.dfmeta small{color:var(--muted)}
+.dftxt{margin-top:.4rem}.dftxt summary{cursor:pointer;color:var(--muted);font-size:.9rem;padding:.3rem 0}
+.tag.hw{background:#1f6fd1;color:#fff}
+.pvdlg{width:min(860px,96vw);max-height:94vh;padding:0;border:0;border-radius:14px;background:#5b6270;color:#fff;display:flex;flex-direction:column}
+.pvdlg:not([open]){display:none}.pvdlg::backdrop{background:rgba(0,0,0,.55)}
+.pv-h{display:flex;align-items:center;gap:.5rem;padding:.6rem .8rem;background:#2f3440;position:sticky;top:0}.pv-h b{font-size:.85rem;word-break:break-all;flex:1;min-width:0;line-height:1.3}.pv-h .muted{color:#cfd3da;white-space:nowrap}.pv-h .btn{white-space:nowrap}.pv-h [data-pv=x]{background:#4a5160;color:#fff;border-color:#6b7280}
+.pv-b{overflow:auto;padding:1rem;display:flex;flex-direction:column;align-items:center;gap:1rem}
+.pv-pg{display:flex;flex-direction:column;align-items:center;gap:.3rem;width:100%}.pv-pg img{width:100%;max-width:794px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.35)}.pv-pg small{color:#e3e6eb}
+.pv-f{margin:0;padding:.5rem .8rem;background:#2f3440;color:#cfd3da!important}
 </style>
 </head>
 <body>
@@ -1636,7 +1647,7 @@ function attCard(a,i){
  ${(a.questions||[]).map((q,j)=>`<label class="f att-q">${esc(q)}<input data-attq="${j}" placeholder="답을 적어 주세요 (모르면 비워 두기)"></label>`).join('')}
  <label class="f att-q">더 하고 싶은 말<input data-attx placeholder="예: 작년 실적은 빼고, 담당자는 나로"></label>
  ${sty.length?`<p class="att-cap">참고할 내 문서 양식</p><div class="chips">${sty.map(s2=>`<label class="chip"><input type="checkbox" data-atts value="${s2.id}" checked>${esc(s2.name)}</label>`).join('')}</div>`:`<p class="small muted" style="margin:.3rem 0">「AI 비서 → 내 문서 양식」에 예시 문서를 넣어 두면 그 말투와 형식으로 써요.</p>`}
- <div class="row" style="margin-top:.4rem"><span class="spacer"></span><button type="button" class="btn pri sm" data-attgo="${i}">${a.draft?(aiReady()?'다시 쓰기':'고쳐 달라고 남기기'):aiReady()||!DOCINB?'이렇게 초안 쓰기':'이렇게 써 달라고 남기기'}</button></div><div class="att-out">${a.draft?`<p class="att-cap">초안</p><textarea class="att-d" rows="${Math.min(16,Math.max(5,a.draft.split('\n').length+1))}">${esc(a.draft)}</textarea><div class="row" style="margin-top:.3rem"><span class="small muted">[ ] 칸은 직접 채워 주세요</span><span class="spacer"></span><button type="button" class="btn sm" data-attcp="${i}">복사</button><button type="button" class="btn sm" data-attdl="${i}">파일로 저장</button></div>`:''}</div></div>`;
+ <div class="row" style="margin-top:.4rem"><span class="spacer"></span><button type="button" class="btn pri sm" data-attgo="${i}">${a.draft?(aiReady()?'다시 쓰기':'고쳐 달라고 남기기'):aiReady()||!DOCINB?'이렇게 초안 쓰기':'이렇게 써 달라고 남기기'}</button></div><div class="att-out">${a.draft?`<p class="att-cap">초안</p><textarea class="att-d" rows="${Math.min(16,Math.max(5,a.draft.split('\n').length+1))}">${esc(a.draft)}</textarea><div class="row" style="margin-top:.3rem"><span class="small muted">[ ] 칸은 직접 채워 주세요</span><span class="spacer"></span><button type="button" class="btn sm" data-attcp="${i}">복사</button><button type="button" class="btn sm" data-attdl="${i}">글자로 저장</button></div>`:''}</div></div>`;
 }
 async function attDraft(i){
  const a=DOCR?.attachments?.[i],box=body.querySelector(`[data-att="${i}"]`);if(!a||!box)return;const out=box.querySelector('.att-out');
@@ -1648,7 +1659,7 @@ async function attDraft(i){
  let file={name:a.name,type:'text/plain',data:''};try{if(it){if(it.kind==='text')file.data=it.text;else if(it.blob){const f=await fileToB64(it.blob);file={name:a.name,...f}}}}catch(e){}
  const r=await aiCall({action:'draft',file,today:today(),doc:`${DOCR.title||''}\n${DOCR.summary||''}\n마감 ${DOCR.deadline||''}`,plan:box.querySelector('.att-plan').value,answers:qs.join('\n'),styles});
  if(!r.data){out.innerHTML=`<p class="err">${esc(aiErrMsg(r.error))}</p>`;return}
- a.draft=r.data.draft;out.innerHTML=`<p class="att-cap">초안${r.data.missing?.length?` <small>비워 둔 칸: ${esc(r.data.missing.join(', '))}</small>`:''}</p><textarea class="att-d" rows="${Math.min(16,Math.max(5,a.draft.split('\n').length+1))}">${esc(a.draft)}</textarea><div class="row" style="margin-top:.3rem"><span class="small muted">[ ] 칸은 직접 채워 주세요</span><span class="spacer"></span><button type="button" class="btn sm" data-attcp="${i}">복사</button><button type="button" class="btn sm" data-attdl="${i}">파일로 저장</button></div>`;
+ a.draft=r.data.draft;out.innerHTML=`<p class="att-cap">초안${r.data.missing?.length?` <small>비워 둔 칸: ${esc(r.data.missing.join(', '))}</small>`:''}</p><textarea class="att-d" rows="${Math.min(16,Math.max(5,a.draft.split('\n').length+1))}">${esc(a.draft)}</textarea><div class="row" style="margin-top:.3rem"><span class="small muted">[ ] 칸은 직접 채워 주세요</span><span class="spacer"></span><button type="button" class="btn sm" data-attcp="${i}">복사</button><button type="button" class="btn sm" data-attdl="${i}">글자로 저장</button></div>`;
 }
 function attWire(){
  body.querySelectorAll('[data-attgo]').forEach(b=>b.onclick=()=>attDraft(+b.dataset.attgo));
@@ -1737,17 +1748,35 @@ function vDocs(){
  const L2=(DB.doc_files||[]).filter(x=>!x.deleted_at&&(DOCK==='all'||x.kind===DOCK));const inb=Object.fromEntries((DB.doc_inbox||[]).map(x=>[x.id,x]));
  const groups={};for(const d of L2){const k=d.inbox_id||('g:'+(d.group_title||'따로 만든 문서'));(groups[k]=groups[k]||[]).push(d)}
  const gs=Object.entries(groups).sort((a,b)=>Math.max(...b[1].map(x=>+new Date(x.created_at||0)))-Math.max(...a[1].map(x=>+new Date(x.created_at||0))));
- return `<div class="docs"><h1 style="margin:0 0 .5rem">문서함</h1><p class="small muted" style="margin:0 0 .6rem">Claude가 만든 초안이 공문별로 묶여 들어와요.</p>
+ return `<div class="docs"><h1 style="margin:0 0 .5rem">문서함</h1><p class="small muted" style="margin:0 0 .6rem">Claude가 만든 문서가 공문별로 묶여 들어와요. 「한글」 표시가 있는 건 한글 파일로 미리 보고 받을 수 있어요.</p>
  <div class="chips">${['all',...DOC_KINDS].map(k=>`<button class="chip ${DOCK===k?'on':''}" data-act="docK" data-v="${k}">${k==='all'?'전체':k}</button>`).join('')}</div>
  ${gs.map(([k,ds])=>{const ib=inb[k];return `<div class="card dgrp"><div class="dg-h"><b>📁 ${esc(ib?.title||ds[0].group_title||'따로 만든 문서')}</b>${ib?`<button class="btn ghost sm" data-act="inbOpen" data-id="${ib.id}">공문 보기</button>`:''}</div>
-  ${ds.sort((a,b)=>DOC_KINDS.indexOf(a.kind)-DOC_KINDS.indexOf(b.kind)).map(d=>`<button class="dfile" data-act="docOpen" data-id="${d.id}"><span class="tag">${esc(d.kind)}</span><span class="df-t">${esc(d.title)}</span><small>V${d.version||1}</small></button>`).join('')}</div>`}).join('')||`<div class="card"><p class="small muted" style="margin:.4rem 0">아직 만든 문서가 없어요. 받은 공문함에 공문을 넣고 Claude 대화창에서 「공문 처리해 줘」라고 해 보세요.</p></div>`}</div>`}
+  ${ds.sort((a,b)=>DOC_KINDS.indexOf(a.kind)-DOC_KINDS.indexOf(b.kind)).map(d=>`<button class="dfile" data-act="docOpen" data-id="${d.id}"><span class="tag">${esc(d.kind)}</span><span class="df-t">${esc(d.title)}</span>${d.file_b64?'<span class="tag hw">한글</span>':''}<small>V${d.version||1}</small></button>`).join('')}</div>`}).join('')||`<div class="card"><p class="small muted" style="margin:.4rem 0">아직 만든 문서가 없어요. 받은 공문함에 공문을 넣고 Claude 대화창에서 「공문 처리해 줘」라고 해 보세요.</p></div>`}</div>`}
 function docOpen(id){const d=(DB.doc_files||[]).find(x=>x.id===id);if(!d)return;
- openDlg(`<h2>${esc(d.title)}</h2><p class="small muted" style="margin-top:0">${esc(d.kind)} · V${d.version||1} · ${fmtDate((d.created_at||'').slice(0,10)||today())}</p><textarea class="att-d" rows="16" id="dfTxt">${esc(d.content||'')}</textarea>
- <div class="row" style="margin-top:.5rem"><button type="button" class="btn ghost sm danger" id="dfDel">지우기</button><span class="spacer"></span><button type="button" class="btn sm" id="dfCp">복사</button><button type="button" class="btn sm" id="dfDl">파일로 저장</button><button class="btn pri sm" value="ok">고친 내용 저장</button></div>`,async k=>{if(k!=='ok')return;await upsert('doc_files',{...d,content:body.querySelector('#dfTxt').value});toast('저장했어요')});
- body.querySelector('#dfCp').onclick=async()=>{try{await navigator.clipboard.writeText(body.querySelector('#dfTxt').value);toast('복사했어요. 한글 문서에 붙여 넣으세요')}catch(e){toast('복사하지 못했어요')}};
- body.querySelector('#dfDl').onclick=()=>{const u=URL.createObjectURL(new Blob(['\ufeff'+body.querySelector('#dfTxt').value],{type:'text/plain;charset=utf-8'}));const l=document.createElement('a');l.href=u;l.download=d.title+'.txt';l.click();setTimeout(()=>URL.revokeObjectURL(u),3000)};
+ const fn=d.file_name||(d.title+'.hwpx');const hasF=!!d.file_b64;
+ openDlg(`<h2>${esc(d.title)}</h2><p class="small muted" style="margin-top:0">${esc(d.kind)} · V${d.version||1} · ${fmtDate((d.created_at||'').slice(0,10)||today())}</p>
+ ${hasF?`<div class="dfbox"><span class="dficon">한</span><div class="dfmeta"><b>${esc(fn)}</b><small>한글 문서 · ${Math.max(1,Math.round(d.file_b64.length*0.75/1024))}KB · 경남 기준보고서 서식</small></div></div>
+ <div class="row" style="margin:.5rem 0"><button type="button" class="btn sm" id="dfPv">미리 보기</button><span class="spacer"></span><button type="button" class="btn pri sm" id="dfHw">한글 파일 받기</button></div>`
+ :`<div class="dfbox none"><div class="dfmeta"><b>아직 한글 파일이 없어요</b><small>Claude 대화창에서 「문서함 한글 파일로 만들어 줘」라고 하면 기준보고서 서식으로 만들어 넣어 드려요.</small></div><button type="button" class="btn sm" id="dfAsk">말 복사</button></div>`}
+ <details class="dftxt"${hasF?'':' open'}><summary>글자로 보기·고치기</summary><textarea class="att-d" rows="14" id="dfTxt">${esc(d.content||'')}</textarea>
+ <div class="row" style="margin-top:.4rem"><span class="small muted">${hasF?'여기서 고친 글자는 한글 파일에 들어가지 않아요':''}</span><span class="spacer"></span><button type="button" class="btn sm" id="dfCp">복사</button><button class="btn sm" value="ok">고친 내용 저장</button></div></details>
+ <div class="row" style="margin-top:.5rem"><button type="button" class="btn ghost sm danger" id="dfDel">지우기</button><span class="spacer"></span><button class="btn sm" value="cancel">닫기</button></div>`,async k=>{if(k!=='ok')return;await upsert('doc_files',{...d,content:body.querySelector('#dfTxt').value});toast(hasF?'글자를 저장했어요. 한글 파일은 그대로예요':'저장했어요')});
+ body.querySelector('#dfCp').onclick=async()=>{try{await navigator.clipboard.writeText(body.querySelector('#dfTxt').value);toast('복사했어요')}catch(e){toast('복사하지 못했어요')}};
+ if(hasF){body.querySelector('#dfHw').onclick=()=>docFileDl(d);body.querySelector('#dfPv').onclick=()=>docPreview(d)}
+ else body.querySelector('#dfAsk').onclick=async()=>{try{await navigator.clipboard.writeText('문서함 한글 파일로 만들어 줘');toast('복사했어요. Claude 대화창에 붙여 넣으세요')}catch(e){toast('문서함 한글 파일로 만들어 줘')}};
  body.querySelector('#dfDel').onclick=async()=>{if(!confirm('이 문서를 문서함에서 지울까요?'))return;await upsert('doc_files',{...d,deleted_at:new Date().toISOString()});dlg.close();render()};
 }
+function b64bytes(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+function docFileDl(d){const fn=d.file_name||(d.title+'.hwpx');const u=URL.createObjectURL(new Blob([b64bytes(d.file_b64)],{type:'application/hwp+zip'}));const l=document.createElement('a');l.href=u;l.download=fn;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('한글 파일을 내려받았어요')}
+async function docPages(d){if(!d.preview_gz)return null;if(d._pv)return d._pv;try{const st=new Blob([b64bytes(d.preview_gz)]).stream().pipeThrough(new DecompressionStream('gzip'));d._pv=JSON.parse(await new Response(st).text());return d._pv}catch(e){return null}}
+async function docPreview(d){const pg=await docPages(d);const fn=d.file_name||(d.title+'.hwpx');
+ const urls=(pg||[]).map(sv=>URL.createObjectURL(new Blob([sv],{type:'image/svg+xml'})));
+ const w=document.createElement('dialog');w.className='pvdlg';
+ w.innerHTML=`<div class="pv-h"><b>${esc(fn)}</b><span class="small muted">${urls.length?urls.length+'쪽':''}</span><button type="button" class="btn pri sm" data-pv="dl">한글 파일 받기</button><button type="button" class="btn sm" data-pv="x">닫기</button></div>
+ <div class="pv-b">${urls.length?urls.map((u,i)=>`<div class="pv-pg"><img src="${u}" alt="${i+1}쪽"><small>${i+1} / ${urls.length}</small></div>`).join(''):`<p class="small muted" style="padding:1rem">미리 보기 그림이 없어요. 한글 파일을 받아서 열어 보세요.</p>`}</div>
+ <p class="small muted pv-f">미리 보기는 글꼴이 조금 다르게 보일 수 있어요. 쪽 나눔은 한글에서 한 번 확인해 주세요.</p>`;
+ document.body.appendChild(w);const end=()=>{w.close();w.remove();urls.forEach(u=>URL.revokeObjectURL(u))};
+ w.querySelector('[data-pv=x]').onclick=end;w.querySelector('[data-pv=dl]').onclick=()=>docFileDl(d);w.addEventListener('cancel',e=>{e.preventDefault();end()});w.showModal()}
 /* API 없이: 초안 요청을 받은 공문함에 남기기 */
 async function attRequest(i,box){const a=DOCR.attachments[i];const req={...(DOCINB.answers||{})};
  req[i]={name:a.name,plan:box.querySelector('.att-plan').value,answers:[...box.querySelectorAll('[data-attq]')].map((el,j)=>({q:(a.questions||[])[j],a:el.value.trim()})),extra:box.querySelector('[data-attx]').value.trim(),styles:[...box.querySelectorAll('[data-atts]:checked')].map(x=>x.value)};
@@ -3984,7 +4013,7 @@ async function start(){
  loginScreen();
 })();
 if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude\.(ai|site)|claudeusercontent/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__app={prefs,setPref,expandFiles,pdfText,officeText,loadTess,upsert,inbOpen,docOpen,inboxPut,vInbox,vDocs,ruleEdit,vSched,vWorkHome,SPACES,spGo,S,vDesk,isDesk,parseDocText,SAMPLE_DOC,nudges,localAssistant,vHome2,vAI,AI,docAI,toggleTask,payCalc,parseReceipt,editEvent,go,ymd,addDays,today,parse,FT,ctxMsg,widgetHTML,LSCENES,lottoScene,quickParse,periodKey,shiftOn,DB,ACC,SH,partners,sunTimes,textOn,contrast,spanHours,lotto,S};
+window.__app={docPreview,docFileDl,docPages,prefs,setPref,expandFiles,pdfText,officeText,loadTess,upsert,inbOpen,docOpen,inboxPut,vInbox,vDocs,ruleEdit,vSched,vWorkHome,SPACES,spGo,S,vDesk,isDesk,parseDocText,SAMPLE_DOC,nudges,localAssistant,vHome2,vAI,AI,docAI,toggleTask,payCalc,parseReceipt,editEvent,go,ymd,addDays,today,parse,FT,ctxMsg,widgetHTML,LSCENES,lottoScene,quickParse,periodKey,shiftOn,DB,ACC,SH,partners,sunTimes,textOn,contrast,spanHours,lotto,S};
 }
 </script>
 </body>
