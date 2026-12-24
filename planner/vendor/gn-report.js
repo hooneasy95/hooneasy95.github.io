@@ -53,8 +53,9 @@ class Builder{
  summary(ls){const p=this.clone('summary'),sub=all(p,'subList')[0],cps=kids(sub,'p'),tm=cps[0];cps.forEach(c=>c.remove());for(const l of ls){const q=tm.cloneNode(true);all(q,'t')[0].textContent=' '+l;sub.append(q)}
   const tb=all(p,'tbl')[0],sz=kids(tb,'sz')[0],w=+sz.getAttribute('width');let n=0;for(const l of ls)n+=Math.max(1,Math.ceil([...l].reduce((a,c)=>a+(wide(c)?1400:770),0)/(w-1200)));
   const h=Math.max(+sz.getAttribute('height'),Math.trunc(n*1400*1.6)+800);sz.setAttribute('height',h);all(tb,'cellSz')[0].setAttribute('height',h);this.add(p);this.add(this.clone('sumblank'))}
- chapter(t){const p=this.clone('chapter');if(this.chap&&!this.brk)this.add(this.clone('blank'));const ts=all(p,'t');ts[0].textContent=ROMAN[this.chap]||String(this.chap+1);ts.forEach(x=>{if(x.textContent==='○○○○')x.textContent=t});this.chap++;this.add(p)}
- head_(t){const p=this.clone('head'),id=p.getAttribute('paraPrIDRef');this.kn[id]??=this.dup('paraProperties','paraPr',id,n=>all(n,'breakSetting',HH).forEach(b=>b.setAttribute('keepWithNext','1')));p.setAttribute('paraPrIDRef',this.kn[id]);const ts=this.ts(p);ts[ts.length-1].textContent=' '+t;this.add(p)}
+ chapter(t){const p=this.clone('chapter');if(this.chap&&!this.brk)this.add(this.clone('blank'));const ts=all(p,'t');ts[0].textContent=ROMAN[this.chap]||String(this.chap+1);ts.forEach(x=>{if(x.textContent==='○○○○')x.textContent=t});this.chap++;this.keep(p);this.add(p)}
+ keep(p){const id=p.getAttribute('paraPrIDRef');this.kn[id]??=this.dup('paraProperties','paraPr',id,n=>all(n,'breakSetting',HH).forEach(b=>b.setAttribute('keepWithNext','1')));p.setAttribute('paraPrIDRef',this.kn[id]);}
+ head_(t){const p=this.clone('head');this.keep(p);const ts=this.ts(p);ts[ts.length-1].textContent=' '+t;this.add(p)}
  bullet(t){const p=this.clone('bullet'),r=kids(p,'run');kids(r[r.length-1],'t')[0].textContent=' '+t;this.add(p)}
  pre(n,mk,t){const p=this.clone(n),ts=this.ts(p),x=ts[ts.length-1],s=x.textContent,pr=s.slice(0,s.indexOf(mk));x.textContent=pr+mk+(mk==='·'?'':' ')+t;this.add(p)}
  plain(t){const p=this.clone('dash'),ts=this.ts(p);ts[ts.length-1].textContent=t;this.add(p)}
