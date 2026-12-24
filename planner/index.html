@@ -1621,6 +1621,32 @@ const termHTML=h=>{h=String(h);return isGov()?h:h.replace(/<[^>]*>|[^<]+/g,x=>x[
 {const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');Object.defineProperty(Element.prototype,'innerHTML',{...d,set(v){d.set.call(this,typeof v==='string'&&mode?termHTML(v):v)}});const c=window.confirm.bind(window);window.confirm=m=>c(mode?termText(String(m)):m)}
 async function savePrefs(p){await upsert('settings',{user_id:user?.id||'demo',prefs:p})}
 async function setPref(k,v){const p=prefs();p[k]=v;await savePrefs(p)}
+/* v13.10.1 기기 간 동기화: 알림 읽음·타이머·스톱워치·공지 닫음을 settings.prefs에 함께 저장 */
+let SYNC_APPLY=false,SYNC_T=null,SYNC_Q={},SYNC_BUSY=false;
+function syncQueue(part){if(mode!=='sb'||!user||SYNC_APPLY)return;Object.assign(SYNC_Q,part);clearTimeout(SYNC_T);SYNC_T=setTimeout(syncFlush,600)}
+async function syncFlush(){if(SYNC_BUSY||!Object.keys(SYNC_Q).length)return;SYNC_BUSY=true;const part=SYNC_Q;SYNC_Q={};
+ try{const{data,error}=await sb.from('settings').select('prefs').eq('user_id',user.id).maybeSingle();if(error)throw error;
+  const p={...(data?.prefs||{})};
+  for(const[k,v]of Object.entries(part)){if(k==='syncNcRead'){const m={...(p.syncNcRead||{})};for(const[id,t]of Object.entries(v||{}))m[id]=Math.max(m[id]||0,t);const cut=Date.now()-40*864e5;for(const id of Object.keys(m))if(m[id]<cut)delete m[id];p.syncNcRead=m}else p[k]=v}
+  const{error:e2}=await sb.from('settings').upsert({user_id:user.id,prefs:p,updated_at:new Date().toISOString()});if(e2)throw e2;
+  if(DB.settings[0])DB.settings[0].prefs=p;else DB.settings.push({user_id:user.id,prefs:p});
+ }catch(e){console.warn('sync push',e);Object.assign(SYNC_Q,part)}
+ SYNC_BUSY=false;if(Object.keys(SYNC_Q).length)syncFlush()}
+async function syncPull(){if(mode!=='sb'||!user||document.hidden)return;
+ try{const{data,error}=await sb.from('settings').select('prefs').eq('user_id',user.id).maybeSingle();if(error||!data?.prefs)return;
+  const p=data.prefs;if(DB.settings[0])DB.settings[0].prefs={...DB.settings[0].prefs,...p};
+  SYNC_APPLY=true;let changed=false;
+  if(p.syncNcRead&&typeof ncRd==='function'){const r=ncRd();let ch=false;for(const[id,t]of Object.entries(p.syncNcRead))if((r[id]||0)<t){r[id]=t;ch=true}
+   if(ch){try{localStorage.setItem(ncKey(),JSON.stringify(r))}catch(e){}changed=true;if(typeof ncPaint==='function')ncPaint();if(NC.d&&typeof ncDraw==='function')ncDraw()}}
+  if(p.syncNoticeSeen){try{if(localStorage.getItem('lp-notice')!==p.syncNoticeSeen){localStorage.setItem('lp-notice',p.syncNoticeSeen);changed=true}}catch(e){}}
+  if(p.syncFt&&typeof FT!=='undefined'&&(p.syncFt.at||0)>(FT._at||0)){FT={...FT,...p.syncFt.state,_at:p.syncFt.at};try{localStorage.setItem('lotto-ft',JSON.stringify(FT))}catch(e){}changed=true}
+  if(p.syncSt&&typeof ST!=='undefined'&&(p.syncSt.at||0)>(ST._at||0)){ST={...p.syncSt.state,_at:p.syncSt.at};try{localStorage.setItem('lotto-st',JSON.stringify(ST))}catch(e){}if(typeof wakeSync==='function')wakeSync();changed=true}
+  SYNC_APPLY=false;
+  if(changed&&mode&&!dlg.open&&['study','focus','home','all'].includes(S.view))render();
+ }catch(e){SYNC_APPLY=false;console.warn('sync pull',e)}}
+setInterval(()=>{if(mode==='sb'&&!document.hidden)syncPull()},12000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(syncPull,800)});
+
 const opt=id=>DB.options.find(o=>o.id===id);
 const optsOf=f=>DB.options.filter(o=>o.field===f).sort((a,b)=>a.sort-b.sort||a.label.localeCompare(b.label));
 
@@ -3280,7 +3306,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.10.0',CACHE_VER='lotto-planner-v13-9-1';
+const APP_VER='13.10.1',CACHE_VER='lotto-planner-v13-9-1';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -4384,7 +4410,7 @@ function accountCard(){
 /* ---------- 집중 타이머 ---------- */
 let FT={mode:'focus',dur:25,endAt:null,remain:null,taskId:null};
 try{const o=JSON.parse(localStorage.getItem('lotto-ft')||'null');if(o)FT={...FT,...o}}catch(e){}
-const saveFT=()=>{try{localStorage.setItem('lotto-ft',JSON.stringify(FT))}catch(e){}};
+const saveFT=()=>{if(!SYNC_APPLY)FT._at=Date.now();try{localStorage.setItem('lotto-ft',JSON.stringify(FT))}catch(e){}syncQueue({syncFt:{state:{...FT},at:FT._at||Date.now()}})};
 const ftLeft=()=>FT.endAt?Math.max(0,FT.endAt-Date.now()):FT.remain!=null?FT.remain:FT.dur*6e4;
 const ftText=()=>{const s=Math.ceil(ftLeft()/1000);return `${pad(Math.floor(s/60))}:${pad(s%60)}`};
 function focusOn(d){const l=DB.focus_logs.filter(x=>x.date===d);return{n:l.length,m:l.reduce((a,b)=>a+(+b.minutes||0),0)}}
@@ -4850,7 +4876,7 @@ const stMain=()=>stExams().find(x=>x.data.main)||stExams()[0]||null;
 const dN=s=>{const n=diffDays(today(),s);return n===0?'D-DAY':n>0?`D-${n}`:`D+${-n}`};
 /* 스톱워치: 이 기기에서 돈다. 멈추면 기록으로 남는다 */
 let ST={sub:null,at:0};try{ST={...ST,...JSON.parse(localStorage.getItem('lotto-st')||'{}')}}catch(e){}
-const stSave=()=>{try{localStorage.setItem('lotto-st',JSON.stringify(ST))}catch(e){}wakeSync()};
+const stSave=()=>{if(!SYNC_APPLY)ST._at=Date.now();try{localStorage.setItem('lotto-st',JSON.stringify(ST))}catch(e){}wakeSync();syncQueue({syncSt:{state:{...ST},at:ST._at||Date.now()}})};
 const stRun=()=>!!(ST.sub&&ST.at),stSec=()=>stRun()?Math.max(0,Math.floor((Date.now()-ST.at)/1000)):0;
 const hms=s=>`${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`;
 const stTodaySec=()=>{const d0=+parse(today());return stMin(today())*60+(stRun()?Math.floor((Date.now()-Math.max(ST.at,d0))/1000):0)};
@@ -5705,7 +5731,7 @@ async function pmGo(){pmAudio();if(FT.mode==='focus'){FT.pm=true;const ok=FT.sub
 async function pmPause(){const s=pmStudy()&&FT.sub&&ST.sub===FT.sub;ftPause();if(s)await stStop(true);render()}
 async function pmReset(){const s=pmStudy()&&FT.sub&&ST.sub===FT.sub;S.pmBig=false;const b=FT.mode==='break';ftReset('focus',b?FT.fd||25:FT.dur);if(s&&stRun())await stStop(true);render()}
 /* 끝났을 때: 앱을 닫아 두었어도 정해진 시간까지만 기록한다 */
-let PMF=false;ftFinish=async function(){if(PMF)return;PMF=true;try{const was=FT.mode,dur=FT.dur,end=FT.endAt,tid=FT.taskId,late=Date.now()-end;
+let PMF=false;ftFinish=async function(){if(PMF)return;PMF=true;try{const _end0=FT.endAt;await syncPull();if(FT.endAt!==_end0){PMF=false;render();return}const was=FT.mode,dur=FT.dur,end=FT.endAt,tid=FT.taskId,late=Date.now()-end;
  if(was==='focus'){const n=pmN()+1,br=n%4===0?15:5;if(FT.sub&&ST.sub===FT.sub&&stRun()){const at=ST.at;ST={sub:null,at:0};stSave();if(end-at>=6e4)await stLog(FT.sub,at,end)}
   FT={...FT,mode:'break',fd:dur,dur:br,remain:null,nd:today(),nn:n,endAt:late<br*6e4?end+br*6e4:null};if(!FT.endAt){FT.mode='focus';FT.dur=dur}saveFT();
   await upsert('focus_logs',{date:ymd(new Date(end)),minutes:dur,task_id:tid||null,started_at:new Date(end-dur*6e4).toISOString()});toast(late>18e4?`아까 ${dur}분 집중을 마쳤어요`:`${dur}분 집중 끝! ${br}분 쉬어요`);if(late<18e4)celebrate()}
@@ -6004,7 +6030,7 @@ function pickPaint(){document.querySelectorAll('#root [data-pick]').forEach(r=>{
 IC.bell='<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21h4"/>';
 const NC={tab:'a',cat:'all',rd:null,n:-1},NC_C={doc:['문서 · 공문','#7048e8','docs'],meet:['회의','#0f8a68','chat'],sch:['일정 · 할 일','#1c7ed6','calendar'],pet:['로또','#c2571a','pet'],app:['연결 앱','#1f6fb8','share'],fam:['가족 · 계정','#d6336c','personal']};
 const ncKey=()=>'lotto-nc-'+(user?.id||'demo'),ncRd=()=>{if(!NC.rd)try{NC.rd=JSON.parse(localStorage.getItem(ncKey())||'{}')}catch(e){NC.rd={}}return NC.rd};
-const ncRead=ids=>{const r=ncRd(),t=Date.now();for(const i of ids)r[i]=t;for(const k of Object.keys(r))if(t-r[k]>40*864e5)delete r[k];try{localStorage.setItem(ncKey(),JSON.stringify(r))}catch(e){}};
+const ncRead=ids=>{const r=ncRd(),t=Date.now();for(const i of ids)r[i]=t;for(const k of Object.keys(r))if(t-r[k]>40*864e5)delete r[k];try{localStorage.setItem(ncKey(),JSON.stringify(r))}catch(e){}syncQueue({syncNcRead:{...r}})};
 function ncList(){const o=[],t=today(),now=Date.now(),wk=new Date(now-7*864e5).toISOString(),add=x=>o.push(x),day=(h=7)=>{const d=parse(t);d.setHours(h);return d.toISOString()};
  for(const x of DB.doc_inbox||[]){if(x.deleted_at||(x.updated_at||'')<wk)continue;if(x.source==='meeting'){if(x.status==='done')add({id:'mt'+x.id,c:'meet',t:'회의가 끝났어요',b:x.title||'회의',at:x.updated_at,go:()=>{MT_SEL=x.id;MT_OPEN.add(x.id);go('meeting');setTimeout(()=>document.querySelector('#mtLive')?.scrollIntoView({block:'start'}),150)}});continue}
   if(x.status==='error')add({id:'ie'+x.id,c:'doc',t:'확인이 필요한 공문이 있어요',b:x.title||'공문',at:x.updated_at,go:()=>{go('inbox');inbOpen(x.id)}});else if(x.status==='done'&&!x.result?.saved_at&&(x.result?.tasks||[]).length)add({id:'id'+x.id,c:'doc',t:'공문 정리가 끝났어요',b:`${x.title||'공문'}${x.result.deadline?` · 마감 ${fmtDate(x.result.deadline)}`:''}`,at:x.updated_at,go:()=>{go('inbox');inbOpen(x.id)}})}
@@ -6401,7 +6427,7 @@ document.addEventListener('click',async e=>{
   linkDecline:async()=>{await rpc('link_respond',{conn:id,accept:false});render()},
   linkRemove:async()=>{await rpc('link_remove',{conn:id});render();toast('연결을 끊었어요')},
   editName:()=>{openDlg(`<h2>내 이름</h2><label class="f">연결된 사람에게 보이는 이름<input name="n" maxlength="20" required value="${esc(ACC.me?.display_name||'')}"></label>${btns(false)}`,async()=>{await rpc('set_display_name',{name:new FormData(body).get('n')})})},
-  back:goBack,search:searchDlg,logout:()=>logOut(),calLinks:()=>calLinksDlg(),acctEdit:()=>acctDlg(),adminGive:()=>adminGive(id),adminDel:()=>adminDel(id),adminManage:()=>adminManage(id),adminNew:()=>adminNew(),adminCfg:()=>adminCfg(),noticeX:()=>{try{localStorage.setItem('lp-notice',ACC.cfg?.notice_at||'')}catch(e){}render()},
+  back:goBack,search:searchDlg,logout:()=>logOut(),calLinks:()=>calLinksDlg(),acctEdit:()=>acctDlg(),adminGive:()=>adminGive(id),adminDel:()=>adminDel(id),adminManage:()=>adminManage(id),adminNew:()=>adminNew(),adminCfg:()=>adminCfg(),noticeX:()=>{try{localStorage.setItem('lp-notice',ACC.cfg?.notice_at||'')}catch(e){}syncQueue({syncNoticeSeen:ACC.cfg?.notice_at||''});render()},
   icsOut:icsExport,backupOut:backupExport,tbFav:async()=>{const f=tbFavs().slice(),i=f.indexOf(v);if(i>=0)f.splice(i,1);else f.push(v);await setPref('toolFavs',f);render()}};
  if(A[act])A[act]();else toast('이 버튼은 아직 연결되지 않았어요. 윌리엄에게 알려 주세요');
 });
@@ -6655,7 +6681,7 @@ async function start(){
  migrateLayout=true;
  try{await loadAll()}catch(x){mode='';loginScreen('데이터를 불러오지 못했어요: '+x.message);return}
  if(mode==='sb'&&ACC_READY&&(!ACC.me||ACC.me.status!=='approved')){pendingScreen();return}
- if(!DB.settings.length)await upsert('settings',{user_id:user?.id||'demo',prefs:{...DEFAULT_PREFS}});
+ if(!DB.settings.length)await upsert('settings',{user_id:user?.id||'demo',prefs:{...DEFAULT_PREFS}}); if(mode==='sb'){await syncPull();try{syncQueue({syncNcRead:{...ncRd()}})}catch(e){}}
  if(mode==='sb'){try{await ensureMoneyCats()}catch(e){}}
  try{await runRecurring()}catch(e){console.error(e)}
  try{await purgeTrash()}catch(e){console.error(e)}
