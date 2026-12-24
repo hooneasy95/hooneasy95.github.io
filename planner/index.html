@@ -1011,7 +1011,19 @@ main{padding-top:1rem}
 .grdn{margin-top:.6rem;display:grid;gap:.15rem}.grdn>div{display:flex;flex-wrap:wrap;gap:.1rem;align-items:flex-end;min-height:2.300rem;padding:.25rem .5rem 0;border-radius:1rem 1rem .5rem .5rem;border-bottom:.55rem solid #a9dcae;background:color-mix(in srgb,#a9dcae 22%,var(--cardsolid))}.grdn span{width:1.700rem;height:1.700rem;margin-bottom:var(--h,0);animation:scPop .5s var(--d) backwards}.grdn svg{width:100%;height:100%}.grdn small{color:var(--sub);font-weight:700}.grdn .seed{opacity:.55}
 .st-heat button{position:relative}.st-heat button i{position:absolute;right:-2px;bottom:-2px;width:1.250rem;height:1.250rem;filter:drop-shadow(0 0 1px #fff)}.st-heat i svg{width:100%;height:100%;display:block}.st-se select{width:7.200rem;flex:none}.st-se input:not([type=color]){min-width:0;flex:1}
 .chr{margin:1.200rem 0 0!important;text-align:center;font-size:.8rem;color:var(--sub);letter-spacing:.01em}
-.qline{cursor:pointer;padding:.2rem .5rem;font-size:.72rem;opacity:.82}.qline .chr-by{font-size:.66rem;margin-top:.3rem;opacity:.85}.chr-by{display:block;margin-top:.45rem;font-size:.76rem;letter-spacing:.02em}.chr-by i{font-style:normal}
+.qline{cursor:pointer;padding:.2rem .5rem;font-size:.72rem;opacity:.82}.qline .chr-by{font-size:.66rem;margin-top:.3rem;opacity:.85}
+.qface{display:inline-block;width:1.5em;height:1.5em;vertical-align:-.42em;margin:0 .18em;animation:qBob 3.2s ease-in-out infinite}
+.qface.r{animation-delay:1.6s}
+.qface .qe{transform-origin:center;transform-box:fill-box;animation:qBlink 4.4s infinite}
+.qface .qm2{opacity:0;animation:qMouth 6s infinite}
+.qface .qm1{animation:qMouth1 6s infinite}
+.qface .qear{transform-origin:bottom center;transform-box:fill-box;animation:qEar 5s ease-in-out infinite}
+@keyframes qBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-1.5px) rotate(2deg)}}
+@keyframes qBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+@keyframes qMouth{0%,55%,100%{opacity:0}65%,90%{opacity:1}}
+@keyframes qMouth1{0%,55%,100%{opacity:1}65%,90%{opacity:0}}
+@keyframes qEar{0%,88%,100%{transform:rotate(0)}92%{transform:rotate(-9deg)}96%{transform:rotate(6deg)}}
+@media(prefers-reduced-motion:reduce){.qface,.qface *{animation:none!important}}.chr-by{display:block;margin-top:.45rem;font-size:.76rem;letter-spacing:.02em}.chr-by i{font-style:normal}
 .bst{position:fixed;z-index:95;pointer-events:none}.bst span{position:absolute;width:1.700rem;height:1.700rem;margin:-.85rem;animation:bst 1s cubic-bezier(.2,.7,.3,1) forwards}.bst svg{width:100%;height:100%}
 @keyframes bst{0%{transform:scale(.2);opacity:0}20%{opacity:1}60%{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1.100);opacity:1}100%{transform:translate(var(--x),calc(var(--y) + 46px)) rotate(var(--r)) scale(.7);opacity:0}}
 @keyframes scBob{50%{transform:translateY(-3px)}}@keyframes scPop{from{transform:scale(0) rotate(-30deg)}}@keyframes scTw{50%{opacity:.25}}@keyframes scUp{0%{transform:translateY(20px) scale(.6);opacity:0}30%{opacity:1}100%{transform:translateY(-34px);opacity:0}}@keyframes scTr{from{transform:translateX(130px)}to{transform:translateX(-90px)}}@keyframes scIn{from{transform:translateX(320px)}}@keyframes scWave{50%{transform:rotate(-14deg)}}@keyframes scSw{50%{transform:rotate(4deg)}}@keyframes scFl{to{transform:translateX(60px)}}@keyframes scSpin{to{transform:rotate(360deg)}}@keyframes scCl{50%{transform:translateX(14px)}}
@@ -3732,7 +3744,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.12.29',CACHE_VER='lotto-planner-v13-9-1';
+const APP_VER='13.12.30',CACHE_VER='lotto-planner-v13-9-1';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -4212,13 +4224,14 @@ const QGEN={
  bitter:[['미루는 습관은','핑계는','비교는','욕심은','게으름은','변명은','자만은','조급함은','남 탓은','대충 하는 태도는','말뿐인 계획은','쉬운 길만 찾는 마음은'],['내일의 나에게 빚을 지우며','지금만 편하게 만들 뿐','마음의 평온을 갉아먹으며','판단을 흐리게 만들며','기회를 조용히 지나치게 하며','신뢰를 조금씩 무너뜨리며','성장을 멈추게 만들며','실수를 반복하게 만들며','결국 후회를 남기며'],['아무것도 바꿔 주지 않는다.','결국 대가를 치르게 한다.','스스로를 속이는 일이다.','지금 끊어야 할 버릇이다.','오늘부터 경계해야 한다.']]};
 /* 조합 생성 문구는 실제 인물의 말이 아니므로 자체 서명으로 표기한다. 고전 명언(QUOTES)만 실제 출처를 쓴다. */
 const QSIGN={
- quote:['조용히 건네는 🌿 윌리엄이','오늘의 한 줄 ✒️ 윌리엄이','마음에 새기는 🕯️ 윌리엄이','천천히 읽어 주는 📖 윌리엄이','로또와 함께 🐾 윌리엄이','밤하늘 아래 🌙 윌리엄이','차 한 잔 곁에서 🍵 윌리엄이','오래 생각한 💭 윌리엄이','담담하게 전하는 🤍 윌리엄이','계절을 건너며 🍂 윌리엄이','작은 다짐으로 🌱 윌리엄이','한 걸음씩 👣 윌리엄이'],
- cheer:['언제나 네 편 🍀 윌리엄이','박수 치는 👏 윌리엄이','로또 안고 🐶 윌리엄이','따뜻하게 안아 주는 🤗 윌리엄이','오늘도 반한 😍 윌리엄이','커피 들고 가는 ☕ 윌리엄이','별을 건네는 ⭐ 윌리엄이','꽃을 고르는 💐 윌리엄이','옆자리 지키는 🌙 윌리엄이','든든한 🌳 윌리엄이','미소 짓는 😊 윌리엄이','끝까지 응원하는 🎈 윌리엄이'],
- life:['차근차근 알려 주는 🧭 윌리엄이','살림살이 챙기는 🏠 윌리엄이','수첩에 적어 둔 📓 윌리엄이','경험에서 건네는 🛤️ 윌리엄이','현실적으로 짚어 주는 ⚖️ 윌리엄이','건강부터 챙기는 🌿 윌리엄이','돈과 시간을 아끼는 🪙 윌리엄이','관계를 지키는 🤝 윌리엄이','하루를 설계하는 🗓️ 윌리엄이','후회를 줄이는 🔍 윌리엄이','습관을 만드는 🌱 윌리엄이','균형을 찾는 ⚓ 윌리엄이'],
- bitter:['오늘은 단호한 🔥 윌리엄이','쓴소리 담당 🌶️ 윌리엄이','핑계는 접어 두는 ✂️ 윌리엄이','정신 차리게 하는 ⏰ 윌리엄이','미루지 말라는 📌 윌리엄이','거울을 들어 주는 🪞 윌리엄이','팩트만 말하는 🎯 윌리엄이','잔소리 모드 📣 윌리엄이','게으름과 싸우는 ⚔️ 윌리엄이','오늘부터 바꾸라는 🔨 윌리엄이','변명은 사양하는 🚫 윌리엄이','뼈 때리는 🦴 윌리엄이']};
+ quote:['조용히 건네는 🌿 로또가','오늘의 한 줄 ✒️ 로또가','마음에 새기는 🕯️ 로또가','천천히 읽어 주는 📖 로또가','옆에 앉아 🐾 로또가','밤하늘 아래 🌙 로또가','차 한 잔 곁에서 🍵 로또가','오래 생각한 💭 로또가','담담하게 전하는 🤍 로또가','계절을 건너며 🍂 로또가','작은 다짐으로 🌱 로또가','한 걸음씩 👣 로또가'],
+ cheer:['언제나 네 편 🍀 로또가','박수 치는 👏 로또가','꼬리 흔드는 🐶 로또가','따뜻하게 안아 주는 🤗 로또가','오늘도 반한 😍 로또가','커피 들고 가는 ☕ 로또가','별을 건네는 ⭐ 로또가','꽃을 고르는 💐 로또가','옆자리 지키는 🌙 로또가','든든한 🌳 로또가','미소 짓는 😊 로또가','끝까지 응원하는 🎈 로또가'],
+ life:['차근차근 알려 주는 🧭 로또가','살림살이 챙기는 🏠 로또가','수첩에 적어 둔 📓 로또가','경험에서 건네는 🛤️ 로또가','현실적으로 짚어 주는 ⚖️ 로또가','건강부터 챙기는 🌿 로또가','돈과 시간을 아끼는 🪙 로또가','관계를 지키는 🤝 로또가','하루를 설계하는 🗓️ 로또가','후회를 줄이는 🔍 로또가','습관을 만드는 🌱 로또가','균형을 찾는 ⚓ 로또가'],
+ bitter:['오늘은 단호한 🔥 로또가','쓴소리 담당 🌶️ 로또가','핑계는 접어 두는 ✂️ 로또가','정신 차리게 하는 ⏰ 로또가','미루지 말라는 📌 로또가','거울을 들어 주는 🪞 로또가','팩트만 말하는 🎯 로또가','잔소리 모드 📣 로또가','게으름과 싸우는 ⚔️ 로또가','오늘부터 바꾸라는 🔨 로또가','변명은 사양하는 🚫 로또가','뼈 때리는 🦴 로또가']};
 const QPOOL=[...QUOTES.map(([q,src])=>({q,src,cat:'quote'})),...Object.entries(QGEN).flatMap(([cat,[A,B,C]])=>{let n=0;return A.flatMap(a=>B.flatMap(b=>C.map(c=>({q:`${a} ${b} ${c}`,src:QSIGN[cat][n++%QSIGN[cat].length],cat}))))})];
 function quotePick(){const cat=prefs().quoteCat||'all',pool=cat==='all'?QPOOL:QPOOL.filter(x=>x.cat===cat);return pool[(quoteSeed*7919+quoteOff*104729)%pool.length]}
-function quoteCard(){if(prefs().showQuote===false)return'';const x=quotePick();return `<p class="chr qline" data-act="nextQuote" title="눌러서 다른 문구 보기">${esc(x.q)}<span class="chr-by">- ${esc(x.src)} -</span></p>`}
+const QFACE=c=>`<svg class="qface ${c}" viewBox="0 0 40 40" aria-hidden="true"><path class="qear" d="M9 14 L6 4 L16 9 Z" fill="#fff" stroke="#d8cfc4" stroke-width="1.4" stroke-linejoin="round"/><path d="M31 14 L34 4 L24 9 Z" fill="#fff" stroke="#d8cfc4" stroke-width="1.4" stroke-linejoin="round"/><path d="M10.5 12 L9 7 L14 9.5 Z" fill="#f6c9d4"/><path d="M29.5 12 L31 7 L26 9.5 Z" fill="#f6c9d4"/><ellipse cx="20" cy="22" rx="13" ry="12" fill="#fff" stroke="#d8cfc4" stroke-width="1.4"/><ellipse class="qe" cx="15" cy="21" rx="1.7" ry="2.1" fill="#333"/><ellipse class="qe" cx="25" cy="21" rx="1.7" ry="2.1" fill="#333"/><ellipse cx="20" cy="25.5" rx="2" ry="1.5" fill="#333"/><path class="qm1" d="M16.5 29 Q20 31.5 23.5 29" fill="none" stroke="#333" stroke-width="1.4" stroke-linecap="round"/><path class="qm2" d="M16.5 28.5 Q20 32.5 23.5 28.5 Q20 30 16.5 28.5 Z" fill="#e88aa5"/><circle cx="11.5" cy="26" r="2.2" fill="#f6c9d4" opacity=".7"/><circle cx="28.5" cy="26" r="2.2" fill="#f6c9d4" opacity=".7"/></svg>`;
+function quoteCard(){if(prefs().showQuote===false)return'';const x=quotePick();return `<p class="chr qline" data-act="nextQuote" title="눌러서 다른 문구 보기">${esc(x.q)}<span class="chr-by">${QFACE('l')}- ${esc(x.src)} -${QFACE('r')}</span></p>`}
 /* ================= 달빛 노트 (주기 기록) ================= */
 const CY_BODY=['배 아픔','허리 아픔','두통','피로','붓기','피부 트러블','가슴 뭉침','메스꺼움','식욕 증가','잠 부족'];
 const CY_MOOD=['좋음','평온','예민','우울','불안','짜증','행복','무기력'];
