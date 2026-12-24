@@ -1995,7 +1995,7 @@ async function inboxPut(list,opt={}){
  const title=(text.match(/^\s*제\s*목\s*[:：]?\s*(.{4,})$/m)||[])[1]?.trim().slice(0,80)||items[0].name.replace(/\.[^.]+$/,'');
  const ureq=(opt.request??docReqText())||into?.answers?.user_request||'';const kinds=opt.keepOpen?[]:[...document.querySelectorAll('#docKinds input:checked')].map(i=>i.value);const req=[ureq,kinds.length?kindsCmd(kinds)+' (붙임에 제출·회신 서식이 있으면 그것도 각각 만든다)':''].filter(Boolean).join('\n');const fullText=(req?`[사용자 요청·명령]\n${req}\n\n${kinds.length?kindsSpec([...kinds,'제출 서식','회신 서식'])+'\n\n':''}`:'')+text;
  if(into&&opt.keepOpen){const r2=await upsert('doc_inbox',{...into,files,text:fullText.slice(0,3000000)});return{...r2,text:fullText}}
- const row=await upsert('doc_inbox',{...(into||{}),title:into?.title||title,files,text:fullText.slice(0,3000000),status:'waiting',note:[ureq?`사용자 요청·명령: ${ureq}`:'',kinds.length?`만들 문서: ${kinds.join(', ')}`:'',...notes].filter(Boolean).join('\n')||null,source:into?.source||'app',answers:{...(into?.answers||{}),doc_policy:'conditional-v1',request:req||null,user_request:ureq||null,doc_kinds:kinds,make_wait:null,auto_process:!!auto,auto_requested_at:auto?new Date().toISOString():null}});row.text=fullText;
+ const row=await upsert('doc_inbox',{...(into||{}),title:into?.title||title,files,text:fullText.slice(0,3000000),status:'waiting',note:[ureq?`사용자 요청·명령: ${ureq}`:'',kinds.length?`만들 문서: ${kinds.join(', ')}`:'',...notes].filter(Boolean).join('\n')||null,source:into?.source||'app',answers:{...(into?.answers||{}),doc_policy:'conditional-v1',request:req||null,user_request:ureq||null,doc_kinds:kinds,make_wait:null,make_by:auto?'claude':null,auto_process:!!auto,auto_requested_at:auto?new Date().toISOString():null}});row.text=fullText;
  if(!opt.keepOpen){if(dlg.open)dlg.close();render();toast(auto?'자동 처리를 시작했어요. 끝나면 여기에 결과가 떠요':'받은 공문함에 보관했어요')}
  return row;
 }
@@ -2162,12 +2162,15 @@ async function docMake(id,ks){
  let x=(DB.doc_inbox||[]).find(z=>z.id===id);if(!x)return;
  if(mode==='sb'){const{data}=await sb.from('doc_inbox').select('*').eq('id',id).maybeSingle();if(data)x=data}
  if(x.status==='working'||makeWait(x).length){toast('지금 만들고 있어요. 끝나면 이어서 눌러 주세요');return}
- if(!confirm(`${ks.join(', ')}\n\n이 문서 ${ks.length}개를 만들까요?`))return;
+ if(!confirm(`${ks.join(', ')}\n\n이 문서 ${ks.length}개를 만들까요?\n${MAKE_WHEN}`))return;
  const cmd=kindsCmd(ks,true);
  await upsert('doc_inbox',{...x,status:'waiting',text:`[사용자 요청·명령]\n${cmd}\n\n${kindsSpec(ks)}\n\n${stripCmd(x.text)}`,note:`사용자 요청·명령: ${cmd}`,
-  answers:{...(x.answers||{}),request:cmd,doc_kinds:ks,make_wait:ks,make_at:new Date().toISOString(),doc_plan:ks.map((k,i)=>({id:'make'+i,kind:k,title:k,required:true,selected:true,reason:'사용자가 문서함에서 직접 요청'})),auto_process:true,auto_requested_at:new Date().toISOString()}});
- render();toast(`문서 ${ks.length}개를 맡겼어요. 다 되면 알려 드릴게요`)}
-const makeWait=x=>['waiting','working'].includes(x?.status)&&x.answers?.auto_process?(x.answers.make_wait||x.answers.doc_kinds||[]):[];
+  answers:{...(x.answers||{}),request:cmd,doc_kinds:ks,make_wait:ks,make_at:new Date().toISOString(),doc_plan:ks.map((k,i)=>({id:'make'+i,kind:k,title:k,required:true,selected:true,reason:'사용자가 문서함에서 직접 요청'})),auto_process:false,make_by:'claude',auto_requested_at:new Date().toISOString()}});
+ render();toast(`문서 ${ks.length}개를 맡겼어요. 매시간 자동으로 만들어요`)}
+/* 아직 만드는 중인 종류: 맡긴 것(doc_kinds) 가운데 문서함에 없는 것 */
+const makeWait=x=>{if(!x||x.deleted_at||x.source==='meeting'||x.status==='error')return[];const a=x.answers||{};if(a.make_wait?.length&&['waiting','working'].includes(x.status))return a.make_wait;if(!a.doc_kinds?.length||(!a.auto_process&&a.make_by!=='claude'))return[];
+ const has=(DB.doc_files||[]).filter(d=>!d.deleted_at&&d.inbox_id===x.id).map(d=>d.kind);return a.doc_kinds.filter(k=>!has.includes(k))};
+const MAKE_WHEN='평일 8~18시에 매시간 자동으로 만들어요. 바로 필요하면 Claude 대화창에 「공문 처리해 줘」라고 하세요';
 const DOC_KINDS=['계획 문서','1장 보고서','세부 계획서','알림 문서','회신 서식','제출 서식','회의실 자료','기타'];
 let DOCK='all';
 function meetingVirtualDocs(){
@@ -2195,7 +2198,7 @@ function vDocs(){
  <div class="chips dkinds">${['all',...DOC_KINDS].map(k=>`<button class="chip ${DOCK===k?'on':''}" data-act="docK" data-v="${k}" aria-pressed="${DOCK===k}">${k==='all'?'전체':k}${cnt(k)?` <i>${cnt(k)}</i>`:''}</button>`).join('')}</div>
  ${gs.map(([k,ds])=>{const ib=inb[k]?.source==='meeting'?null:inb[k],all=every.filter(d=>d.inbox_id===k),wait=makeWait(ib),miss=ib&&!DOC_PICK?MAKE_KINDS.filter(m=>(DOCK==='all'||m===DOCK)&&!all.some(d=>d.kind===m)&&!wait.includes(m)):[],cl=DG_CLOSED.has(k);
   return `<div class="card dgrp"><div class="dg-h">${DOC_PICK?`<input class="pickchk" type="checkbox" data-docgroup="${esc(k)}" ${ds.every(d=>DOC_SEL.has(d.id))?'checked':''} aria-label="묶음 전체 선택">`:''}<button type="button" class="dg-t" data-act="docGroupToggle" data-id="${esc(k)}" aria-expanded="${!cl}"><b>${esc(inb[k]?.title||ds[0]?.group_title||'따로 만든 문서')}</b><small>문서 ${ds.length}개</small></button>${ib?`<button class="btn sm" data-act="inbOpen" data-id="${ib.id}">공문</button>`:''}<button type="button" class="dg-x" data-act="docGroupToggle" data-id="${esc(k)}" aria-label="${cl?'펼치기':'접기'}">${cl?'▾':'▴'}</button></div>
-  ${cl?'':`${ds.sort((a,b)=>DOC_KINDS.indexOf(a.kind)-DOC_KINDS.indexOf(b.kind)||(b.version||1)-(a.version||1)).map(docRowHTML).join('')}${wait.length&&!DOC_PICK?`<div class="dmake"><small>⏳ 만드는 중: ${wait.map(esc).join(', ')}</small></div>`:''}${miss.length&&!wait.length?`<div class="dmake"><small>아직 없는 문서</small><div class="chips">${miss.map(m=>`<button class="chip" data-act="docMake" data-id="${ib.id}" data-v="${m}">＋ ${m}</button>`).join('')}${miss.length>1?`<button class="chip on" data-act="docMake" data-id="${ib.id}" data-v="${miss.join('|')}">모두 만들기</button>`:''}</div></div>`:''}`}</div>`}).join('')||`<div class="card"><p class="small muted" style="margin:.4rem 0">${DOCK==='all'?'아직 만든 문서가 없어요. 받은 공문함에 공문을 넣으면 여기에 문서가 모여요.':DOCK==='회의실 자료'?'회의가 끝나면 결과가 여기에 모여요.':/서식/.test(DOCK)?'공문에 붙임 서식이 있을 때 여기에 만들어져요.':'이 종류의 문서가 아직 없어요.'}</p></div>`}</div>`}
+  ${cl?'':`${ds.sort((a,b)=>DOC_KINDS.indexOf(a.kind)-DOC_KINDS.indexOf(b.kind)||(b.version||1)-(a.version||1)).map(docRowHTML).join('')}${wait.length&&!DOC_PICK?`<div class="dmake"><small>⏳ 만들 예정: ${wait.map(esc).join(', ')}<br>${ib.answers?.make_by==='claude'?MAKE_WHEN:'몇 분 안에 와요'}</small></div>`:''}${miss.length&&!wait.length?`<div class="dmake"><small>아직 없는 문서</small><div class="chips">${miss.map(m=>`<button class="chip" data-act="docMake" data-id="${ib.id}" data-v="${m}">＋ ${m}</button>`).join('')}${miss.length>1?`<button class="chip on" data-act="docMake" data-id="${ib.id}" data-v="${miss.join('|')}">모두 만들기</button>`:''}</div></div>`:''}`}</div>`}).join('')||`<div class="card"><p class="small muted" style="margin:.4rem 0">${DOCK==='all'?'아직 만든 문서가 없어요. 받은 공문함에 공문을 넣으면 여기에 문서가 모여요.':DOCK==='회의실 자료'?'회의가 끝나면 결과가 여기에 모여요.':/서식/.test(DOCK)?'공문에 붙임 서식이 있을 때 여기에 만들어져요.':'이 종류의 문서가 아직 없어요.'}</p></div>`}</div>`}
 /* 완성 문서 바로 보기 */
 const mdHTML=t=>{let o='',tb=0;const inl=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'$1');for(const ln of String(t||'').split('\n')){const s=ln.trim();
   if(s.startsWith('|')){const c=s.replace(/^\||\|$/g,'').split('|').map(x=>x.trim());if(c.every(x=>/^:?-+:?$/.test(x)))continue;if(!tb){o+='<div class="tw"><table>';tb=1;o+=`<tr>${c.map(x=>`<th>${inl(x)}</th>`).join('')}</tr>`}else o+=`<tr>${c.map(x=>`<td>${inl(x)}</td>`).join('')}</tr>`;continue}
@@ -2431,10 +2434,10 @@ async function mtToDoc(id){
    re.length?`고칠 문서(각각 새 문서 1건으로 문서함에 넣고 원래 문서는 그대로 둔다):\n${re.map(d=>`- 「${d.title}」 → 제목 「${base(d)} V${(d.version||1)+1}」, kind ${d.kind}, version ${(d.version||1)+1}`).join('\n')}`:'',nw.length?kindsCmd(nw):'',more?`더 바라는 점: ${more}`:''].filter(Boolean).join('\n');
   const kinds=[...new Set([...re.map(d=>d.kind),...nw])];
   const text=[`[사용자 요청·명령]\n${cmd}`,kindsSpec(kinds),`[회의 주제]\n${x.title||''}`,`[회의 요약·결론]\n${summary}`,...re.map(d=>`[고칠 문서: ${d.title} · ${d.kind}]\n${d.content||''}`),`[회의 발언]\n${speeches.map(sp=>`[${sp.stage||''}] ${sp.speaker||''}\n${sp.content||''}`).join('\n\n')}`].join('\n\n').slice(0,300000);
-  const names=[...re.map(d=>`${d.kind}(고침)`),...nw];
-  await insertRowVerified('doc_inbox',{title:`${x.title||'회의'} · 회의 반영`.slice(0,120),files:[],text,status:'waiting',note:`만들 문서: ${names.join(', ')}`,source:'app',answers:{doc_policy:'conditional-v1',request:cmd,user_request:more||null,doc_kinds:kinds,make_wait:names,auto_process:true,auto_requested_at:new Date().toISOString(),from_meeting:id,
+  const names=[...re.map(d=>`${d.kind}(고침)`),...nw],pc=kinds.length===1&&re.length+nw.length===1&&kinds[0]==='계획 문서';/* 계획 문서 하나는 PC의 윌리엄이 바로, 나머지는 Claude 자동 확인이 */
+  await insertRowVerified('doc_inbox',{title:`${x.title||'회의'} · 회의 반영`.slice(0,120),files:[],text,status:'waiting',note:`만들 문서: ${names.join(', ')}`,source:'app',answers:{doc_policy:'conditional-v1',request:cmd,user_request:more||null,doc_kinds:kinds,make_wait:names,auto_process:pc,make_by:pc?null:'claude',auto_requested_at:new Date().toISOString(),from_meeting:id,
    doc_plan:[...re.map((d,i)=>({id:'re'+i,kind:d.kind,title:`${base(d)} V${(d.version||1)+1}`,required:true,selected:true,reason:'회의 결론을 반영해 고침'})),...nw.map((k,i)=>({id:'nw'+i,kind:k,title:k,required:true,selected:true,reason:'회의 결론으로 새로 만듦'}))]}});
-  DOCK='all';S.view='docs';toast(`문서 ${names.length}개를 맡겼어요. 다 되면 알려 드릴게요`)});
+  DOCK='all';S.view='docs';toast(pc?'문서를 맡겼어요. 몇 분 안에 문서함에 와요':`문서 ${names.length}개를 맡겼어요. 매시간 자동으로 만들어요`)});
 }
 function mtLiveHTML(){
  const reqs=mtReqs();
@@ -2881,7 +2884,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='12.6.0',CACHE_VER='lotto-planner-v12-6-0';
+const APP_VER='12.6.1',CACHE_VER='lotto-planner-v12-6-1';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
