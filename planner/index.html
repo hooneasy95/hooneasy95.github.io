@@ -657,7 +657,7 @@ dialog.docfull{width:min(860px,100vw);max-width:100vw;height:100dvh;max-height:1
 .hlog{margin-top:.5rem;padding:.6rem .7rem;border-radius:.8rem;background:var(--hover);display:grid;gap:.4rem}.hlog .row{gap:.4rem}.hlog input,.hlog select{min-width:0}.hl-list{margin:.4rem 0 0;font-size:.85rem;color:var(--sub)}
 .mo-off{font-style:normal;font-size:.7rem;font-weight:700;padding:.05rem .35rem;border-radius:.35rem;background:var(--hover);color:var(--sub);margin-left:.25rem}
 .aptile.dragging,.tltile.dragging{opacity:.45;outline:2px dashed var(--sp,#5c7cfa)}body.dnd-on{cursor:grabbing;user-select:none}
-#root .td-r,#root .tu button,#root .item:not([data-pick]),#root .st-ex{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.lpm-on{opacity:.72;transition:opacity .3s .12s}
+#root .td-r,#root .tu button,#root .item:not([data-pick]),#root .st-ex,.td .tq button,.td .st-card,.td .inbban,.td .pt-c,.td .tm button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.lpm-on{opacity:.72;transition:opacity .3s .12s}
 [data-dnd]{-webkit-touch-callout:none;user-select:none}.mhid{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.7rem 0 0}.mtip{margin:.5rem 0 0;font-size:.74rem}.mm-list{display:grid;gap:.45rem}.mm-list .btn{justify-content:flex-start}
 
 :root[data-desk=glass] .app{grid-template-columns:7.2rem minmax(0,1fr)}
@@ -1075,7 +1075,7 @@ const FONTS=[['','기본 (프리텐다드)','"Pretendard Variable",Pretendard,-a
 const PLACES={창원:[35.2279,128.6811],마산:[35.2131,128.5811],진해:[35.1333,128.7104],고성:[34.973,128.3223],김해:[35.2285,128.8894],양산:[35.335,129.0373],함안:[35.2725,128.4065],창녕:[35.5446,128.4924],밀양:[35.5038,128.7467],진주:[35.1798,128.1076],통영:[34.8544,128.4331],거제:[34.8806,128.6211],부산:[35.1796,129.0756],서울:[37.5665,126.978]};
 const DEFAULT_LABELS={app:'로또 플래너',whome:'업무',inbox:'받은 공문함',docs:'문서함',dash:'한눈에 보기',ai:'AI 비서',meeting:'AI 회의실',home:'오늘',calendar:'달력',tasks:'업무',personal:'개인',cycle:'달빛 노트',money:'살림',focus:'집중',work:'근무',habits:'운동',study:'공부',pet:'로또',gather:'모아보기',deco:'꾸미기',settings:'설정',routines:'정기 업무',attend:'출퇴근',more:'더보기',trash:'휴지통'};
 const DEFAULT_PREFS={showShift:true,showOvertime:true,showHolidays:true,showEvents:true,showTasks:true,showRoutines:true,showHabits:true,showCharacters:true,fxDay:true,fxSky:true,fxLotto:true,showPartners:true,showWeather:true,keepOcrText:false,showClock:true,dashFocus:false,dashAttend:true,accent:'pink',bg:'pastel',tabs:['home','calendar','tasks','money'],layoutVer:6,deskLook:'glass',homeStyle:'1',aiPop:true,showPeek:true,style:'pro',showQuote:true,showCycle:false,focusSets:'25,50',breakSets:'5,15',stageNames:'할 일,작성 중,검토·결재,완료',workStart:'09:00',lunch:'12:00',lunchEnd:'13:00',off:'18:00',
- dashStats:false,homeMe:true,homeWife:false,homeTasks:true,homeMoney:true,homeOt:true,homeTools:true,myDuty:'일근',dashToday:true,dashWork:true,dashHabits:false,dashRoutines:false,dashMatrix:false,notify:false,weekStart:0,theme:'light',
+ dashStats:false,homeMe:true,homeWife:false,homeTasks:true,homeMoney:true,homeOt:true,homeInb:true,petHome:true,stHome:true,homeTools:true,myDuty:'일근',dashToday:true,dashWork:true,dashHabits:false,dashRoutines:false,dashMatrix:false,notify:false,weekStart:0,theme:'light',
  size:1,font:'',bold:false,bigChk:false,lat:35.2279,lon:128.6811,place:'창원',labels:{}};
 const HOLI={'2026-01-01':'신정','2026-02-16':'설날 연휴','2026-02-17':'설날','2026-02-18':'설날 연휴','2026-03-01':'삼일절','2026-03-02':'대체공휴일','2026-05-05':'어린이날','2026-05-24':'부처님오신날','2026-05-25':'대체공휴일','2026-06-03':'지방선거','2026-06-06':'현충일','2026-08-15':'광복절','2026-08-17':'대체공휴일','2026-09-24':'추석 연휴','2026-09-25':'추석','2026-09-26':'추석 연휴','2026-09-28':'대체공휴일','2026-10-03':'개천절','2026-10-05':'대체공휴일','2026-10-09':'한글날','2026-12-25':'성탄절','2027-01-01':'신정','2027-02-06':'설날 연휴','2027-02-07':'설날','2027-02-08':'설날 연휴','2027-02-09':'대체공휴일','2027-03-01':'삼일절','2027-05-05':'어린이날','2027-05-13':'부처님오신날','2027-06-06':'현충일','2027-08-15':'광복절','2027-08-16':'대체공휴일','2027-09-14':'추석 연휴','2027-09-15':'추석','2027-09-16':'추석 연휴','2027-10-03':'개천절','2027-10-04':'대체공휴일','2027-10-09':'한글날','2027-10-11':'대체공휴일','2027-12-25':'성탄절','2027-12-27':'대체공휴일'};
 
@@ -1754,17 +1754,17 @@ function vToday(){
  const w0=weekStartOf(dd),wk=[...Array(7)].map((_,i)=>{const x=addDays(w0,i),k=ymd(x),n=eventsOn(k).length+sharedOn(k).length,m=tasksOn(k).filter(z=>!z.done_at).length;return `<button class="tw ${k===d?'on':''} ${k===t?'td':''} ${x.getDay()===0||HOLI[k]?'sun':x.getDay()===6?'sat':''}" data-act="schDay" data-v="${k}" aria-label="${fmtDate(k)} 일정 ${n} 할 일 ${m}"><small>${DOW[x.getDay()]}</small><b>${x.getDate()}</b><span>${n?'<i></i>':''}${m?'<i class="k"></i>':''}</span></button>`}).join('');
  const up=[];if(isT)for(let i=1;i<=60&&up.length<3;i++){const k=ymd(addDays(parse(t),i));for(const e of eventsOn(k))if(!up.some(u=>u.n===e.title))up.push({n:e.title,k,i,a:`data-act="editEvent" data-id="${e.id}" data-day="${k}"`,s:e.all_day?'종일':timeOf(e.start_at)});for(const x of p.homeTasks!==false?tasksOn(k).filter(z=>!z.done_at):[])up.push({n:x.title,k,i,a:`data-act="editTask" data-id="${x.id}"`,s:'할 일'})}
  const at=attCalc(openAtt()),att=!at?['punchIn','출근 기록']:!at.out?['punchOut','퇴근 기록']:['editAtt','근태 고치기'];
- const qk=[['data-act="docAI"','공문 넣기','ai','#6d5efc'],['data-go="docs"','문서함','docs','#1f6fb8'],['data-go="meeting"','회의실','chat','#0f8a68'],...(showV('attend')?[[`data-act="${att[0]}" data-day="${t}"`,att[1],'attend','#c2571a']]:[['data-act="shareDay"','일정 공유','share','#c2571a']])];
+ const qk=qkList();
  const lastM=(()=>{const x=parse(ym+'-01');x.setMonth(x.getMonth()-1);const k=ymd(x).slice(0,7),td2=t.slice(8);return DB.money_txns.filter(z=>z.kind===0&&!z.exclude&&!z.deleted_at&&(z.date||'').startsWith(k)&&z.date.slice(8)<=td2).reduce((a,z)=>a+(+z.amount||0),0)})();
  return `<div class="td"><div class="tdl"><section class="th"><div class="th-r">${chars()&&!DY?`<button class="th-f" data-act="nextMsg" aria-label="로또의 다른 말 보기">${lottoTag(isT?'home':'calendar',dd.getDate()+msgOff)}</button>`:''}<div class="th-d"><small>${dd.getMonth()+1}월 ${DOW[dd.getDay()]}요일${DY?` · <b>${esc(DY.n)}</b>`:p.showHolidays&&HOLI[d]?' · '+HOLI[d]:''}</small><h1>${dd.getDate()}일${wx?` <span title="${esc(wn)}">${wi} ${Math.round(wx.t)}°</span>`:''}</h1></div>${isT?(tot?`<div class="th-p" role="img" aria-label="할 일 ${tot}개 중 ${dn}개 완료"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5"/><circle class="v" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="${pct} 100"/></svg><b>${dn}/${tot}</b></div>`:''):'<button class="btn sm" data-act="tabToday">오늘로</button>'}</div>
  <p class="th-l">${line}</p>${badge?`<div class="sc-badges">${badge}</div>`:''}${showCk?`<div class="th-c"><i style="width:${Math.round(Math.min(1,Math.max(0,ci.pct))*100)}%"></i></div><small class="th-t">${esc(ci.t)}</small>`:''}<div class="tws">${wk}</div></section>
- ${isT?inbBanner():''}
+ ${isT&&p.homeInb!==false?inbBanner():''}
  <form class="quick td-q" id="quickForm"><input id="quickIn" placeholder="적기만 하세요 · 내일 3시 회의" autocomplete="off" aria-label="빠른 입력"><button type="button" class="ib" data-act="voice" aria-label="말로 입력">${icon('mic')}</button><button class="btn pri" aria-label="추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
  <section class="card td-l">${rows.length?(more?rows.slice(0,LIM):rows).join(''):`<div class="td-e">${isT?'<b>오늘은 여유 있는 날이에요</b><span>위 칸에 적으면 바로 여기에 들어와요</span>':'<b>이날은 비어 있어요</b>'}</div>`}
  ${more?`<button class="td-m" data-act="tdAll">${rows.length-LIM}개 더 보기</button>`:''}
  ${done.length?`<details class="td-x"><summary>끝낸 일 ${done.length}개</summary>${done.map(tRow).join('')}</details>`:''}
  ${rt.length?`<details class="td-x" ${S.tdR?'open':''} data-det="tdR"><summary>정기 업무 ${rl.length?`${rl.length}개 남음`:'모두 확인했어요'}<span class="td-b"><i style="width:${Math.round((rt.length-rl.length)/rt.length*100)}%"></i></span></summary>${CYCLES.map(([c,l])=>{const x=rt.filter(r=>r.cycle===c);return x.length?`<p class="td-c">${l}</p>${x.map(r=>`<div class="td-r ${isChecked(r)?'done':''}"><input type="checkbox" class="chk" data-act="toggleRoutine" data-id="${r.id}" ${isChecked(r)?'checked':''} aria-label="완료"><button data-act="editRoutine" data-id="${r.id}"><b>${esc(r.title)}</b></button></div>`).join('')}`:''}).join('')}</details>`:''}</section>
- </div><div class="tdr">${isT?petCard()+stCard():''}${isT?`<nav class="tq" aria-label="바로 가기">${qk.map(([a,l,ic,c])=>`<button ${a} style="--c:${c}"><span>${icon(ic)}</span>${l}</button>`).join('')}</nav>
+ </div><div class="tdr">${isT?petCard()+stCard():''}${isT?`${qk.length?`<nav class="tq" aria-label="바로 가기">${qk.map(k=>qkBtn(k,att,t)).join('')}</nav>`:''}
  ${up.length?`<section class="tu"><h2>다가오는 일</h2>${up.slice(0,3).map(u=>`<button ${u.a}><em class="${u.i<=3?'soon':''}">D-${u.i}</em><b>${esc(u.n)}</b><small>${fmtDate(u.k).replace(/^\d+년 /,'')} · ${u.s}</small></button>`).join('')}</section>`:''}
  ${p.homeMoney!==false||p.homeOt!==false?`<div class="tm">${p.homeMoney!==false?`<button data-go="money"><small>이번 달 지출</small><b>${spend.toLocaleString()}<i>원</i></b><span>${lastM?`지난달 이맘때보다 ${wonS(Math.abs(spend-lastM))}원 ${spend>lastM?'많아요':'적어요'}`:spend?'살림에서 자세히':'아직 기록이 없어요'}</span></button>`:''}${p.homeOt!==false?`<button data-go="work"><small>이번 달 초과근무</small><b>${Math.round(otH*10)/10}<i>시간</i></b><span>${otH?`예상 수당 ${wonS(payCalc(ym).total)}원`:'아직 기록이 없어요'}</span></button>`:''}</div>`:''}`:''}</div></div>`}
 /* v13: 화면·도구 찾기 목록 (검색용 낱말 포함) */
@@ -3216,7 +3216,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.5.1',CACHE_VER='lotto-planner-v13-5-1';
+const APP_VER='13.6.0',CACHE_VER='lotto-planner-v13-6-0';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -3871,15 +3871,42 @@ document.addEventListener('pointerdown',e=>{LP_X=e.clientX;LP_Y=e.clientY;
  const it=e.target.closest('#root [data-pick]');if(!it||e.target.closest('button,input,select,a')||S.pick)return;clearTimeout(lpPickT);lpPickT=setTimeout(()=>{lpPick='fired';if(navigator.vibrate)try{navigator.vibrate(30)}catch(x){}S.pick=new Set([it.dataset.pick]);render();setTimeout(()=>{if(lpPick==='fired')lpPick=null},700)},550)});
 ['pointerup','pointercancel','pointermove'].forEach(t=>document.addEventListener(t,e=>{if(t==='pointermove'&&Math.hypot(e.clientX-LP_X,e.clientY-LP_Y)<10)return;clearTimeout(lpPickT)}));
 /* ================= 꾹 눌러 수정·삭제 ================= */
+/* 첫 화면 바로 가기와 카드: 꾹 눌러 바꾸기·숨기기 */
+const QK={docAI:['공문 넣기','ai','#6d5efc',1],docs:['문서함','docs','#1f6fb8'],meeting:['회의실','chat','#0f8a68'],att:['출퇴근 기록','attend','#c2571a',1],shareDay:['일정 공유','share','#c2571a',1],inbox:['공문함','inbox','#6d5efc'],whome:['업무 마감','whome','#1f6fb8'],tasks:['업무 보드','tasks','#1f6fb8'],work:['초과근무','work','#c2571a'],money:['살림','money','#0f8a68'],habits:['운동','habits','#d6336c'],study:['공부','study','#1f6fb8'],focus:['집중','focus','#d6336c'],pet:['로또','pet','#c2571a'],family:['메시지','family','#0f8a68'],gather:['모아보기','gather','#6d5efc'],personal:['개인 일정','personal','#0f8a68'],ai:['AI 비서','ai','#6d5efc'],talk:['로또와 대화','mic','#6d5efc',1],kakaoOpen:['카톡 열기','chat','#a87900',1]};
+const QK_MAX=8,qkOk=k=>QK[k]&&(k==='att'?showV('attend'):QK[k][3]||showV(k));
+const qkList=()=>{const q=prefs().homeQk;return(Array.isArray(q)?q:['docAI','docs','meeting',showV('attend')?'att':'shareDay']).filter(qkOk)};
+const qkBtn=(k,att,t)=>{const[l,ic,c,act]=QK[k];return `<button data-qk="${k}" ${k==='att'?`data-act="${att[0]}" data-day="${t}"`:act?`data-act="${k}"`:`data-go="${k}"`} style="--c:${c}"><span>${icon(ic)}</span>${k==='att'?att[1]:l}</button>`};
+async function homeSet(k,v,msg){const old=prefs()[k];await setPref(k,v);render();toast(msg,async()=>{const p=prefs();if(old===undefined)delete p[k];else p[k]=old;await savePrefs(p);render()})}
+function qkAll(){const q=qkList();
+ openDlg(`<h2>첫 화면 바로 가기</h2><p class="small muted" style="margin:0">${QK_MAX}개까지 고를 수 있어요. 순서는 첫 화면에서 단추를 꾹 눌러 바꿔요.</p><div class="chips">${Object.keys(QK).filter(qkOk).map(k=>`<label class="chip"><input type="checkbox" name="q" value="${k}" ${q.includes(k)?'checked':''}>${QK[k][0]}</label>`).join('')}</div>${btns(false)}`,async()=>{
+  const f=new FormData(body).getAll('q');if(f.length>QK_MAX){toast(`${QK_MAX}개까지만 고를 수 있어요`);return false}
+  await setPref('homeQk',[...q.filter(k=>f.includes(k)),...f.filter(k=>!q.includes(k))]);toast('바로 가기를 바꿨어요')})}
+function qkMenu(k){const q=qkList(),i=q.indexOf(k),B=(m,l,off,c='')=>`<button type="button" class="btn ${c}" data-m="${m}" ${off?'disabled':''}>${l}</button>`;
+ openDlg(`<h2>${esc(termText(QK[k][0]))}</h2><div class="mm-list">${B('swap','다른 기능으로 바꾸기')}${B('prev','앞으로 한 칸',i<=0)}${B('next','뒤로 한 칸',i>=q.length-1)}${B('all','바로 가기 추가·한꺼번에 고르기')}${B('hide','첫 화면에서 빼기',false,'danger')}</div><div class="row" style="margin-top:.6rem">${prefs().homeQk?'<button type="button" class="btn ghost sm" data-m="reset">처음대로</button>':''}<span class="spacer"></span><button class="btn ghost sm" value="cancel">닫기</button></div>`,async()=>{});
+ body.querySelectorAll('[data-m]').forEach(b=>b.onclick=async()=>{const m=b.dataset.m,n=[...q];
+  if(m==='all'){qkAll();return}
+  if(m==='swap'){openDlg(`<h2>무엇으로 바꿀까요?</h2><div class="chips">${Object.keys(QK).filter(x=>qkOk(x)&&!q.includes(x)).map(x=>`<button type="button" class="chip" data-q="${x}">${QK[x][0]}</button>`).join('')}</div><div class="row"><span class="spacer"></span><button class="btn ghost sm" value="cancel">닫기</button></div>`,async()=>{});
+   body.querySelectorAll('[data-q]').forEach(c=>c.onclick=async()=>{n[i]=c.dataset.q;dlg.close();await homeSet('homeQk',n,`「${QK[c.dataset.q][0]}」(으)로 바꿨어요`)});return}
+  dlg.close();
+  if(m==='reset'){await homeSet('homeQk',null,'바로 가기를 처음대로 돌렸어요');return}
+  if(m==='hide'){n.splice(i,1);await homeSet('homeQk',n,'첫 화면에서 뺐어요. 설정에서 다시 넣을 수 있어요');return}
+  const j=m==='prev'?i-1:i+1;[n[i],n[j]]=[n[j],n[i]];await homeSet('homeQk',n,'순서를 바꿨어요')})}
+const HCARD=[['.inbban','homeInb','정리한 공문 알림'],['.st-card','stHome','공부 카드','목표 시간·과목 수정',()=>stSubsDlg()],['.pt-c','petHome','로또 돌봄 카드','하루 산책·밥 횟수 수정',()=>petInfoDlg()],['.tm [data-go=money]','homeMoney','이번 달 지출'],['.tm [data-go=work]','homeOt','이번 달 초과근무']];
+function hcMenu(h){const[,k,l,el,ef]=h;
+ openDlg(`<h2>${esc(termText(l))}</h2><div class="mm-list">${el?`<button type="button" class="btn" data-m="edit">${el}</button>`:''}<button type="button" class="btn danger" data-m="hide">첫 화면에서 숨기기</button></div><p class="small muted" style="margin:0">숨겨도 기록은 지워지지 않아요.</p><div class="row"><span class="spacer"></span><button class="btn ghost sm" value="cancel">닫기</button></div>`,async()=>{});
+ const e=body.querySelector('[data-m=edit]');if(e)e.onclick=()=>ef();
+ body.querySelector('[data-m=hide]').onclick=async()=>{dlg.close();await homeSet(k,false,'숨겼어요. 설정의 「첫 화면 카드」에서 다시 켤 수 있어요')}}
+const lpmHome=t=>{const q=t.closest('.td .tq [data-qk]');if(q)return q;if(!t.closest('.td'))return null;for(const h of HCARD){const x=t.closest('.td '+h[0]);if(x)return x}return null};
 const LPM_ED={editEvent:(i,d)=>editEvent(i,null,d||null),editTask:i=>editTask(i),editRoutine:i=>editRoutine(i),editTx:i=>editTx(i),editOT:i=>editOT(i),editFixed:i=>editFixed(i),editAsset:i=>editAsset(i),editHabit:i=>editHabit(i),editAtt:(i,d)=>editAtt(d),stPlanEd:i=>stPlanEd(i),stExamEd:i=>stExamEd(i),stTestEd:i=>stTestEd(i),petEd:i=>ACT_RUN('petEd',i),cyEditP:i=>ACT_RUN('cyEditP',i)};
 const ACT_RUN=(a,id)=>{const b=document.createElement('button');b.hidden=true;b.dataset.act=a;b.dataset.id=id;document.querySelector('#root').append(b);b.click();b.remove()};
 let LPM_T=null,LPM_EAT=false,LPM_EL=null;
 function lpmHit(t){
  if(!t?.closest||!mode||S.pick||S.bEdit||dlg.open||!t.closest('#root')||t.closest('input,select,textarea,[data-pick],[draggable=true]'))return null;
- const own=t.closest('[data-act]');let el=own&&LPM_ED[own.dataset.act]?own:null;
+ const hc=lpmHome(t);if(hc)return hc;const own=t.closest('[data-act]');let el=own&&LPM_ED[own.dataset.act]?own:null;
  if(!own){const r=t.closest('.td-r,.item');el=r&&[...r.querySelectorAll('[data-act]')].find(x=>LPM_ED[x.dataset.act])||null}
  if(!el||(el.dataset.act==='editAtt'?!attOn(el.dataset.day):!el.dataset.id))return null;return el}
 function lpmOpen(el){
+ if(el.dataset.qk){qkMenu(el.dataset.qk);return}const hc=el.closest('.td')&&HCARD.find(h=>el.matches(h[0]));if(hc){hcMenu(hc);return}
  const{act:a,id,day}=el.dataset,row=a==='editEvent'?DB.events.find(x=>x.id===id):a==='editTask'?DB.tasks.find(x=>x.id===id):null;
  const name=(row?.title||(el.querySelector('.tt,b')||el).textContent||'').trim().replace(/^고치기$/,'이 항목').slice(0,60);
  const edit=()=>LPM_ED[a](id,day);
@@ -4173,7 +4200,7 @@ function vSettings(){
  <div class="card"><h2>카카오톡 공유</h2><p class="small muted" style="margin:.2rem 0 .6rem">키가 없어도 휴대폰 공유 창에서 카톡을 골라 보낼 수 있어요. 카카오 개발자 사이트에서 받은 JavaScript 키를 넣으면 카톡 카드 모양으로 보내져요.</p><div class="row"><span class="small">${kakaoKeyOf()?'카카오 카드 공유 켜짐 ✓':'키 없음 (공유 창 방식)'}</span><span class="spacer"></span><button class="btn sm" data-act="kakaoKey">${prefs().kakaoKey?'키 바꾸기':'키 넣기'}</button></div></div>
  <div class="card"><h2>움직임과 그림</h2>${tg('fxDay','오늘의 로또 그림','날마다 다른 그림이 첫 화면 위에 나와요. 기념일·명절·절기에는 그날 그림으로 바뀌어요')}<div class="row" style="margin:.3rem 0 .6rem"><span style="flex:1"><b>가족 생일</b><br><span class="small muted">그날은 생일 축하 그림이 나와요</span></span><button class="btn sm" data-act="famDlg">보기 · 넣기</button></div>${tg('fxLotto','로또가 돌아다니기','가끔 화면 아래를 지나가고, 할 일을 끝내면 축하해 줘요')}${tg('fxSky','날씨 효과','비나 눈이 올 때, 맑은 밤에 배경이 살짝 움직여요')}</div>
  <div class="card"><h2>화면에 보일 것</h2>${tg('showShift','근무 배지')}${tg('showOvertime','초과근무')}${tg('showHolidays','공휴일','2026~2027년, 참고용')}${tg('showEvents','일정')}${tg('showTasks','달력에 할 일')}${tg('showHabits','운동 표시')}${tg('showRoutines',esc(L('routines')))}${tg('keepOcrText','영수증 글자 메모에 남기기','사진에서 읽은 글자를 내역 메모에 함께 저장해요. 사진 자체는 저장하지 않아요')}${tg('showWeather','날씨·미세먼지','오늘 화면 위에 보여요. 지역은 「글씨 · 화면」의 지역을 따라가요')}${tg('showPartners','연결 계정 일정','상대가 공유를 켠 일정만 보여요')}${tg('showQuote','오늘의 명언','오늘 화면 가운데에 나와요. 누르면 다음 명언')}${tg('showCycle',esc(L('cycle')),'켜면 「앱」 화면과 달력에 나와요. 꺼도 「더보기」에서 바로 들어갈 수 있어요')}${tg('showPeek','화면 아래 로또 한마디')}${tg('showCharacters','로또 캐릭터')}
-  <h2 style="margin-top:1rem">첫 화면 카드</h2><p class="small muted">켜고 끄면 첫 화면에 바로 반영돼요. 아내 근무는 일 시작하면 켜세요.</p>${tg('homeMe','내 근무 표시','휴대폰에서는 교대근무일 때만 보여요')}${tg('homeWife','아내 근무 표시','일 시작 전에는 꺼 두세요')}${tg('homeTasks','오늘 할 일')}${tg('homeMoney','이번 달 지출')}${tg('homeOt','이번 달 초과근무')}<h2 style="margin-top:1rem">첫 화면</h2>${tg('dashStats','숫자 요약')}${tg('dashToday','오늘 할 일·일정')}${tg('dashWork','근무 미리보기')}${tg('dashHabits','운동 체크')}${tg('dashRoutines',esc(L('routines'))+' 요약')}${tg('dashFocus','집중 타이머')}${tg('dashAttend','출퇴근 버튼')}${tg('dashMatrix','중요·급함 나눠 보기')}
+  <h2 style="margin-top:1rem">첫 화면 카드</h2><p class="small muted">켜고 끄면 첫 화면에 바로 반영돼요. 아내 근무는 일 시작하면 켜세요.</p>${tg('homeMe','내 근무 표시','휴대폰에서는 교대근무일 때만 보여요')}${tg('homeWife','아내 근무 표시','일 시작 전에는 꺼 두세요')}${tg('homeTasks','오늘 할 일')}${tg('homeMoney','이번 달 지출')}${tg('homeOt','이번 달 초과근무')}${tg('homeInb','정리한 공문 알림')}${tg('stHome','공부 카드','과목을 넣어야 나와요')}${tg('petHome','로또 돌봄 카드')}<div class="row" style="margin:.6rem 0"><span style="flex:1"><b>바로 가기 단추</b><br><span class="small muted">첫 화면에서 꾹 눌러도 바꿀 수 있어요</span></span><button type="button" class="btn sm" data-act="qkAll">고르기</button></div><h2 style="margin-top:1rem">첫 화면</h2>${tg('dashStats','숫자 요약')}${tg('dashToday','오늘 할 일·일정')}${tg('dashWork','근무 미리보기')}${tg('dashHabits','운동 체크')}${tg('dashRoutines',esc(L('routines'))+' 요약')}${tg('dashFocus','집중 타이머')}${tg('dashAttend','출퇴근 버튼')}${tg('dashMatrix','중요·급함 나눠 보기')}
   ${tg('notify','알림','앱이 열려 있을 때만 (휴대폰 앱 버전에서 꺼져 있어도 오게 할 예정)')}</div>
  <div class="card"><h2>메뉴 이름</h2><p class="small muted">원하는 이름으로 바꿀 수 있어요. 비우면 기본 이름으로 돌아가요.</p>
   <div class="two">${Object.keys(DEFAULT_LABELS).map(k=>`<label class="f">${k==='app'?'앱 이름':DEFAULT_LABELS[k]}<input data-label="${k}" value="${esc(p.labels?.[k]||'')}" placeholder="${esc(termText(DEFAULT_LABELS[k]))}"></label>`).join('')}</div></div>
@@ -5051,7 +5078,7 @@ async function widgetAppDlg(){const and=/Android/i.test(navigator.userAgent);awa
 function tab2Dlg(){openDlg(`<h2>아래 메뉴 두 번째 칸</h2><div class="chips">${Object.entries(TAB2).filter(([,x])=>showV(x[0])).map(([k,x])=>`<label class="chip"><input type="radio" name="t" value="${k}" ${tab2()===k?'checked':''}>${x[2]}</label>`).join('')}</div>${btns(false)}`,async()=>{await setPref('tab2',FV().t||'work')})}
 /* 위젯이나 바로 가기에서 온 주소 */
 function hashDo(){const h=location.hash.slice(1);if(!h.startsWith('do-'))return false;const k=h.slice(3);S.view='home';history.replaceState({v:'home'},'','#home');render();setTimeout(()=>{if(dlg.open)return;if(k==='docAI')docAI();else if(k==='talk')talkOpen();else if(k==='addSheet')addSheet();else if(k==='widgetApp')widgetAppDlg()},250);return true}
-const ACT_LK=(id,v)=>({awake:()=>awakeSet(!awakeOn()),widgetApp:widgetAppDlg,tab2Dlg,scanPick2:()=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>scanReceipt(i.files[0]);i.click()}});
+const ACT_LK=(id,v)=>({awake:()=>awakeSet(!awakeOn()),widgetApp:widgetAppDlg,tab2Dlg,qkAll,scanPick2:()=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>scanReceipt(i.files[0]);i.click()}});
 
 /* 휴대폰 달력(갤럭시): 위젯 앱이 읽어 보낸 일정 */
 CAL_PV.phone=['휴대폰','#1c7ed6'];
