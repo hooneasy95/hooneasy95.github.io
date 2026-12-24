@@ -1108,6 +1108,14 @@ dialog.nc{width:min(30rem,100vw);height:100dvh;max-height:100dvh;max-width:100vw
 .dood .d-sp{animation:dSpin linear infinite;transform-box:fill-box}
 @keyframes dSpin{0%{transform:translate(0,-22px) rotate(0) scale(.7);opacity:0}15%{opacity:.95}50%{transform:translate(var(--dx,10px),80px) rotate(300deg) scale(1.05)}100%{transform:translate(calc(var(--dx,10px)*-.5),184px) rotate(620deg) scale(.8);opacity:0}}
 .dood .d-zg{animation:dZig linear infinite;transform-box:fill-box}
+.dood .d-rain{animation:dRain linear infinite;will-change:transform,opacity}
+@keyframes dRain{0%{transform:translate(14px,-34px);opacity:0}8%{opacity:var(--ro,.75)}88%{opacity:var(--ro,.75)}100%{transform:translate(-30px,196px);opacity:0}}
+.dood .d-ff{animation:dFirefly ease-in-out infinite;transform-box:fill-box;will-change:transform,opacity}
+@keyframes dFirefly{0%{transform:translate(0,10px);opacity:.15}18%{opacity:1}36%{transform:translate(16px,-46px);opacity:.25}54%{opacity:1}72%{transform:translate(-14px,-104px);opacity:.2}88%{opacity:.95}100%{transform:translate(6px,-168px);opacity:0}}
+.dood .d-bf{animation:dFlutter ease-in-out infinite;transform-box:fill-box;will-change:transform,opacity}
+@keyframes dFlutter{0%{transform:translate(0,14px) scaleX(1);opacity:0}12%{opacity:.95}30%{transform:translate(20px,-38px) scaleX(.55) rotate(8deg)}48%{transform:translate(-8px,-82px) scaleX(1) rotate(-8deg)}66%{transform:translate(18px,-122px) scaleX(.55) rotate(8deg)}84%{transform:translate(-4px,-154px) scaleX(1);opacity:.9}100%{transform:translate(10px,-184px) scaleX(.7);opacity:0}}
+.dood .d-twk{animation:dTwkRise ease-in-out infinite;transform-box:fill-box;will-change:transform,opacity}
+@keyframes dTwkRise{0%{transform:translateY(14px) scale(.7);opacity:0}22%{opacity:.95}45%{transform:translate(10px,-66px) scale(1.15);opacity:.35}68%{opacity:.95}100%{transform:translate(-6px,-172px) scale(.8);opacity:0}}
 @keyframes dZig{0%{transform:translate(0,-20px);opacity:0}14%{opacity:.95}28%{transform:translate(20px,34px)}44%{transform:translate(-16px,72px)}60%{transform:translate(18px,110px)}78%{transform:translate(-12px,146px);opacity:.9}100%{transform:translate(6px,186px);opacity:0}}
 .dood .d-hd.v4{animation:dPlay4 8s ease-in-out infinite}.dood .d-hd.v5{animation:dPlay5 7s ease-in-out infinite}.dood .d-hd.v6{animation:dPlay6 9.5s ease-in-out infinite}.dood .d-hd.v7{animation:dPlay7 6.8s ease-in-out infinite}.dood .d-hd.v8{animation:dPlay8 8.8s ease-in-out infinite}.dood .d-hd.v9{animation:dPlay9 7.6s ease-in-out infinite}.dood .d-hd.v10{animation:dPlay10 10s ease-in-out infinite}.dood .d-hd.v11{animation:dPlay11 6.2s ease-in-out infinite}
 .dood.in .d-hd.v4{animation:dIn 1.700s cubic-bezier(.2,.8,.3,1),dPlay4 8s 1.700s ease-in-out infinite}.dood.in .d-hd.v5{animation:dIn 1.700s cubic-bezier(.2,.8,.3,1),dPlay5 7s 1.700s ease-in-out infinite}.dood.in .d-hd.v6{animation:dIn 1.700s cubic-bezier(.2,.8,.3,1),dPlay6 9.5s 1.700s ease-in-out infinite}.dood.in .d-hd.v7{animation:dIn 1.700s cubic-bezier(.2,.8,.3,1),dPlay7 6.8s 1.700s ease-in-out infinite}.dood.in .d-hd.v8{animation:dIn 1.700s cubic-bezier(.2,.8,.3,1),dPlay8 8.8s 1.700s ease-in-out infinite}.dood.in .d-hd.v9{animation:dIn 1.700s cubic-bezier(.2,.8,.3,1),dPlay9 7.6s 1.700s ease-in-out infinite}.dood.in .d-hd.v10{animation:dIn 1.700s cubic-bezier(.2,.8,.3,1),dPlay10 10s 1.700s ease-in-out infinite}.dood.in .d-hd.v11{animation:dIn 1.700s cubic-bezier(.2,.8,.3,1),dPlay11 6.2s 1.700s ease-in-out infinite}
@@ -1119,7 +1127,7 @@ dialog.nc{width:min(30rem,100vw);height:100dvh;max-height:100dvh;max-width:100vw
 @keyframes dPlay9{0%,100%{transform:translate(0,0) scale(1)}16%{transform:scale(.94,1.06) rotate(-4deg)}32%{transform:scale(1.06,.93)}50%{transform:translateY(-15px) rotate(5deg)}68%{transform:scale(1.04,.95)}84%{transform:translateY(-6px) rotate(-3deg)}}
 @keyframes dPlay10{0%,40%,100%{transform:translate(0,0)}10%{transform:translate(-5px,0) rotate(-2deg)}20%{transform:translate(5px,0) rotate(2deg)}30%{transform:translate(-5px,0) rotate(-2deg)}58%{transform:scale(1.06,.92)}72%{transform:translateY(-13px)}86%{transform:scale(1.03,.97)}}
 @keyframes dPlay11{0%,100%{transform:translate(0,0) rotate(0)}15%{transform:translateY(-16px) rotate(-6deg)}30%{transform:translateY(0) scale(1.06,.92)}45%{transform:translateY(-16px) rotate(6deg)}60%{transform:translateY(0) scale(1.06,.92)}78%{transform:translate(-8px,-5px)}90%{transform:translate(8px,-5px)}}
-@media(prefers-reduced-motion:reduce){:root:not([data-mv]) .dood :is(.d-pt,.d-rs,.d-sw2,.d-sp,.d-zg,.d-hd){animation:none!important}:root:not([data-mv]) .dood :is(.d-pt,.d-sw2,.d-sp,.d-zg){transform:translateY(var(--sy,70px))}:root:not([data-mv]) .dood .d-rs{transform:translateY(calc(var(--sy,70px) - 150px))}}
+@media(prefers-reduced-motion:reduce){:root:not([data-mv]) .dood :is(.d-pt,.d-rs,.d-sw2,.d-sp,.d-zg,.d-rain,.d-ff,.d-bf,.d-twk,.d-hd){animation:none!important}:root:not([data-mv]) .dood :is(.d-pt,.d-sw2,.d-sp,.d-zg,.d-rain){transform:translateY(var(--sy,70px))}:root:not([data-mv]) .dood :is(.d-rs,.d-ff,.d-bf,.d-twk){transform:translateY(calc(var(--sy,70px) - 150px))}}
 
 /* 회의·문서 글: 어떤 모양과도 겹치지 않게 */
 .mdt :is(b,em,i,s,small,span,a),.md p :is(b,em,i,s,a){display:inline;width:auto;height:auto;position:static;font-size:inherit;line-height:inherit;font-style:normal}
@@ -1222,7 +1230,7 @@ progress{transition:width .5s ease}
 .pm-q button{transition:transform .15s ease,background-color .2s ease,color .2s ease}
 .pm-q button[aria-pressed="true"]{transform:scale(1.06)}
 [data-pma]{transition:d .3s ease}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media (prefers-reduced-motion:reduce){:root:not([data-mv]) *, :root:not([data-mv]) *::before, :root:not([data-mv]) *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 /* v13.12.3 레이아웃 깨짐 방지 */
 .vz-h{flex-wrap:wrap;row-gap:.35rem}.vz-chip{white-space:nowrap;flex:none}.vz-nav{flex:none}
@@ -3490,7 +3498,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.12.16',CACHE_VER='lotto-planner-v13-9-1';
+const APP_VER='13.12.17',CACHE_VER='lotto-planner-v13-9-1';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -5873,9 +5881,9 @@ function dayArt(D){DF=[];const q={t:D.t||'day',sn:D.sn||'봄',k:D.k||1,bun:D.ex=
    :`<path d="M0-7l1.800 5.200L7 0l-5.200 1.800L0 7l-1.800-5.200L-7 0l5.200-1.800z" fill="#ffc94a"/>`;
  const CNT={snow:44,petal:16,leafA:14,leaf:12,confetti:22,heart:12,spark:16,star:16,bubble:14,butterfly:8,firefly:14,pollen:20,seed:14,ribbon:12,music:10,paw:10,clover:12};
  let wx='';
- if(pk==='rain')wx=[...Array(44)].map((_,i)=>`<path class="d-rn" style="animation-delay:${-(rr()*1.1).toFixed(2)}s" d="M${(-40+rr()*440).toFixed(0)} ${(rr()*110).toFixed(0)}l-4 13" stroke="#6fa3cc" stroke-width="1.800" stroke-linecap="round" opacity=".7"/>`).join('');
+ if(pk==='rain')wx=[...Array(52)].map((_,i)=>{const x=(rr()*410-18).toFixed(0),len=(11+rr()*15).toFixed(0),w=(1.1+rr()*1.6).toFixed(1),op=(.32+rr()*.55).toFixed(2),dur=(.55+rr()*.5).toFixed(2);return `<g class="d-rain" style="--ro:${op};--sy:${(16+rr()*138).toFixed(0)}px;animation-duration:${dur}s;animation-delay:${(-rr()*dur).toFixed(2)}s"><path d="M${x} -8l${(-len*.24).toFixed(1)} ${len}" stroke="${['#7fb2dc','#9cc8ea','#5f93c4'][i%3]}" stroke-width="${w}" stroke-linecap="round" fill="none"/><circle cx="${(x-len*.24).toFixed(1)}" cy="${(-8+ +len).toFixed(0)}" r="${(w*.95).toFixed(1)}" fill="#a9d2f2"/></g>`}).join('');
  else if(pk==='star')wx=[...Array(CNT.star)].map((_,i)=>`<g class="d-tw" style="animation-delay:${(-rr()*3).toFixed(1)}s" transform="translate(${(rr()*360).toFixed(0)} ${(8+rr()*90).toFixed(0)})">${shp('star',i)}</g>`).join('');
- else if(pk)wx=[...Array(CNT[pk]||14)].map((_,i)=>{const x=(rr()*372-6).toFixed(0),up=['spark','bubble','firefly','pollen'].includes(pk),dur=(pk==='snow'?6+rr()*6:pk==='confetti'?4.500+rr()*3.500:7+rr()*6).toFixed(1),mv=up?'d-rs':['d-pt','d-sw2','d-sp','d-zg'][(seed+i)%4];return `<g class="${mv}" style="--dx:${(rr()*36-18).toFixed(0)}px;--sy:${(20+rr()*130).toFixed(0)}px;animation-duration:${dur}s;animation-delay:${(-rr()*dur).toFixed(1)}s"><g transform="translate(${x} ${up?172:-14})">${shp(pk,i)}</g></g>`}).join('');
+ else if(pk)wx=[...Array(CNT[pk]||14)].map((_,i)=>{const x=(rr()*372-6).toFixed(0),up=['spark','bubble','firefly','pollen','butterfly'].includes(pk),dur=(pk==='snow'?4.5+rr()*3.5:pk==='confetti'?3+rr()*2.5:pk==='firefly'?5+rr()*3:pk==='butterfly'?6+rr()*3:up?4.5+rr()*3.5:5+rr()*4).toFixed(1),mv=pk==='firefly'?'d-ff':pk==='butterfly'?'d-bf':pk==='spark'?'d-twk':up?'d-rs':pk==='snow'?['d-sw2','d-zg','d-pt'][(seed+i)%3]:['d-pt','d-sw2','d-sp','d-zg'][(seed+i)%4];return `<g class="${mv}" style="--dx:${(rr()*44-22).toFixed(0)}px;--sy:${(20+rr()*130).toFixed(0)}px;animation-duration:${dur}s;animation-delay:${(-rr()*dur).toFixed(1)}s"><g transform="translate(${x} ${up?172:-14})">${shp(pk,i)}</g></g>`}).join('');
  const tint=PAL[rot],tintO=(0.040+(seed%5)*0.014).toFixed(3);
  const SIDEP={'봄':['sprout','kite','balloon','cloud','mug'],'여름':['melon','balloon','cloud','kite','bone'],'가을':['pump','leafA','lantern','bowl','rice'],'겨울':['snowman','gift','mug','lantern','tree']},sp=SIDEP[D.sn]||SIDEP['봄'],side=D.ex||D.ex==='quiet'?'':`<g class="${['d-fl','d-sw','d-fl d2','d-sw d1'][seed%4]}" transform="translate(30 108) scale(.62)">${DI[sp[seed%sp.length]]||''}</g><g class="${['d-sw d1','d-fl d2','d-sw','d-fl'][seed%4]}" transform="translate(330 104) scale(.58)">${DI[sp[(seed>>3)%sp.length]]||''}</g>`;
  return `<svg viewBox="0 0 360 168" aria-hidden="true" style="overflow:visible"><defs>${DF.join('')}</defs>${back}${ex}<rect width="360" height="168" fill="${tint}" opacity="${tintO}"/>${side}<ellipse cx="180" cy="157" rx="52" ry="5" fill="#2b3a55" opacity=".16"/><g class="d-hd v${seed%12}${['run','jump'].includes(L[2])?' d-jp':''}">${ls}</g>${wx}</svg>`}
