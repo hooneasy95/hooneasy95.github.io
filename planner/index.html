@@ -2900,7 +2900,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='12.6.4',CACHE_VER='lotto-planner-v12-6-4';
+const APP_VER='12.6.5',CACHE_VER='lotto-planner-v12-6-5';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -3841,7 +3841,7 @@ function vSettings(){
  </div>${verFoot()}`;
 }
 function accountCard(){
- if(mode==='sb'&&!ACC_READY)return `<div class="card"><h2>계정 · 연결 계정</h2><p class="small muted">계정 승인·공유 기능은 서버 준비가 끝나면 열려요.</p></div>`;
+ if(mode==='sb'&&!ACC_READY)return `<div class="card"><h2>계정 · 연결 계정</h2><p class="small muted">계정 승인·공유 기능은 서버 준비가 끝나면 열려요.</p><div class="row acc-out" style="margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--line)"><span class="small muted" style="flex:1">${mode==='demo'?'체험 모드 · 이 기기에만 저장돼요':'이 기기에서 로그아웃해요. 기록은 서버에 그대로 남아요.'}</span><button class="btn sm danger" data-act="logout">${mode==='demo'?'로그인 화면으로':'로그아웃'}</button></div></div>`;
  const me=ACC.me;if(!me)return'';
  const st={approved:['승인됨','var(--ok)'],pending:['승인 대기','var(--warn)'],rejected:['거절됨','var(--bad)']};
  const conns=ACC.conns;
@@ -3855,7 +3855,7 @@ function accountCard(){
   h+=`<p style="margin:1rem 0 .3rem;font-weight:750">가입 승인 <span class="small muted">${ACC.profiles.length}/10개</span></p><p class="small muted" style="margin:0 0 .4rem">새로 가입한 계정은 여기서 승인해야 쓸 수 있어요.</p>
   <div class="list">${ps.map(p=>`<div class="item" style="flex-wrap:wrap"><div class="t" style="cursor:default"><span class="tt">${esc(p.display_name||'')} <span class="small muted">${esc(p.email||'')}</span></span><div class="meta"><b style="color:${st[p.status][1]}">${st[p.status][0]}</b>${p.is_admin?'<span>· 관리자</span>':''}</div></div>
    ${p.id===me.id?'':p.status==='approved'?`<button class="btn sm" data-act="setStatus" data-id="${p.id}" data-v="pending">사용 멈춤</button>`:`<button class="btn sm pri" data-act="setStatus" data-id="${p.id}" data-v="approved">승인</button>${p.status==='pending'?`<button class="btn sm" data-act="setStatus" data-id="${p.id}" data-v="rejected">거절</button>`:''}`}</div>`).join('')}</div>`}
- return h+`</div>`;
+ return h+`<div class="row acc-out" style="margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--line)"><span class="small muted" style="flex:1">${mode==='demo'?'체험 모드 · 이 기기에만 저장돼요':'이 기기에서 로그아웃해요. 기록은 서버에 그대로 남아요.'}</span><button class="btn sm danger" data-act="logout">${mode==='demo'?'로그인 화면으로':'로그아웃'}</button></div></div>`;
 }
 /* ---------- 집중 타이머 ---------- */
 let FT={mode:'focus',dur:25,endAt:null,remain:null,taskId:null};
