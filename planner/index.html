@@ -2021,8 +2021,10 @@ function inbOpen(id){const x=(DB.doc_inbox||[]).find(z=>z.id===id);if(!x)return;
  <div class="docfiles">${(x.files||[]).map((f,i)=>`<span class="docf">${f.main?'📄':'📎'} ${esc(f.name.slice(0,28))}${f.path?`<button type="button" data-inbdl="${i}" title="원본 받기">⬇</button>`:''}</span>`).join('')}</div>
  ${x.note?`<div class="dr-notes">${esc(x.note).replace(/\n/g,'<br>')}</div>`:''}
  <div id="docOut">${x.result?'':`<p class="small" style="margin:.8rem 0">Claude 대화창에 <b>「${INB_PHRASE}」</b>라고 말하면 분석해요.</p>`}</div>
- <div class="row" style="margin-top:.6rem"><button type="button" class="btn ghost sm danger" id="inbDel">지우기</button>${aiReady()&&x.status==='waiting'?`<button type="button" class="btn sm" id="inbApi">지금 API로 분석</button>`:''}<span class="spacer"></span><button class="btn sm" value="cancel">닫기</button></div>`,async()=>false);
+ <div class="row" style="margin-top:.6rem"><button type="button" class="btn ghost sm danger" id="inbDel">지우기</button>${['waiting','working'].includes(x.status)?`<button type="button" class="btn sm" id="inbStop">⏸ 자동 처리 중지</button>`:''}<button type="button" class="btn sm" id="inbRestart">↻ 재시작·재전송</button>${aiReady()&&x.status==='waiting'?`<button type="button" class="btn sm" id="inbApi">지금 API로 분석</button>`:''}<span class="spacer"></span><button class="btn sm" value="cancel">닫기</button></div>`,async()=>false);
  if(x.result){DOCITEMS=(x.files||[]).map(f=>({name:f.name,kind:'text',text:''}));docShow(x.result,x.source==='chat'?'Claude 대화창에서 분석':'Claude 분석',null,[])}
+ body.querySelector('#inbStop')?.addEventListener('click',async()=>{if(!confirm('자동 처리를 중지할까요?'))return;await upsert('doc_inbox',{...x,status:'error',answers:{...(x.answers||{}),auto_process:false},note:'사용자가 자동 처리를 중지했어요'});dlg.close();render();toast('자동 처리를 중지했어요')});
+ body.querySelector('#inbRestart')?.addEventListener('click',async()=>{await upsert('doc_inbox',{...x,status:'waiting',answers:{...(x.answers||{}),auto_process:true,auto_requested_at:new Date().toISOString()},note:x.answers?.request?`사용자 요청·명령: ${x.answers.request}`:x.note});dlg.close();render();toast('다시 자동 처리로 보냈어요. 2분 안에 시작해요')});
  body.querySelector('#inbDel').onclick=async()=>{if(!confirm('이 공문을 받은 공문함에서 지울까요? 이미 업무에 넣은 할 일은 그대로 남아요'))return;try{await softDeleteMany('doc_inbox',[x.id],true);dlg.close();render();toast('지웠어요',async()=>{await softDeleteMany('doc_inbox',[x.id],false);render()})}catch(e){toast('지우지 못했어요: '+(e.message||e))}};
  body.querySelector('#inbApi')?.addEventListener('click',async()=>{const out=$('#docOut');out.innerHTML='<div class="aiwait"><span>Claude가 읽고 있어요</span><i class="dots"><b></b><b></b><b></b></i></div>';const r=await aiCall({action:'doc',files:[{name:x.title||'공문',type:'text/plain',data:(x.text||'').slice(0,120000)}],today:today()});if(!r.data){out.innerHTML=`<p class="err">${esc(aiErrMsg(r.error))}</p>`;return}await upsert('doc_inbox',{...x,status:'done',result:r.data});DOCINB=DB.doc_inbox.find(z=>z.id===x.id);docShow(r.data,'Claude 분석(API)',null,[])});
  body.querySelectorAll('[data-inbdl]').forEach(b=>b.onclick=async()=>{const f=x.files[+b.dataset.inbdl];if(mode!=='sb'){toast('체험 모드에서는 원본을 보관하지 않아요');return}const{data,error}=await sb.storage.from('docinbox').createSignedUrl(f.path,120);if(error){toast('원본을 열지 못했어요');return}window.open(data.signedUrl,'_blank')});
@@ -2667,7 +2669,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='12.3.8',CACHE_VER='lotto-planner-v12-3-8';
+const APP_VER='12.3.9',CACHE_VER='lotto-planner-v12-3-9';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
