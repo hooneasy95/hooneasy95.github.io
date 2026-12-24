@@ -889,7 +889,7 @@ const FONTS=[['','기본 (프리텐다드)','"Pretendard Variable",Pretendard,-a
  ['hand','손글씨','"Gaegu","Apple SD Gothic Neo",sans-serif','Gaegu:wght@400;700'],
  ['mono','고정폭 (숫자 줄맞춤)','"Nanum Gothic Coding",ui-monospace,monospace','Nanum+Gothic+Coding:wght@400;700']];
 const PLACES={창원:[35.2279,128.6811],마산:[35.2131,128.5811],진해:[35.1333,128.7104],고성:[34.973,128.3223],김해:[35.2285,128.8894],양산:[35.335,129.0373],함안:[35.2725,128.4065],창녕:[35.5446,128.4924],밀양:[35.5038,128.7467],진주:[35.1798,128.1076],통영:[34.8544,128.4331],거제:[34.8806,128.6211],부산:[35.1796,129.0756],서울:[37.5665,126.978]};
-const DEFAULT_LABELS={app:'로또 플래너',whome:'업무',inbox:'받은 공문함',docs:'문서함',dash:'한눈에 보기',ai:'AI 비서',meeting:'AI 회의실',home:'오늘',calendar:'달력',tasks:'업무',personal:'개인',cycle:'달빛 노트',money:'살림',focus:'집중',work:'근무',habits:'운동',settings:'설정',routines:'정기 업무',attend:'출퇴근',more:'더보기'};
+const DEFAULT_LABELS={app:'로또 플래너',whome:'업무',inbox:'받은 공문함',docs:'문서함',dash:'한눈에 보기',ai:'AI 비서',meeting:'AI 회의실',home:'오늘',calendar:'달력',tasks:'업무',personal:'개인',cycle:'달빛 노트',money:'살림',focus:'집중',work:'근무',habits:'운동',settings:'설정',routines:'정기 업무',attend:'출퇴근',more:'더보기',trash:'휴지통'};
 const DEFAULT_PREFS={showShift:true,showOvertime:true,showHolidays:true,showEvents:true,showTasks:true,showRoutines:true,showHabits:true,showCharacters:true,showPartners:true,showWeather:true,keepOcrText:false,showClock:true,dashFocus:false,dashAttend:true,accent:'pink',bg:'pastel',tabs:['home','calendar','tasks','money'],layoutVer:6,deskLook:'glass',homeStyle:'1',aiPop:true,showPeek:true,style:'pro',showQuote:true,showCycle:false,focusSets:'25,50',breakSets:'5,15',stageNames:'할 일,작성 중,검토·결재,완료',workStart:'09:00',lunch:'12:00',lunchEnd:'13:00',off:'18:00',
  dashStats:false,homeMe:true,homeWife:false,homeTasks:true,homeMoney:true,homeOt:true,homeTools:true,myDuty:'일근',dashToday:true,dashWork:true,dashHabits:false,dashRoutines:false,dashMatrix:false,notify:false,weekStart:0,theme:'light',
  size:1,font:'',bold:false,bigChk:false,lat:35.2279,lon:128.6811,place:'창원',labels:{}};
@@ -1342,7 +1342,9 @@ async function softDeleteMany(t,ids,deleted=true){
  if(mode==='demo')saveLocal();
  return {count:ids.length,hard};
 }
+const TRASHABLE=new Set(['events','tasks','money_txns','doc_inbox','doc_files','doc_styles','habits','overtime','attendance','cycle_periods','money_assets','money_recurring','options','shift_types','shift_patterns','shift_overrides','routines']);
 async function remove(t,id){
+ if(TRASHABLE.has(t)){try{await softDeleteMany(t,[id],true);return}catch(e){console.error(e)}}
  DB[t]=DB[t].filter(r=>r.id!==id);
  if(mode==='demo'){saveLocal();return}
  const{error}=await sb.from(t).delete().eq('id',id);if(error)toast('지우지 못했어요: '+error.message);
@@ -1489,7 +1491,7 @@ function quickParse(txt){
 const narrow=()=>matchMedia('(max-width:860px)').matches;
 const S={sel:null,view:'home',calMode:'month',cur:today(),taskTab:'today',cycle:'daily',taskView:'list',habit:null,otMonth:today().slice(0,7),atMonth:today().slice(0,7),dayOpen:null};
 let depth=0,dlgPushed=false,ignorePop=false;
-const ALL_VIEWS=['family','chat','all','home','whome','inbox','docs','dash','calendar','ai','meeting','tasks','personal','cycle','money','focus','attend','work','habits','settings','more'];let TAB_KEYS=['home','calendar','tasks','money','focus','work','habits'];const VIEW_KEYS=ALL_VIEWS;
+const ALL_VIEWS=['family','chat','all','home','whome','inbox','docs','dash','calendar','ai','meeting','tasks','personal','cycle','money','focus','attend','work','habits','settings','more','trash'];let TAB_KEYS=['home','calendar','tasks','money','focus','work','habits'];const VIEW_KEYS=ALL_VIEWS;
 const HIDDEN=()=>{const p=prefs();const h=p.easy?['attend','work','focus']:p.solo?['work']:[];if(!p.showCycle)h.push('cycle');return h};const showV=k=>!HIDDEN().includes(k);
 const tabsOf=()=>(SPACES[curSp()]||SPACES.sched).tabs.filter(showV);const tabsOld=()=>{const t=(prefs().tabs||[]).filter(k=>ALL_VIEWS.includes(k)&&k!=='more'&&showV(k));return t.length?t:['home','calendar','tasks','money']};
 function go(v){if(dlg.open)dlg.close();S.pick=null;if(v===S.view){render();window.scrollTo(0,0);return}S.view=v;depth++;history.pushState({v},'','#'+v);render();window.scrollTo(0,0)}
@@ -1923,6 +1925,8 @@ async function pdfText(blob,onPg){try{if(!PDFJS){const base=new URL('vendor/',lo
  if(real<25*N){/* 스캔한 PDF: 쪽을 그림으로 그려 글자 읽기 */let o='';try{await loadTess();if(!OCRW)OCRW=await Tesseract.createWorker('kor+eng',1,tessOpt());for(let i=1;i<=Math.min(N,15);i++){onPg&&onPg(i,Math.min(N,15));const pg=await doc.getPage(i),vp=pg.getViewport({scale:2});const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;const r=await OCRW.recognize(cv);o+=`\n[${i}쪽 · 사진 글자]\n`+(r.data.text||'')}}catch(e){}if(o.replace(/\s|\[[^\]]*\]/g,'').length>real)return o.trim()}
  return t.trim()}catch(e){return null}}
 async function inboxPut(list,opt={}){
+ let auto=opt.auto;
+ if(auto==null&&!opt.keepOpen)auto=confirm('이 문서를 윌리엄에게 자동으로 처리 맡길까요?\n\n확인: 바로 자동 처리 시작\n취소: 받은 공문함에 보관만 하기');
  const out=$('#docOut'),say=t=>{if(out)out.innerHTML=`<div class="aiwait">${chars()?`<span class="aw-pic">${lottoFace()}</span>`:''}<span>${esc(t)}</span><i class="dots"><b></b><b></b><b></b></i></div>`};
  say('파일을 열고 있어요');const ex=await expandFiles(list),items=ex.items.filter(x=>x.kind!=='skip').sort((a,b)=>(isMain(b.name)?1:0)-(isMain(a.name)?1:0)),notes=ex.notes;
  if(!items.length){if(!out)toast(notes[0]||'넣을 수 있는 파일이 없어요');if(out)out.innerHTML=`<p class="err">넣을 수 있는 파일이 없어요.</p>${notes.map(n=>`<p class="small muted">· ${esc(n)}</p>`).join('')}`;return}
@@ -1934,8 +1938,8 @@ async function inboxPut(list,opt={}){
   let path=null;if(mode==='sb'&&it.blob){say(`원본 보관 중 · ${it.name}`);const ext=(extOf(it.name)||'bin').replace(/[^a-z0-9]/g,'').slice(0,5);path=`${uid}/${stamp}/${k}.${ext}`;if(it.blob.size>50*1024*1024){path=null;notes.push(`${it.name}: 원본이 50MB를 넘어 보관하지 못했어요 (글자는 저장했어요)`)}else{const{error}=await sb.storage.from('docinbox').upload(path,it.blob,{contentType:it.blob.type||mimeOf(it.name),upsert:true});if(error){path=null;notes.push(`${it.name}: 원본을 보관하지 못했어요 (${error.message||error})`)}}}
   files.push({name:it.name,kind:it.kind,path,chars:t?t.length:0,main:isMain(it.name)})}
  const title=(text.match(/^\s*제\s*목\s*[:：]?\s*(.{4,})$/m)||[])[1]?.trim().slice(0,80)||items[0].name.replace(/\.[^.]+$/,'');
- const req=opt.request??docReqText();const fullText=(req?`[사용자 요청·명령]\n${req}\n\n`:'')+text;const row=await upsert('doc_inbox',{title,files,text:fullText.slice(0,3000000),status:'waiting',note:[req?`사용자 요청·명령: ${req}`:'',...notes].filter(Boolean).join('\n')||null,source:'app',answers:{doc_policy:'conditional-v1',request:req||null}});row.text=fullText;
- if(!opt.keepOpen){if(dlg.open)dlg.close();render();toast('받은 공문함에 넣었어요. 자동 처리 맡기기를 누르면 윌리엄이 알아서 처리해요')}
+ const req=opt.request??docReqText();const fullText=(req?`[사용자 요청·명령]\n${req}\n\n`:'')+text;const row=await upsert('doc_inbox',{title,files,text:fullText.slice(0,3000000),status:'waiting',note:[req?`사용자 요청·명령: ${req}`:'',...notes].filter(Boolean).join('\n')||null,source:'app',answers:{doc_policy:'conditional-v1',request:req||null,auto_process:!!auto,auto_requested_at:auto?new Date().toISOString():null}});row.text=fullText;
+ if(!opt.keepOpen){if(dlg.open)dlg.close();render();toast(auto?'자동 처리를 시작했어요. 끝나면 여기에 결과가 떠요':'받은 공문함에 보관했어요')}
  return row;
 }
 let INB_PICK=false,INB_SEL=new Set(),DOC_PICK=false,DOC_SEL=new Set();
@@ -1972,11 +1976,40 @@ async function inbAutoAll(){
  for(const x of list)await inbAuto(x.id);
  toast(`공문 ${list.length}건을 자동 처리 맡겼어요`);
 }
+const TRASH_META={events:'일정',tasks:'할 일',money_txns:'가계부',doc_inbox:'받은 문서·회의',doc_files:'문서',doc_styles:'문서 양식',habits:'운동·습관',overtime:'초과근무',attendance:'출퇴근',cycle_periods:'달빛 노트',money_assets:'자산',money_recurring:'고정 지출',options:'분류',shift_types:'근무 종류',shift_patterns:'근무 패턴',shift_overrides:'근무 변경',routines:'정기 업무'};
+const trashTitle=(t,x)=>x.title||x.name||x.merchant||x.label||x.group_title||(x.date?`${x.date} 기록`:'제목 없음');
+function trashItems(){
+ const out=[];
+ for(const t of Object.keys(TRASH_META))for(const x of (DB[t]||[]))if(x.deleted_at)out.push({t,x,at:new Date(x.deleted_at).getTime()});
+ return out.sort((a,b)=>b.at-a.at);
+}
+async function purgeTrash(force=false){
+ const cut=Date.now()-7*24*3600*1000;let n=0;
+ for(const t of Object.keys(TRASH_META)){
+  const ids=(DB[t]||[]).filter(x=>x.deleted_at&&(force||new Date(x.deleted_at).getTime()<cut)).map(x=>x.id);
+  if(!ids.length)continue;
+  if(mode!=='demo'){const{error}=await sb.from(t).delete().in('id',ids);if(error){console.error(error);continue}}
+  DB[t]=DB[t].filter(x=>!ids.includes(x.id));n+=ids.length;
+ }
+ if(mode==='demo'&&n)saveLocal();
+ return n;
+}
+async function trashRestore(t,id){
+ await softDeleteMany(t,[id],false);
+ if(t==='tasks'){const subs=(DB.tasks||[]).filter(x=>x.parent_id===id&&x.deleted_at).map(x=>x.id);if(subs.length)await softDeleteMany('tasks',subs,false).catch(()=>null)}
+ render();toast('원래 있던 자리로 복구했어요');
+}
+function vTrash(){
+ const list=trashItems();
+ return `<div class="row"><h1 style="margin:0">🗑 휴지통</h1><span class="spacer"></span>${list.length?`<button class="btn sm danger" data-act="trashEmpty">휴지통 비우기</button>`:''}</div>
+ <p class="small muted">지운 항목은 7일 동안 보관돼요. 7일이 지나면 자동으로 완전히 삭제돼요. 복구하면 원래 있던 자리로 돌아가요.</p>
+ <div class="list">${list.map(({t,x,at})=>{const left=Math.max(0,7-Math.floor((Date.now()-at)/86400000));return `<div class="item"><span class="dot" style="background:var(--sub)"></span><div class="t"><span class="tt">${esc(trashTitle(t,x))}</span><div class="meta"><span>${TRASH_META[t]}</span><span>· ${fmtDate(ymd(new Date(at)))} 삭제</span><span>· ${left}일 뒤 자동 삭제</span></div></div><div class="acts"><button class="btn pri sm" data-act="trashRestore" data-v="${t}" data-id="${x.id}">복구</button></div></div>`}).join('')||'<p class="small muted">휴지통이 비어 있어요</p>'}</div>`;
+}
 function vInbox(){
  const L2=(DB.doc_inbox||[]).filter(x=>!x.deleted_at&&x.source!=='meeting').sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));const wait=L2.filter(x=>x.status==='waiting'||x.status==='draft_req').length;
- return `<div class="inbox"><div class="row"><h1 style="margin:0">받은 공문함</h1><span class="spacer"></span><button class="btn sm" data-act="inbPick">${INB_PICK?'선택 취소':'선택 삭제'}</button><button class="btn sm" data-act="inbAutoAll">🤖 자동 처리 맡기기</button><button class="btn pri sm" data-act="docAI">+ 공문 넣기</button></div>
+ return `<div class="inbox"><div class="row"><h1 style="margin:0">받은 공문함</h1><span class="spacer"></span><button class="btn sm" data-act="inbPick">${INB_PICK?'선택 취소':'선택 삭제'}</button><button class="btn pri sm" data-act="docAI">+ 공문 넣기</button></div>
  ${INB_PICK?pickBarHTML('inb',L2.length,INB_SEL.size):''}
- <div class="inb-how"><div><b>1</b><span>여기(PC는 끌어다 놓기)에 공문·붙임·ZIP을 넣어요</span></div><div><b>2</b><span><b>자동 처리 맡기기</b>를 누르면 윌리엄이 알아서 읽고 처리해요. 대화창에 말할 필요 없어요</span></div><div><b>3</b><span>결과가 여기 뜨면 확인하고 체크한 것만 업무·일정에 넣어요</span></div></div>
+ <div class="inb-how"><div><b>1</b><span>여기(PC는 끌어다 놓기)에 공문·붙임·ZIP을 넣어요</span></div><div><b>2</b><span>문서를 넣을 때 확인만 누르면 윌리엄이 알아서 읽고 처리해요. 대화창에 말할 필요 없어요</span></div><div><b>3</b><span>결과가 여기 뜨면 확인하고 체크한 것만 업무·일정에 넣어요</span></div></div>
  ${wait?`<p class="inb-wait">⏳ 자동 처리를 기다리는 공문 ${wait}건</p>`:''}
  <div class="card" style="padding:.4rem .9rem">${L2.map(inbRow).join('')||`<p class="small muted" style="margin:.8rem 0">아직 받은 공문이 없어요. 공문 파일을 이 화면에 끌어다 놓아 보세요.</p>`}</div>
  <p class="small muted" style="margin-top:.6rem">공문을 꾹 누르면 여러 개 선택해서 지울 수 있어요. 추가 요금 없이 쓰는 방식이에요. 앱 안에서 바로 분석하고 싶으면 설정 → AI 비서에서 API 키를 넣을 수 있어요(쓴 만큼 요금).</p></div>`;
@@ -1988,10 +2021,9 @@ function inbOpen(id){const x=(DB.doc_inbox||[]).find(z=>z.id===id);if(!x)return;
  <div class="docfiles">${(x.files||[]).map((f,i)=>`<span class="docf">${f.main?'📄':'📎'} ${esc(f.name.slice(0,28))}${f.path?`<button type="button" data-inbdl="${i}" title="원본 받기">⬇</button>`:''}</span>`).join('')}</div>
  ${x.note?`<div class="dr-notes">${esc(x.note).replace(/\n/g,'<br>')}</div>`:''}
  <div id="docOut">${x.result?'':`<p class="small" style="margin:.8rem 0">Claude 대화창에 <b>「${INB_PHRASE}」</b>라고 말하면 분석해요.</p>`}</div>
- <div class="row" style="margin-top:.6rem"><button type="button" class="btn ghost sm danger" id="inbDel">지우기</button><button type="button" class="btn pri sm" id="inbAuto">🤖 자동 처리 맡기기</button>${aiReady()&&x.status==='waiting'?`<button type="button" class="btn sm" id="inbApi">지금 API로 분석</button>`:''}<span class="spacer"></span><button class="btn sm" value="cancel">닫기</button></div>`,async()=>false);
+ <div class="row" style="margin-top:.6rem"><button type="button" class="btn ghost sm danger" id="inbDel">지우기</button>${aiReady()&&x.status==='waiting'?`<button type="button" class="btn sm" id="inbApi">지금 API로 분석</button>`:''}<span class="spacer"></span><button class="btn sm" value="cancel">닫기</button></div>`,async()=>false);
  if(x.result){DOCITEMS=(x.files||[]).map(f=>({name:f.name,kind:'text',text:''}));docShow(x.result,x.source==='chat'?'Claude 대화창에서 분석':'Claude 분석',null,[])}
  body.querySelector('#inbDel').onclick=async()=>{if(!confirm('이 공문을 받은 공문함에서 지울까요? 이미 업무에 넣은 할 일은 그대로 남아요'))return;try{await softDeleteMany('doc_inbox',[x.id],true);dlg.close();render();toast('지웠어요',async()=>{await softDeleteMany('doc_inbox',[x.id],false);render()})}catch(e){toast('지우지 못했어요: '+(e.message||e))}};
- body.querySelector('#inbAuto')?.addEventListener('click',async()=>{await inbAuto(x.id);dlg.close()});
  body.querySelector('#inbApi')?.addEventListener('click',async()=>{const out=$('#docOut');out.innerHTML='<div class="aiwait"><span>Claude가 읽고 있어요</span><i class="dots"><b></b><b></b><b></b></i></div>';const r=await aiCall({action:'doc',files:[{name:x.title||'공문',type:'text/plain',data:(x.text||'').slice(0,120000)}],today:today()});if(!r.data){out.innerHTML=`<p class="err">${esc(aiErrMsg(r.error))}</p>`;return}await upsert('doc_inbox',{...x,status:'done',result:r.data});DOCINB=DB.doc_inbox.find(z=>z.id===x.id);docShow(r.data,'Claude 분석(API)',null,[])});
  body.querySelectorAll('[data-inbdl]').forEach(b=>b.onclick=async()=>{const f=x.files[+b.dataset.inbdl];if(mode!=='sb'){toast('체험 모드에서는 원본을 보관하지 않아요');return}const{data,error}=await sb.storage.from('docinbox').createSignedUrl(f.path,120);if(error){toast('원본을 열지 못했어요');return}window.open(data.signedUrl,'_blank')});
 }
@@ -2444,7 +2476,7 @@ const tabLab=k=>TABL[k]||L(k);
 const curSp=()=>VIEW_SP[S.view]||S.sp||'sched';
 const spOn=k=>k!=='cycle'||prefs().showCycle;
 function spGo(k){const o=SPACES[k];if(!o||!spOn(k))return;const v=o.tabs.find(showV)||o.tabs[0];if(curSp()!==k){const d=document.createElement('div');d.className='wssplash';d.style.setProperty('--sp',o.c);d.innerHTML=`<div><span class="wss-ic">${o.ic}</span><b>${o.name}</b><small>${o.sub}</small></div>`;document.body.append(d);setTimeout(()=>d.classList.add('out'),360);setTimeout(()=>d.remove(),760)}S.sp=k;go(v)}
-const TOOLS=[['kakaoOpen','카톡 열기','카카오톡 바로 열기','share'],['shareDay','오늘 일정 공유','카톡·문자로 보내기','calendar'],['docAI','공문서 분석','사진 → 마감·할 일','ai'],['ftQuick','25분 집중','바로 시작','focus'],['widget','PC 미니 위젯','작은 창으로','calendar'],['search','검색','전체에서 찾기','search'],['exportDlg','내보내기','엑셀·CSV','download']];
+const TOOLS=[['kakaoOpen','카톡 열기','카카오톡 바로 열기','share'],['shareDay','오늘 일정 공유','카톡·문자로 보내기','calendar'],['docAI','공문서 분석','사진 → 마감·할 일','ai'],['ftQuick','25분 집중','바로 시작','focus'],['widget','PC 미니 위젯','작은 창으로','calendar'],['search','검색','전체에서 찾기','search'],['exportDlg','내보내기','엑셀·CSV','download'],['trash','휴지통','지운 항목 7일 보관·복구','trash']];
 /* v11.7: 가족 — 항목별 공유 · 보이는 것 모아 보기 · 채팅·쪽지(실시간, 로또 이모티콘) */
 const SHARE_ITEMS=[['events','일정','달력·일정표에 보여요'],['tasks','업무·할 일','할 일 목록'],['habits','운동','운동·산책 기록'],['shift','근무표','근무 종류·교대 패턴'],['overtime','초과근무','초과근무 시간'],['attend','출퇴근','출근·퇴근 시각'],['focus','집중 기록','집중한 시간'],['routines','정기 업무','정기 업무 체크'],['money','가계부','지출·자산 내역'],['cycle','달빛 노트','민감한 기록이에요. 꼭 필요할 때만 켜 주세요']];
 const myItems=c=>((c.a===ACC.me?.id?c.a_items:c.b_items)||{});
@@ -2635,7 +2667,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='12.3.6',CACHE_VER='lotto-planner-v12-3-6';
+const APP_VER='12.3.7',CACHE_VER='lotto-planner-v12-3-7';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -3273,7 +3305,8 @@ async function pickApply(kind,day){
 }
 function pickMoveDlg(){openDlg(`<h2>${S.pick.size}개 날짜 옮기기</h2><div class="chips">${[['오늘',0],['내일',1],['모레',2],['다음 주',7]].map(([l,n])=>`<button class="chip" value="q${n}">${l}</button>`).join('')}</div><label class="f">날짜 고르기<input type="date" name="d" value="${today()}"></label><p class="small muted" style="margin:0">반복 일정은 하나만 옮길 수 없어서 그대로 둬요.</p>${btns(false)}`,async()=>{});
  body.onsubmit=async e=>{e.preventDefault();const v=e.submitter?.value;if(v==='cancel'){dlg.close();return}const d=v?.startsWith('q')?ymd(addDays(new Date(),+v.slice(1))):new FormData(body).get('d');dlg.close();await pickApply('move',d)}}
-document.addEventListener('pointerdown',e=>{
+let LP_X=0,LP_Y=0;
+document.addEventListener('pointerdown',e=>{LP_X=e.clientX;LP_Y=e.clientY;
  const docRow=e.target.closest('#root .dfile[data-act="docOpen"],#root .dfile.pick .open[data-act="docOpen"]');
  const inbRow=e.target.closest('#root .inb[data-act="inbOpen"],#root .inb.pick .open[data-act="inbOpen"]');
  if(docRow||inbRow){
@@ -3286,7 +3319,7 @@ document.addEventListener('pointerdown',e=>{
   return;
  }
  const it=e.target.closest('#root [data-pick]');if(!it||e.target.closest('button,input,select,a')||S.pick)return;clearTimeout(lpPickT);lpPickT=setTimeout(()=>{lpPick='fired';if(navigator.vibrate)try{navigator.vibrate(30)}catch(x){}S.pick=new Set([it.dataset.pick]);render();setTimeout(()=>{if(lpPick==='fired')lpPick=null},700)},550)});
-['pointerup','pointercancel','pointermove'].forEach(t=>document.addEventListener(t,e=>{if(t==='pointermove'&&Math.abs(e.movementX||0)+Math.abs(e.movementY||0)<4)return;clearTimeout(lpPickT)}));
+['pointerup','pointercancel','pointermove'].forEach(t=>document.addEventListener(t,e=>{if(t==='pointermove'&&Math.hypot(e.clientX-LP_X,e.clientY-LP_Y)<10)return;clearTimeout(lpPickT)}));
 /* ================= 출퇴근 기록 ================= */
 const AKINDS=['근무','출장','교육','재택','연가','병가','공가','기타'];
 const attOn=d=>DB.attendance.find(a=>a.date===d);
@@ -4028,7 +4061,7 @@ async function scanReceipt(file){
  });
 }
 
-const VIEWS={family:vFamily,chat:vChat,all:vAll,inbox:vInbox,docs:vDocs,whome:vWorkHome,dash:vBoard,ai:vAI,meeting:vMeeting,personal:vPersonal,cycle:vCycle,more:vMore,attend:vAttend,money:vMoney,home:vSched,calendar:vCalendar,tasks:vTasks,focus:vFocus,work:vWork,habits:vHabits,settings:vSettings};
+const VIEWS={family:vFamily,chat:vChat,all:vAll,inbox:vInbox,docs:vDocs,whome:vWorkHome,dash:vBoard,ai:vAI,meeting:vMeeting,personal:vPersonal,cycle:vCycle,more:vMore,attend:vAttend,money:vMoney,home:vSched,calendar:vCalendar,tasks:vTasks,focus:vFocus,work:vWork,habits:vHabits,settings:vSettings,trash:vTrash};
 
 /* ================= 테마·글씨 ================= */
 const loadedFonts=new Set();
@@ -4355,7 +4388,7 @@ document.addEventListener('click',async e=>{
   setSize:async()=>{await setPref('size',+v);render()},
   mTab:()=>{MS.tab=v;if(S.view!=='money')go('money');else render()},mWho:()=>{MS.who=v;render()},mPrev:()=>{MS.mon=monAdd(MS.mon,-1);render()},mNext:()=>{MS.mon=monAdd(MS.mon,1);render()},mThis:()=>{MS.mon=today().slice(0,7);render()},mKind:()=>{MS.kind=v;render()},
   newTx:()=>editTx(null),editTx:()=>editTx(id),editAsset:()=>editAsset(id),editFixed:()=>editFixed(id),mCats:()=>mCatsDlg(),editMCat:()=>editMCat(id,v),mExport:()=>exportMoney(),editCard:()=>editCard(v!=null&&v!==''?+v:null),mReportPrint:()=>mReportPrint(),
-  inbOpen:()=>inbOpen(id),inbAutoAll:()=>inbAutoAll(),inbCopy:async()=>{try{await navigator.clipboard.writeText(INB_PHRASE);toast('복사했어요. Claude 대화창에 붙여 넣으세요')}catch(e){toast(INB_PHRASE)}},docOpen:()=>docOpen(id),docK:()=>{DOCK=v;render()},docGroupToggle:()=>{DG_CLOSED.has(id)?DG_CLOSED.delete(id):DG_CLOSED.add(id);render()},mtDocNew:()=>mtDocDlg('',''),mtStep:()=>mtSetStep(+v),mtSave:()=>{const t=document.querySelector('#mtTopic')?.value.trim()||'';mtDocDlg(t,t?`회의 주제: ${t}\n\n[회의 결론]\n\n[배정]\n`:'')},mtAsk:()=>mtSend(),mtSelect:()=>{if(MT_SEL===id&&MT_OPEN.has(id))MT_OPEN.delete(id);else{MT_SEL=id;MT_OPEN.add(id)}const el=document.querySelector('#mtLive');if(el)el.innerHTML=termHTML(mtLiveHTML())},mtRefresh:()=>mtRefresh(true),
+  inbOpen:()=>inbOpen(id),trash:()=>go('trash'),trashRestore:()=>trashRestore(v,id),trashEmpty:async()=>{if(!confirm('휴지통을 지금 비울까요? 복구할 수 없어요'))return;const n=await purgeTrash(true);render();toast(`${n}개를 완전히 지웠어요`)},inbCopy:async()=>{try{await navigator.clipboard.writeText(INB_PHRASE);toast('복사했어요. Claude 대화창에 붙여 넣으세요')}catch(e){toast(INB_PHRASE)}},docOpen:()=>docOpen(id),docK:()=>{DOCK=v;render()},docGroupToggle:()=>{DG_CLOSED.has(id)?DG_CLOSED.delete(id):DG_CLOSED.add(id);render()},mtDocNew:()=>mtDocDlg('',''),mtStep:()=>mtSetStep(+v),mtSave:()=>{const t=document.querySelector('#mtTopic')?.value.trim()||'';mtDocDlg(t,t?`회의 주제: ${t}\n\n[회의 결론]\n\n[배정]\n`:'')},mtAsk:()=>mtSend(),mtSelect:()=>{if(MT_SEL===id&&MT_OPEN.has(id))MT_OPEN.delete(id);else{MT_SEL=id;MT_OPEN.add(id)}const el=document.querySelector('#mtLive');if(el)el.innerHTML=termHTML(mtLiveHTML())},mtRefresh:()=>mtRefresh(true),
   inbPick:()=>{INB_PICK=!INB_PICK;if(!INB_PICK)INB_SEL.clear();render()},
   inbPickAll:()=>{const ids=(DB.doc_inbox||[]).filter(x=>!x.deleted_at&&x.source!=='meeting').map(x=>x.id);const all=ids.length&&ids.every(x=>INB_SEL.has(x));INB_SEL=all?new Set():new Set(ids);render()},
   inbPickDel:async()=>{if(await bulkDelete('doc_inbox',INB_SEL,'공문')){INB_PICK=false;render()}},
@@ -4386,7 +4419,7 @@ document.addEventListener('click',async e=>{
   editName:()=>{openDlg(`<h2>내 이름</h2><label class="f">연결된 사람에게 보이는 이름<input name="n" maxlength="20" required value="${esc(ACC.me?.display_name||'')}"></label>${btns(false)}`,async()=>{await rpc('set_display_name',{name:new FormData(body).get('n')})})},
   back:goBack,search:searchDlg,logout:async()=>{if(mode==='sb')await sb.auth.signOut();mode='';user=null;loginScreen()},
   icsOut:icsExport,backupOut:backupExport,tbFav:async()=>{const f=tbFavs().slice(),i=f.indexOf(v);if(i>=0)f.splice(i,1);else f.push(v);await setPref('toolFavs',f);render()}};
- A[act]?.();
+ if(A[act])A[act]();else toast('이 버튼은 아직 연결되지 않았어요. 윌리엄에게 알려 주세요');
 });
 document.addEventListener('input',e=>{if(e.target.id==='tbSearch'){const q=e.target.value.trim();document.querySelectorAll('[data-tb-name]').forEach(el=>{el.style.display=!q||el.dataset.tbName.includes(q)?'':'none'});return}if(e.target.id==='mSearch'){MS.q=e.target.value;clearTimeout(window._mq);window._mq=setTimeout(()=>{const pos=e.target.selectionStart;render();const el=$('#mSearch');if(el){el.focus();el.setSelectionRange(pos,pos)}},350)}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches?.('.day[data-day]'))dayView(e.target.dataset.day);if((e.ctrlKey||e.metaKey)&&e.key==='k'&&mode){e.preventDefault();searchDlg()}});
@@ -4539,6 +4572,7 @@ async function start(){
  if(mode==='sb'){try{await ensureMoneyCats()}catch(e){}}
  try{await seedPensionLoan2027Q1()}catch(e){console.error(e)}
  try{await runRecurring()}catch(e){console.error(e)}
+ try{await purgeTrash()}catch(e){console.error(e)}
  fetchWeather();
  if(mode==='sb'&&!DB.shift_types.length&&!DB.options.length){
   for(const[i,[label,color,s,e]]of[['주간','#ffe066','09:00','18:00'],['야간','#b197fc','18:00','09:00'],['비번','#bac8ff',null,null],['휴무','#b2f2bb',null,null]].entries())await upsert('shift_types',{label,color,start_time:s,end_time:e,sort:i});
