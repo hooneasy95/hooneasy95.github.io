@@ -1275,7 +1275,7 @@ async function loadAccount(){
  ACC.profiles=p.data;ACC.me=p.data.find(x=>x.id===user.id)||null;
  const c=await sb.from('connections').select('*');ACC.conns=c.error?[]:c.data;
 }
-const nameOf=id=>{const p=ACC.profiles.find(x=>x.id===id);return p?.display_name||p?.email||'연결 계정'};
+const nameOf=id=>{const p=ACC.profiles.find(x=>x.id===id);return p?.display_name||idOf(p?.email)||'연결 계정'};
 const otherOf=c=>c.a===ACC.me?.id?c.b:c.a;
 const iShare=c=>c.a===ACC.me?.id?c.a_shares:c.b_shares;
 const theyShare=c=>c.a===ACC.me?.id?c.b_shares:c.a_shares;
@@ -1288,6 +1288,7 @@ async function rpc(fn,args){
 function demoRpc(fn,a){
  const me=ACC.me.id;
  if(fn==='admin_set_status'){const p=ACC.profiles.find(x=>x.id===a.target);if(p)p.status=a.new_status}
+ if(fn==='admin_transfer'){ACC.profiles.forEach(p=>p.is_admin=p.id===a.target);ACC.me.is_admin=false}
  if(fn==='link_request'){const o=ACC.profiles.find(x=>x.email===a.target_email.trim().toLowerCase()&&x.status==='approved');if(!o||o.id===me)return'not_found';if(ACC.conns.some(c=>[c.a,c.b].includes(o.id)))return'exists';ACC.conns.push({id:uid(),a:me,b:o.id,status:'pending',a_shares:false,b_shares:false});return'sent'}
  if(fn==='link_respond'){const c=ACC.conns.find(x=>x.id===a.conn);if(a.accept)c.status='accepted';else ACC.conns=ACC.conns.filter(x=>x!==c)}
  if(fn==='link_set_money'){const c=ACC.conns.find(x=>x.id===a.conn);if(c.a===me)c.a_money=a.on_;else c.b_money=a.on_}
@@ -1543,7 +1544,7 @@ function shell(inner){
  const spBtn=([k,x])=>`<button class="nav spn" data-act="spGo" data-v="${k}" ${k!=='settings'?`data-dnd="app" data-k="${k}"`:''} ${k===sp&&S.view!=='more'?'aria-current="page"':''} style="--c:${x.c}"><span class="spi">${x.ic}</span><span>${esc(mName('app',k))}</span></button>`;
  return `<div class="app"><aside><button class="brand" data-go="home" aria-label="첫 화면(일정)으로"><span class="brand-lotto">${chars()?lottoTag('home',BRAND_SEED):logo()}</span><span>${esc(L('app'))}</span></button><button class="btn pri sidenew" data-act="addSheet">＋ 새로 기록</button>
  ${mOrd('app').filter(k=>k!=='settings'&&!mHid('app').includes(k)).map(k=>spBtn([k,SPACES[k]])).join('')}<span class="spacer" style="flex:1"></span><button class="nav" data-act="search">${icon('search')}<span>검색</span></button>${spBtn(['settings',SPACES.settings])}
- <div class="side-foot">${mode==='demo'?'체험 모드 · 이 기기에만 저장돼요':`서버에 저장 중<br>${esc(user?.email||'')}`}<br><button class="btn ghost sm" data-act="logout" style="padding:0">${mode==='demo'?'로그인 화면으로':'로그아웃'}</button></div></aside>
+ <div class="side-foot">${mode==='demo'?'체험 모드 · 이 기기에만 저장돼요':`서버에 저장 중<br>${esc(idOf(user?.email))}`}<br><button class="btn ghost sm" data-act="logout" style="padding:0">${mode==='demo'?'로그인 화면으로':'로그아웃'}</button></div></aside>
  <div><header class="topbar">${sub?`<button class="ib" data-act="back" aria-label="뒤로 가기">${icon('back')}</button>`:''}<button class="spchip" data-go="more" aria-label="다른 기능으로 바꾸기"><span>${S.view==='more'?'⊞':o.ic}</span><b>${S.view==='more'?'앱':o.name}</b><i>▾</i></button><span class="spacer"></span><button class="ib" data-act="search" aria-label="검색">${icon('search')}</button><button class="ib" data-act="spGo" data-v="settings" aria-label="설정">${icon('settings')}</button></header>
  <main id="main" class="sp-${sp}">${S.view!=='more'&&tabs.length>1?`<nav class="subnav"><span class="sn-name">${o.ic} ${o.name}</span>${tabs.map(k=>`<button data-go="${k}" ${S.view===k?'aria-current="page"':''}>${icon(k)}${tabLab(k)}</button>`).join('')}</nav>`:''}${sp==='work'&&S.view!=='more'&&S.view!=='whome'?`<div id="clockbar">${clockbar()}</div>`:'<div id="clockbar" hidden></div>'}<div class="vin">${inner}</div></main></div>
  <nav class="tabbar" style="grid-template-columns:repeat(${tabs.length+2},minmax(0,1fr))">${tabs.map((k,i,arr)=>(i===Math.ceil(arr.length/2)?`<button class="fab" data-act="addSheet" aria-label="새로 기록"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button>`:'')+`<button data-go="${k}" data-tab="${k}" ${S.view===k?'aria-current="page"':''}>${icon(k)}<span>${tabLab(k)}</span></button>`).join('')}${tabs.length<2?`<button class="fab" data-act="addSheet" aria-label="새로 기록"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button>`:''}<button data-go="more" ${S.view==='more'?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.6"/><rect x="14" y="4" width="6" height="6" rx="1.6"/><rect x="4" y="14" width="6" height="6" rx="1.6"/><rect x="14" y="14" width="6" height="6" rx="1.6"/></svg><span>앱</span></button></nav></div>`;
@@ -2735,7 +2736,7 @@ function famCard(c){const o=otherOf(c),it=theirItems(c),t=today(),wk=ymd(weekSta
  ${parts.length?`<div class="fm-grid">${parts.join('')}</div>`:''}
  <div class="row" style="margin-top:.7rem;gap:.5rem"><button class="btn pri sm" data-act="chatOpen" data-id="${c.id}">💬 채팅${un.chat?` <span class="badge">${un.chat}</span>`:''}</button><button class="btn sm" data-act="noteNew" data-id="${c.id}">✉️ 쪽지 보내기</button><button class="btn ghost sm" data-act="chatOpen" data-id="${c.id}" data-v="note">쪽지함${un.note?` <span class="badge">${un.note}</span>`:''}</button></div></section>`}
 function vFamily(){const cs=famConns();return `<div class="drawer"><h1 style="margin:0 0 .2rem">가족</h1><p class="small muted" style="margin:0 0 1rem">연결한 가족이 켜 둔 것만 보여요. 내 것도 「내 공유 설정」에서 항목마다 켜고 끌 수 있어요.</p>
- ${cs.length?cs.map(famCard).join(''):`<div class="card"><p style="margin:0">아직 연결한 가족이 없어요.</p><p class="small muted">설정 → 계정 · 연결 계정에서 가족의 이메일로 연결을 요청하세요. 상대가 수락하면 여기에 나와요.</p><button class="btn sm" data-act="spGo" data-v="settings">설정으로</button></div>`}</div>`}
+ ${cs.length?cs.map(famCard).join(''):`<div class="card"><p style="margin:0">아직 연결한 가족이 없어요.</p><p class="small muted">설정 → 계정 · 연결 계정에서 가족의 아이디로 연결을 요청하세요. 상대가 수락하면 여기에 나와요.</p><button class="btn sm" data-act="spGo" data-v="settings">설정으로</button></div>`}</div>`}
 /* 채팅 */
 const CHAT={msgs:{},loaded:{},ch:null,urls:{},reply:null,q:'',tab:'chat'};
 const STICKERS=()=>LSCENES.slice(0,32).map((s,i)=>[s[0],s[1],i]);
@@ -2833,8 +2834,10 @@ function vMore(){
  const cur=curSp();
  return `<div class="drawer"><h1 style="margin:0 0 .2rem">앱</h1><p class="small muted" style="margin:0 0 1rem">하나를 누르면 그 기능 화면만 열려요. 다른 기능은 섞이지 않아요.</p>
  <div class="apgrid">${mOrd('app').filter(k=>!mHid('app').includes(k)).map(k=>{const o=SPACES[k];return `<button class="aptile ${k===cur?'on':''}" data-act="spGo" data-v="${k}" data-dnd="app" data-k="${k}" style="--c:${o.c}"><span class="ap-ic">${o.ic}</span><b>${esc(mName('app',k))}</b><small>${o.sub}</small></button>`}).join('')}</div>${mHiddenBar('app')}<p class="small muted mtip">${matchMedia('(pointer:coarse)').matches?'길게 누르면 순서 옮기기·숨기기·이름 바꾸기 메뉴가 열려요':'끌어서 순서 바꾸기 · 오른쪽 클릭으로 숨기기·이름 바꾸기'}</p>
- <h2 class="mgrp">도구함</h2>${toolsHTML()}</div>`;
+ <h2 class="mgrp">도구함</h2>${toolsHTML()}
+ <h2 class="mgrp">내 계정</h2><div class="card"><div class="row" style="flex-wrap:wrap"><div style="flex:1;min-width:9rem"><b>${esc(ACC.me?.display_name||(mode==='demo'?'체험 모드':''))}</b><div class="small muted">${mode==='demo'?'이 기기에만 저장돼요':'아이디 '+esc(idOf(user?.email))}</div></div><button class="btn sm" data-act="spGo" data-v="settings">계정 설정${ACC.me?.is_admin&&pendN()?` · 승인 대기 ${pendN()}명`:''}</button><button class="btn sm" data-act="logout">${mode==='demo'?'로그인 화면으로':'로그아웃'}</button></div></div></div>`;
 }
+const pendN=()=>ACC.profiles.filter(p=>p.status==='pending').length;
 function weekStrip(sel){const s0=weekStartOf(parse(sel));return `<div class="sc-week"><button class="ib" data-act="schWk" data-v="-7" aria-label="이전 주">‹</button>${[...Array(7)].map((_,i)=>{const dd=addDays(s0,i),d=ymd(dd),n=eventsOn(d).length+tasksOn(d).filter(x=>!x.done_at).length;return `<button class="sc-d ${d===sel?'on':''} ${d===today()?'td':''} ${dd.getDay()===0||HOLI[d]?'sun':dd.getDay()===6?'sat':''}" data-act="schDay" data-v="${d}"><small>${DOW[dd.getDay()]}</small><b>${dd.getDate()}</b><i>${n?'•'.repeat(Math.min(3,n)):''}</i></button>`}).join('')}<button class="ib" data-act="schWk" data-v="7" aria-label="다음 주">›</button></div>`}
 function schRows(d){
  const p=prefs(),now=new Date(),isT=d===today(),nowHM=hm(now);const evs=p.showEvents?eventsOn(d):[],sh=sharedOn(d);
@@ -2900,7 +2903,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='12.6.4',CACHE_VER='lotto-planner-v12-6-4';
+const APP_VER='12.7.0',CACHE_VER='lotto-planner-v12-7-0';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -3840,21 +3843,42 @@ function vSettings(){
   <div class="row" style="margin-top:.6rem"><button class="btn sm" data-act="backupOut">전체 백업</button><label class="btn sm">백업 불러오기<input type="file" accept=".json" id="bkIn" hidden></label></div><p class="small muted" style="margin:.5rem 0 0">${bkWhen()}</p></div>
  </div>${verFoot()}`;
 }
+function acctDlg(){
+ openDlg(`<h2>아이디·비밀번호 바꾸기</h2><p class="small muted" style="margin:0">일정·문서 등 저장한 내용은 그대로 남아요. 바꿀 것만 적으세요.</p>
+ <label class="f">새 아이디 <small class="muted">영문·숫자 4~20자 · 지금 ${esc(idOf(user?.email))}</small><input type="text" id="acId" maxlength="20" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+ <label class="f">새 비밀번호 <small class="muted">6자 이상</small><input type="password" id="acPw" maxlength="72" autocomplete="new-password"></label>
+ <label class="f">새 비밀번호 확인<input type="password" id="acPw2" maxlength="72" autocomplete="new-password"></label>
+ <label class="f">지금 비밀번호 (꼭 필요)<input type="password" id="acCur" maxlength="72" autocomplete="current-password"></label>
+ <div class="err" id="acErr" role="alert"></div><div class="row"><span class="spacer"></span><button class="btn" value="cancel" formnovalidate>취소</button><button class="btn pri" value="save">바꾸기</button></div>`,async()=>{
+  const er=$('#acErr'),id=$('#acId').value.trim().toLowerCase(),pw=$('#acPw').value,cur=$('#acCur').value;
+  const bad=m=>{er.textContent=m;return false};
+  if(!id&&!pw)return bad('바꿀 아이디나 비밀번호를 적어 주세요');if(id&&!ID_RE.test(id))return bad('아이디는 영문·숫자 4~20자로 적어 주세요');if(pw&&pw.length<6)return bad('새 비밀번호는 6자 이상으로 적어 주세요');if(pw!==$('#acPw2').value)return bad('새 비밀번호가 서로 달라요');if(!cur)return bad('지금 비밀번호를 적어 주세요');
+  er.textContent='바꾸는 중이에요…';
+  try{const{data}=await sb.auth.getSession();await accountApi({action:'update',id,password:pw,current:cur},data.session?.access_token)}catch(x){return bad(x.message)}
+  if(id&&localStorage.getItem('lp-saved-email'))localStorage.setItem('lp-saved-email',id);
+  const r=await sb.auth.signInWithPassword({email:id?toEmail(id):user.email,password:pw||cur});
+  if(r.error){toast('바꿨어요. 새 정보로 다시 로그인해 주세요');setTimeout(()=>logOut(false),1200);return}
+  user=r.data.user;await loadAll();toast('바꿨어요. 다음부터 새 정보로 로그인하세요')});
+}
+async function adminGive(id){const p=ACC.profiles.find(x=>x.id===id);if(!p)return;
+ if(!confirm(`${p.display_name} (${idOf(p.email)}) 계정에 마스터를 넘길까요?\n\n· 가입 승인과 계정 관리는 그 계정만 할 수 있게 돼요\n· 지금 계정은 일반 계정이 되고, 되돌리려면 그 계정에서 다시 넘겨야 해요\n· 일정·공문·문서는 옮겨지지 않고 지금 계정에 남아요`))return;
+ await rpc('admin_transfer',{target:id});render();toast('마스터를 넘겼어요')}
 function accountCard(){
  if(mode==='sb'&&!ACC_READY)return `<div class="card"><h2>계정 · 연결 계정</h2><p class="small muted">계정 승인·공유 기능은 서버 준비가 끝나면 열려요.</p></div>`;
  const me=ACC.me;if(!me)return'';
  const st={approved:['승인됨','var(--ok)'],pending:['승인 대기','var(--warn)'],rejected:['거절됨','var(--bad)']};
  const conns=ACC.conns;
  let h=`<div class="card"><h2>계정 · 연결 계정</h2>${mode==='demo'?'<p class="small muted" style="margin-top:0">체험 모드라 예시 계정으로 보여 드려요.</p>':''}
- <div class="row"><div style="flex:1"><b>${esc(me.display_name||'')}</b>${me.is_admin?' <span class="tag" style="background:var(--accsoft);color:var(--acc)">관리자</span>':''}<div class="small muted">${esc(me.email||'')}</div></div><button class="btn sm" data-act="editName">이름 바꾸기</button></div>
+ <div class="row"><div style="flex:1"><b>${esc(me.display_name||'')}</b>${me.is_admin?' <span class="tag" style="background:var(--accsoft);color:var(--acc)">관리자</span>':''}<div class="small muted">아이디 ${esc(idOf(me.email))}</div></div></div>
+ <div class="row" style="flex-wrap:wrap;margin-top:.5rem"><button class="btn sm" data-act="editName">이름 바꾸기</button>${mode==='sb'?'<button class="btn sm" data-act="acctEdit">아이디·비밀번호 바꾸기</button>':''}<button class="btn sm" data-act="logout">${mode==='demo'?'로그인 화면으로':'로그아웃'}</button></div>
  ${prefs().solo?`<p class="small muted" style="margin:.8rem 0 0">솔로 모드라 연결 계정·공유 기능을 숨겼어요. 내 기록은 나만 볼 수 있어요.</p>`:''}<div ${prefs().solo?'hidden':''}><p style="margin:1rem 0 .3rem;font-weight:750">연결 계정</p><p class="small muted" style="margin:0 0 .4rem">서로 연결한 뒤, 공유를 켠 사람의 일정만 상대에게 보여요. 상대는 보기만 할 수 있어요.</p>
  <div class="list">${conns.map(c=>{const o=otherOf(c),pend=c.status==='pending',incoming=pend&&c.b===me.id;return `<div class="item" style="flex-wrap:wrap"><div class="t" style="cursor:default"><span class="tt"><b>${esc(nameOf(o))}</b></span><div class="meta">${pend?(incoming?'<span style="color:var(--warn);font-weight:700">연결 요청이 왔어요</span>':'<span>상대가 수락하길 기다리는 중</span>'):`<span>내 일정 ${iShare(c)?'<b style="color:var(--ok)">보여 주는 중</b>':'안 보여 줌'}</span><span>· 상대 일정 ${theyShare(c)?'<b style="color:var(--ok)">보는 중</b>':'공유 안 함'}</span>`}</div></div>
   ${incoming?`<button class="btn sm pri" data-act="linkAccept" data-id="${c.id}">수락</button><button class="btn sm" data-act="linkDecline" data-id="${c.id}">거절</button>`:pend?`<button class="btn sm" data-act="linkRemove" data-id="${c.id}">취소</button>`:`<button class="btn sm" data-act="shareDlg" data-id="${c.id}">공유 설정</button><button class="btn sm" data-act="chatOpen" data-id="${c.id}">💬 채팅</button><button class="ib" data-act="linkRemove" data-id="${c.id}" aria-label="연결 끊기" title="연결 끊기">${icon('trash')}</button>`}</div>`}).join('')||'<p class="small muted">아직 연결한 계정이 없어요.</p>'}</div>
- <form class="quick" id="linkForm" style="margin-top:.6rem"><input id="linkEmail" type="email" placeholder="연결할 사람의 가입 이메일" autocomplete="off" aria-label="연결할 이메일"><button class="btn">연결 요청</button></form></div>`;
+ <form class="quick" id="linkForm" style="margin-top:.6rem"><input id="linkEmail" type="text" placeholder="연결할 사람의 아이디" autocomplete="off" autocapitalize="none" aria-label="연결할 아이디"><button class="btn">연결 요청</button></form></div>`;
  if(me.is_admin){const ps=ACC.profiles.slice().sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1));
-  h+=`<p style="margin:1rem 0 .3rem;font-weight:750">가입 승인 <span class="small muted">${ACC.profiles.length}/10개</span></p><p class="small muted" style="margin:0 0 .4rem">새로 가입한 계정은 여기서 승인해야 쓸 수 있어요.</p>
-  <div class="list">${ps.map(p=>`<div class="item" style="flex-wrap:wrap"><div class="t" style="cursor:default"><span class="tt">${esc(p.display_name||'')} <span class="small muted">${esc(p.email||'')}</span></span><div class="meta"><b style="color:${st[p.status][1]}">${st[p.status][0]}</b>${p.is_admin?'<span>· 관리자</span>':''}</div></div>
-   ${p.id===me.id?'':p.status==='approved'?`<button class="btn sm" data-act="setStatus" data-id="${p.id}" data-v="pending">사용 멈춤</button>`:`<button class="btn sm pri" data-act="setStatus" data-id="${p.id}" data-v="approved">승인</button>${p.status==='pending'?`<button class="btn sm" data-act="setStatus" data-id="${p.id}" data-v="rejected">거절</button>`:''}`}</div>`).join('')}</div>`}
+  h+=`<p style="margin:1rem 0 .3rem;font-weight:750">가입 승인 <span class="small muted">사용 중 ${ACC.profiles.filter(p=>p.status==='approved').length}/10개</span></p><p class="small muted" style="margin:0 0 .4rem">새로 가입한 계정은 여기서 승인해야 쓸 수 있어요.</p>
+  <div class="list">${ps.map(p=>`<div class="item" style="flex-wrap:wrap"><div class="t" style="cursor:default"><span class="tt">${esc(p.display_name||'')} <span class="small muted">${esc(idOf(p.email))}</span></span><div class="meta"><b style="color:${st[p.status][1]}">${st[p.status][0]}</b>${p.is_admin?'<span>· 관리자</span>':''}</div></div>
+   ${p.id===me.id?'':p.status==='approved'?`<button class="btn sm" data-act="setStatus" data-id="${p.id}" data-v="pending">사용 멈춤</button><button class="btn sm" data-act="adminGive" data-id="${p.id}">마스터 넘기기</button>`:`<button class="btn sm pri" data-act="setStatus" data-id="${p.id}" data-v="approved">승인</button>${p.status==='pending'?`<button class="btn sm" data-act="setStatus" data-id="${p.id}" data-v="rejected">거절</button>`:''}`}</div>`).join('')}</div>`}
  return h+`</div>`;
 }
 /* ---------- 집중 타이머 ---------- */
@@ -4595,7 +4619,7 @@ async function addQuick(txt,area){
 }
 document.addEventListener('submit',async e=>{if(e.target.id==='aiForm'){e.preventDefault();const v=$('#aiIn').value;$('#aiIn').value='';aiSend(v);return}if(e.target.id==='quickForm'){e.preventDefault();addQuick($('#quickIn').value,e.target.dataset.area||null)}
  if(e.target.id==='mQuick'){e.preventDefault();const v=$('#mQuickIn').value.trim();if(!v)return;const q=mQuickParse(v);if(!q.amount){editTx(null,{merchant:q.merchant,date:q.date});return}await upsert('money_txns',{kind:q.kind,amount:q.amount,date:q.date,time:hm(new Date()),main:q.main,sub:q.sub||null,merchant:q.merchant||null,method:DB.money_txns.filter(t=>t.method).slice(-1)[0]?.method||null});render();toast(`${q.main} ${won(q.amount)} 기록했어요`);setTimeout(()=>$('#mQuickIn')?.focus(),0)}
- if(e.target.id==='linkForm'){e.preventDefault();const em=$('#linkEmail').value.trim();if(!em)return;const r=await rpc('link_request',{target_email:em});render();toast(r==='sent'?'연결 요청을 보냈어요':r==='exists'?'이미 연결했거나 요청 중이에요':'승인된 계정 중에 그 이메일이 없어요')}});
+ if(e.target.id==='linkForm'){e.preventDefault();const em=$('#linkEmail').value.trim();if(!em)return;const r=await rpc('link_request',{target_email:toEmail(em)});render();toast(r==='sent'?'연결 요청을 보냈어요':r==='exists'?'이미 연결했거나 요청 중이에요':'승인된 계정 중에 그 아이디가 없어요')}});
 document.addEventListener('click',async e=>{
  if(lpPick==='fired'){lpPick=null;e.preventDefault();e.stopPropagation();return}
  if(S.pick&&!dlg.open){const it=e.target.closest('#root [data-pick]');if(it&&!e.target.closest('.pickbar')){e.preventDefault();e.stopPropagation();togglePick(it.dataset.pick);return}}
@@ -4651,7 +4675,7 @@ document.addEventListener('click',async e=>{
   linkDecline:async()=>{await rpc('link_respond',{conn:id,accept:false});render()},
   linkRemove:async()=>{await rpc('link_remove',{conn:id});render();toast('연결을 끊었어요')},
   editName:()=>{openDlg(`<h2>내 이름</h2><label class="f">연결된 사람에게 보이는 이름<input name="n" maxlength="20" required value="${esc(ACC.me?.display_name||'')}"></label>${btns(false)}`,async()=>{await rpc('set_display_name',{name:new FormData(body).get('n')})})},
-  back:goBack,search:searchDlg,logout:async()=>{if(mode==='sb')await sb.auth.signOut();mode='';user=null;loginScreen()},
+  back:goBack,search:searchDlg,logout:()=>logOut(),acctEdit:()=>acctDlg(),adminGive:()=>adminGive(id),
   icsOut:icsExport,backupOut:backupExport,tbFav:async()=>{const f=tbFavs().slice(),i=f.indexOf(v);if(i>=0)f.splice(i,1);else f.push(v);await setPref('toolFavs',f);render()}};
  if(A[act])A[act]();else toast('이 버튼은 아직 연결되지 않았어요. 윌리엄에게 알려 주세요');
 });
@@ -4742,26 +4766,56 @@ setInterval(()=>{if(!mode||!prefs().notify||!('Notification'in window)||Notifica
  for(const e of eventsOn(today()))for(const m of e.reminders||[]){const s=new Date(e.start_at),st=new Date();st.setHours(s.getHours(),s.getMinutes(),0,0);const at=st.getTime()-m*6e4,k=e.id+today()+m;if(now>=at&&now-at<9e4&&!fired.has(k)){fired.add(k);try{new Notification(L('app'),{body:`${m?REMINDS.find(r=>r[0]===m)?.[1]+' · ':''}${e.title}`})}catch(x){}}}},30000);
 
 /* ================= 로그인 ================= */
+/* v12.7: 이메일 없이 일반 아이디로 가입·로그인 (서버에는 아이디@정해진 주소 로 보관, 예전 이메일 계정도 그대로 로그인) */
+const ID_DOM='@id.lotto-planner.invalid',ID_RE=/^[a-z0-9][a-z0-9_-]{3,19}$/;
+const toEmail=v=>{v=String(v||'').trim().toLowerCase();return v.includes('@')?v:v+ID_DOM};
+const idOf=e=>String(e||'').replace(ID_DOM,'');
+/* 가입 전에는 누구나 볼 수 있는 공개 키로 부르고, 승인은 서버가 따로 지켜요 */
+const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmbHp3b2JnZHJzYmJ3dm1oeW1uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NDk4MzMsImV4cCI6MjExMzMyNTgzM30.Y_6qRBWw-Bjhj7DU8DFDMYBnQxKdZ4c-pAx00RtU3Dg';
+async function accountApi(b,tok){let r,j;try{r=await fetch(`${SB_URL}/functions/v1/account`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(tok||SB_ANON),apikey:SB_KEY},body:JSON.stringify(b)});j=await r.json()}catch(e){throw new Error('서버에 연결하지 못했어요. 인터넷을 확인해 주세요')}if(!r.ok||!j.ok)throw new Error(j.error||'처리하지 못했어요. 잠시 뒤 다시 해 주세요')}
+async function logOut(ask=true){
+ if(mode==='sb'){if(ask&&!confirm('로그아웃할까요?'))return;try{await sb.auth.signOut({scope:'local'})}catch(e){}sessionStorage.removeItem('lp-live');location.reload();return}
+ mode='';user=null;loginScreen()}
+function loginHead(t,sub){const night=isNight();document.documentElement.dataset.theme=night?'dark':'light';return `<div class="pic">${lotto(night?'sleep':'happy',night?'moon':'heart')}</div><h1 style="text-align:center;margin:0">${t}</h1><p class="muted" style="text-align:center;margin:0">${sub}</p>`}
 function loginScreen(msg=''){
- const night=isNight();document.documentElement.dataset.theme=night?'dark':'light';
- $('#root').innerHTML=`<div class="login"><form class="card" id="loginForm"><div class="pic">${lotto(night?'sleep':'happy',night?'moon':'heart')}</div><h1 style="text-align:center;margin:0">로또 플래너</h1><p class="muted" style="text-align:center;margin:0">일정 · 할 일 · 근무 · 운동을 한곳에서</p>
- ${sb?`<label class="f">이메일<input type="email" id="em" name="email" required autocomplete="username" value="${esc(localStorage.getItem('lp-saved-email')||'')}"></label><label class="f">비밀번호 (6자 이상)<input type="password" id="pw" name="password" required minlength="6" autocomplete="current-password"></label><div class="lg-opt"><label><input type="checkbox" id="lgAuto" ${localStorage.getItem('lp-auto')!=='0'?'checked':''}> 자동 로그인</label><label><input type="checkbox" id="lgSave" ${localStorage.getItem('lp-saved-email')?'checked':''}> 아이디 저장</label></div><p class="small muted" style="margin:-.2rem 0 0">비밀번호는 앱이 따로 보관하지 않아요. 휴대폰·브라우저가 「비밀번호 저장」을 물으면 저장을 누르세요.</p>
- <div class="err" id="lerr">${esc(msg)}</div><button class="btn pri" value="in">로그인</button><button class="btn" value="up">처음이에요 · 가입하기</button>`:`<p class="muted small" style="text-align:center">여기서는 서버에 연결할 수 없어 체험 모드로만 볼 수 있어요. 체험 내용은 이 기기에만 저장돼요.</p>`}
+ $('#root').innerHTML=`<div class="login"><form class="card" id="loginForm">${loginHead('로또 플래너','일정 · 할 일 · 근무 · 운동을 한곳에서')}
+ ${sb?`<label class="f">아이디<input type="text" id="em" name="username" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(localStorage.getItem('lp-saved-email')||'')}"></label><label class="f">비밀번호<input type="password" id="pw" name="password" required autocomplete="current-password"></label><div class="lg-opt"><label><input type="checkbox" id="lgAuto" ${localStorage.getItem('lp-auto')!=='0'?'checked':''}> 자동 로그인</label><label><input type="checkbox" id="lgSave" ${localStorage.getItem('lp-saved-email')?'checked':''}> 아이디 저장</label></div>
+ <div class="err" id="lerr" role="alert">${esc(msg)}</div><button class="btn pri" value="in">로그인</button><button class="btn" value="up" formnovalidate>회원가입</button>`:`<p class="muted small" style="text-align:center">여기서는 서버에 연결할 수 없어 체험 모드로만 볼 수 있어요. 체험 내용은 이 기기에만 저장돼요.</p>`}
  <button class="btn ${sb?'ghost':'pri'}" value="demo" formnovalidate>체험 모드로 둘러보기</button></form></div>`;
- $('#loginForm').onsubmit=async e=>{e.preventDefault();const act=e.submitter?.value;
+ $('#loginForm').onsubmit=async e=>{e.preventDefault();const act=e.submitter?.value||'in';
   if(act==='demo'){mode='demo';user=null;await start();return}
-  const em=$('#em').value.trim(),pw=$('#pw').value,er=$('#lerr');er.textContent='잠시만요…';
-  try{const r=act==='up'?await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.href.split('#')[0]}}):await sb.auth.signInWithPassword({email:em,password:pw});
-   if(r.error)throw r.error;if(act==='up'&&!r.data.session){er.textContent='가입 확인 메일을 보냈어요. 메일의 링크를 누른 뒤 로그인하면, 관리자가 승인한 다음부터 쓸 수 있어요.';return}
-   try{const au=$('#lgAuto')?.checked!==false,sv=$('#lgSave')?.checked;localStorage.setItem('lp-auto',au?'1':'0');if(!au)sessionStorage.setItem('lp-live','1');if(sv)localStorage.setItem('lp-saved-email',em);else localStorage.removeItem('lp-saved-email');if(window.PasswordCredential&&act==='in'){try{await navigator.credentials.store(new PasswordCredential({id:em,password:pw,name:em}))}catch(z){}}}catch(z){}
-   user=r.data.user;mode='sb';await start()}catch(x){er.textContent=/Invalid login/.test(x.message)?'이메일이나 비밀번호가 맞지 않아요':/Database error saving new user|ACCOUNT_LIMIT/i.test(x.message)?'계정이 10개까지 다 찼어요. 관리자에게 물어봐 주세요':/not confirmed/i.test(x.message)?'가입 확인 메일의 링크를 먼저 눌러 주세요':'로그인하지 못했어요: '+x.message}};
+  if(act==='up'){signupScreen();return}
+  await doLogin($('#em').value.trim(),$('#pw').value,$('#lerr'),{auto:$('#lgAuto')?.checked!==false,save:$('#lgSave')?.checked})};
 }
+async function doLogin(id,pw,er,o={auto:true}){
+ er.textContent='잠시만요…';
+ try{const r=await sb.auth.signInWithPassword({email:toEmail(id),password:pw});if(r.error)throw r.error;
+  try{localStorage.setItem('lp-auto',o.auto?'1':'0');if(!o.auto)sessionStorage.setItem('lp-live','1');if(o.save)localStorage.setItem('lp-saved-email',id);else if(o.save===false)localStorage.removeItem('lp-saved-email');if(window.PasswordCredential){try{await navigator.credentials.store(new PasswordCredential({id,password:pw,name:id}))}catch(z){}}}catch(z){}
+  user=r.data.user;mode='sb';await start();return true}
+ catch(x){er.textContent=/Invalid login/i.test(x.message)?'아이디나 비밀번호가 맞지 않아요':/not confirmed/i.test(x.message)?'예전 방식으로 가입하다 만 계정이에요. 회원가입을 새로 해 주세요':/rate limit|too many/i.test(x.message)?'여러 번 시도해서 잠시 막혔어요. 조금 뒤 다시 해 주세요':'로그인하지 못했어요: '+x.message;return false}}
+function signupScreen(){
+ $('#root').innerHTML=`<div class="login"><form class="card" id="upForm" novalidate>${loginHead('회원가입','가입한 뒤 관리자가 승인하면 쓸 수 있어요')}
+ <label class="f">성명<input type="text" id="upName" name="name" maxlength="20" autocomplete="name"></label>
+ <label class="f">아이디 <small class="muted">영문·숫자 4~20자</small><input type="text" id="upId" name="username" maxlength="20" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+ <label class="f">비밀번호 <small class="muted">6자 이상</small><input type="password" id="upPw" name="new-password" maxlength="72" autocomplete="new-password"></label>
+ <label class="f">비밀번호 확인<input type="password" id="upPw2" name="confirm-password" maxlength="72" autocomplete="new-password"></label>
+ <div class="err" id="lerr" role="alert"></div><button class="btn pri" id="upGo">가입하기</button><button type="button" class="btn ghost" id="upBack">로그인으로 돌아가기</button></form></div>`;
+ $('#upName').focus();$('#upBack').onclick=()=>loginScreen();
+ $('#upForm').onsubmit=async e=>{e.preventDefault();const er=$('#lerr'),name=$('#upName').value.trim(),id=$('#upId').value.trim().toLowerCase(),pw=$('#upPw').value;
+  const bad=(m,f)=>{er.textContent=m;$(f).focus()};
+  if(!name)return bad('성명을 적어 주세요','#upName');if(!ID_RE.test(id))return bad('아이디는 영문·숫자 4~20자로 적어 주세요','#upId');if(pw.length<6)return bad('비밀번호는 6자 이상으로 적어 주세요','#upPw');if(pw!==$('#upPw2').value)return bad('비밀번호가 서로 달라요','#upPw2');
+  const b=$('#upGo');b.disabled=true;er.textContent='가입하는 중이에요…';
+  try{await accountApi({action:'signup',name,id,password:pw})}catch(x){er.textContent=x.message;b.disabled=false;return}
+  if(!await doLogin(id,pw,er,{auto:true}))b.disabled=false};
+}
+let PEND_T=null;
 function pendingScreen(){
  const rej=ACC.me?.status==='rejected';document.documentElement.dataset.theme=isNight()?'dark':'light';
  $('#root').innerHTML=`<div class="login"><div class="card"><div class="pic">${lotto('sleep','moon')}</div><h1 style="text-align:center;margin:0">${rej?'사용 승인이 안 됐어요':'승인을 기다리는 중이에요'}</h1>
  <p class="muted" style="text-align:center;margin:0">${rej?'관리자가 이 계정을 승인하지 않았어요.':'관리자가 승인하면 바로 쓸 수 있어요. 승인 전에는 아무 내용도 보거나 저장할 수 없어요.'}</p>
- <p class="small muted" style="text-align:center">${esc(user?.email||'')}</p><button class="btn pri" id="reChk">다시 확인</button><button class="btn" id="outBtn">로그아웃</button></div></div>`;
- $('#reChk').onclick=()=>start();$('#outBtn').onclick=async()=>{await sb.auth.signOut();mode='';user=null;loginScreen()};
+ <p class="small muted" style="text-align:center">${esc(ACC.me?.display_name||'')} · ${esc(idOf(user?.email))}</p><button class="btn pri" id="reChk">다시 확인</button><button class="btn" id="outBtn">로그아웃</button></div></div>`;
+ $('#reChk').onclick=()=>start();$('#outBtn').onclick=()=>logOut(false);
+ clearInterval(PEND_T);PEND_T=setInterval(async()=>{if(!$('#reChk')){clearInterval(PEND_T);return}if(document.hidden)return;const{data}=await sb.from('profiles').select('status').eq('id',user.id).maybeSingle();if(data?.status==='approved'&&$('#reChk')){clearInterval(PEND_T);start()}},15000);
 }
 async function seedPensionLoan2027Q1(){
  const p=prefs();if(p.pensionLoan2027Q1Seeded)return;
@@ -4804,7 +4858,6 @@ async function start(){
  if(mode==='sb'&&ACC_READY&&(!ACC.me||ACC.me.status!=='approved')){pendingScreen();return}
  if(!DB.settings.length)await upsert('settings',{user_id:user?.id||'demo',prefs:{...DEFAULT_PREFS}});
  if(mode==='sb'){try{await ensureMoneyCats()}catch(e){}}
- try{await seedPensionLoan2027Q1()}catch(e){console.error(e)}
  try{await runRecurring()}catch(e){console.error(e)}
  try{await purgeTrash()}catch(e){console.error(e)}
  fetchWeather();
