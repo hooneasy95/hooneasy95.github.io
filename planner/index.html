@@ -3199,9 +3199,9 @@ function parseTimer(q){const m=q.match(/(\d+)\s*(시간|분)\s*(?:뒤|후|있다
 
 /* AI 회의실: 조직도·회의 요청, 결과는 문서함 「회의실 자료」에 저장 */
 /* [이름,직함,담당 파트,색,영문직함,회의 토큰 예산(추정),업무 비중%] — Claude는 심층연구 담당으로 다른 파트의 약 5배 */
-const MT_ORG=[['Muse','경영기획본부장','경영기획 · 의사결정 총괄','#3556a8','Chief of Staff',8000,10],['Gemini','사업전략·리서치팀장','시장조사 · 자료분석 · 기획','#4c6ef5','Strategy & Research Lead',8000,10],['ChatGPT','품질관리·검토팀장','논리검토 · 리스크 · 문서 품질','#0f9d7a','QA & Review Lead',8000,10],['Antigravity','제품개발팀장','제품개발 · 자동화 · 기술 구현','#f08c00','Engineering Lead',8000,10],['피클','운영지원 매니저','예약 · 신청 · 생활 업무 대행','#66a80f','Operations Manager',8000,10],['Claude','심층연구·전략분석실장','심층연구 · 전략분석 · 최종안','#d97757','Head of Research & Strategy',40000,50]];
-const MT_FLOW='Muse 안건 정리 → Gemini 조사·기획 → Antigravity 기술·실행 설계 → ChatGPT 품질검토 → 피클 운영·대행 확인 → Claude 심층연구 5단계(심층연구·전략분석·리스크 검증·최종안·최종 검수) → Muse 결론·배정';
-const MT_STEPS=[[0,'Muse · 안건 정리','쟁점과 결정 기준을 세워요'],[1,'Gemini · 조사·기획','자료를 모아 선택지를 펼쳐요'],[3,'Antigravity · 실행 설계','기술 가능성과 순서를 설계해요'],[2,'ChatGPT · 품질검토','근거·리스크·빈틈을 따져요'],[4,'피클 · 운영 확인','예약·대행 가능 여부를 봐요'],[5,'Claude ① 심층연구','핵심 쟁점을 깊이 파고들어요'],[5,'Claude ② 전략분석','대안을 비교해 방향을 정해요'],[5,'Claude ③ 리스크 검증','실패 요인과 대책을 점검해요'],[5,'Claude ④ 최종안 작성','실행 가능한 최종안을 써요'],[5,'Claude ⑤ 최종 검수','숫자·논리·빠진 점을 검수해요'],[0,'Muse · 결론·배정','결론과 담당을 확정해요']];
+const MT_ORG=[['Muse','경영기획 총괄책임자','경영기획 · 의사결정 · 담당 배정','#3556a8','Chief of Staff',8000,10],['Gemini','사업전략·리서치 리드','시장조사 · 자료분석 · 선택지 기획','#4c6ef5','Strategy & Research Lead',8000,10],['ChatGPT','품질관리·검토 리드','논리검토 · 리스크 · 문서 품질','#0f9d7a','QA & Review Lead',8000,10],['Antigravity','제품개발 리드','제품개발 · 자동화 · 기술 구현','#f08c00','Engineering Lead',8000,10],['피클','운영지원 매니저','예약 · 신청 · 생활 업무 대행','#66a80f','Operations Manager',8000,10],['Claude','심층연구·전략분석 책임자','심층연구 · 전략분석 · 최종안 작성','#d97757','Head of Research & Strategy',40000,50]];
+const MT_FLOW='Muse 안건·결정 기준 → Gemini 시장·자료조사 → Antigravity 기술·구현 설계 → ChatGPT 논리·리스크 검토 → 피클 예약·대행 확인 → Claude 심층연구 5단계(심층연구·전략분석·리스크 검증·최종안·최종 검수) → Muse 결론·담당 배정';
+const MT_STEPS=[[0,'Muse · 안건·결정 기준','쟁점과 판단 기준을 세워요'],[1,'Gemini · 시장·자료조사','자료를 모아 선택지를 펼쳐요'],[3,'Antigravity · 기술·구현 설계','가능한 방법과 순서를 설계해요'],[2,'ChatGPT · 논리·리스크 검토','근거와 빈틈을 따져요'],[4,'피클 · 예약·대행 확인','실제로 가능한지 확인해요'],[5,'Claude ① 심층연구','핵심 쟁점을 깊이 파요'],[5,'Claude ② 전략분석','대안을 비교해 방향을 정해요'],[5,'Claude ③ 리스크 검증','실패 요인과 대책을 봐요'],[5,'Claude ④ 최종안 작성','실행 가능한 안을 써요'],[5,'Claude ⑤ 최종 검수','숫자와 논리를 검수해요'],[0,'Muse · 결론·담당 배정','결론과 담당을 확정해요']];
 function mtOrgIdx(name){const k=String(name||'').toLowerCase();const map={muse:0,william:0,'윌리엄':0,gemini:1,chatgpt:2,antigravity:3,pickle:4,'피클':4,'뚜비':4,claude:5};if(k in map)return map[k];const i=MT_ORG.findIndex(o=>k.includes(o[0].toLowerCase()));return i}
 /* 토큰 게이지: 실제 사용량을 알 수 없어 이번 회의 발언 길이로 추정한 값이에요 */
 function mtTokenStats(){const used=MT_ORG.map(()=>0);const cur=(typeof mtReqs==='function'?mtReqs():[]).find(x=>x.id===MT_SEL);const sp=cur?mtSpeeches(cur):[];
@@ -3254,7 +3254,7 @@ let MT_SEL=null,MT_SIG='',MT_REFRESHING=false,MT_LAST='',MT_ERR='',MT_AUTO1=fals
 const MT_STATUS={waiting:'접수 대기',working:'회의 중',done:'회의 끝',draft_req:'회의 중',error:'확인 필요'};
 const mtSpeeches=x=>x?.result?.meeting?.speeches||x?.result?.speeches||[];
 const mtSummary=x=>x?.result?.meeting?.summary||x?.result?.summary||'';
-function mtSpeakerMeta(name){
+function mtStageLabel(sp,m){const st=String(sp?.stage||'').trim();if(!st)return m.title;const old=/윌리엄|정리|아이디어|실행설계|생활실행|검증·최종안|유료|본부장|부장|차장|과장|대리|실장|총괄|기획·|검토·|개발·/.test(st);if(old||st.length>26)return m.title;return st.replace(/윌리엄/g,'Muse')} function mtSpeakerMeta(name){
  const key=String(name||'').toLowerCase();
  const i=key==='system'?-1:mtOrgIdx(name);
  if(i<0)return{name:name||'시스템',title:'안내',color:'#868e96',initial:'!'}
@@ -3313,7 +3313,7 @@ function mtLiveHTML(){
  ${MT_ERR?`<p class="err">실시간 확인이 막혔어요: ${esc(MT_ERR)} 새로고침을 눌러 다시 확인해 주세요.</p>`:''}
  ${reqs.length?`<div class="mt-live-list">${reqs.slice(0,12).map(x=>`<button type="button" class="mt-req ${x.id===MT_SEL?'on':''}" data-act="mtSelect" data-id="${x.id}" aria-expanded="${MT_OPEN.has(x.id)}"><span class="mt-status ${x.status}">${MT_STATUS[x.status]||x.status}</span><b>${esc(x.title||'회의 주제')}</b><small>${fmtDate((x.created_at||'').slice(0,10)||today())} · 발언 ${mtSpeeches(x).length}개 · ${MT_OPEN.has(x.id)?'접기 ▴':'펼치기 ▾'}</small></button>`).join('')}</div>`:'<div class="mt-empty">아직 등록된 회의가 없어요. 위에서 주제를 보내 보세요.</div>'}
  ${cur&&MT_OPEN.has(cur.id)?`<h3 style="margin:.8rem 0 .2rem">${esc(cur.title||'회의 주제')}</h3><p class="small muted" style="margin:0">상태: ${MT_STATUS[cur.status]||cur.status}${cur.status==='waiting'?' · Muse 접수 대기 중':cur.status==='working'?' · 발언이 쌓이는 중':''}</p>
- ${mtImgs(cur)}<div class="mt-chat">${speeches.length||mtSays(cur).length||cur.answers?.meeting?.asked?mtFlow(cur).map(sp=>{if(sp.me)return mtMine(sp);const m=mtSpeakerMeta(sp.speaker||sp.name);return `<div class="mt-msg"><span class="mt-ava" style="background:${m.color}">${m.idx>=0?mtAvatarSvg(m.idx):esc(m.initial)}</span><div class="mt-bub"><b>${esc(m.name)}</b><small>${esc(String(sp.stage||m.title).replace(/윌리엄/g,'Muse'))}</small><div class="md">${mtMd(sp.content||sp.text||'')}</div></div></div>`}).join(''):`<div class="mt-empty">${cur.status==='waiting'?'접수 대기 중이에요. 회의가 시작되면 첫 발언이 여기에 떠요.':'아직 발언이 없어요. 잠시만 기다려 주세요.'}</div>`}</div>
+ ${mtImgs(cur)}<div class="mt-chat">${speeches.length||mtSays(cur).length||cur.answers?.meeting?.asked?mtFlow(cur).map(sp=>{if(sp.me)return mtMine(sp);const m=mtSpeakerMeta(sp.speaker||sp.name);return `<div class="mt-msg"><span class="mt-ava" style="background:${m.color}">${m.idx>=0?mtAvatarSvg(m.idx):esc(m.initial)}</span><div class="mt-bub"><b>${esc(m.name)}</b><small>${esc(mtStageLabel(sp,m))}</small><div class="md">${mtMd(sp.content||sp.text||'')}</div></div></div>`}).join(''):`<div class="mt-empty">${cur.status==='waiting'?'접수 대기 중이에요. 회의가 시작되면 첫 발언이 여기에 떠요.':'아직 발언이 없어요. 잠시만 기다려 주세요.'}</div>`}</div>
  ${summary?`<div class="dr-notes mt-bub"><b>회의 요약</b><div class="md">${mtMd(summary)}</div></div>`:''}
  ${MT_SAY?mtSayBox(cur):''}${cur.status==='done'?`<div class="row" style="margin-top:.6rem"><button type="button" class="btn pri sm" data-act="mtToDoc" data-id="${cur.id}">📄 결론으로 문서 고치기·만들기</button><button type="button" class="btn sm" data-share-mt="${cur.id}">회의 공유하기</button></div>`:''}${speeches.length?`<button type="button" class="btn mt-close" data-act="mtSelect" data-id="${cur.id}">회의 내용 접기 ▴</button>`:''}`:''}
  </div>`;
@@ -3372,7 +3372,7 @@ async function mtSend(topicOverride,detailOverride,docIds){
  try{
   const req=await insertRowVerified('doc_inbox',{
    title:topic.slice(0,120),files:[],source:'meeting',status:'waiting',
-   text:`[AI 회의실 주제]\n${topic}${detail?`\n\n[추가 설명]\n${detail}`:''}\n\n[회의 방식]\nMuse(경영기획본부장) 안건 정리 → Gemini(사업전략·리서치) 조사·기획 → Antigravity(제품개발) 기술·실행 설계 → ChatGPT(품질관리·검토) 근거·리스크 검토와 반박 → 피클(운영지원) 예약·대행 가능 여부 확인 → Claude(심층연구·전략분석실장) 심층연구 5단계: ①심층연구 ②전략분석 ③리스크 검증 ④최종안 작성 ⑤최종 검수 → Muse 결론·배정. Claude는 심층 연구가 가능하므로 다른 파트보다 약 5배의 업무 영역과 분량을 맡아 각 단계를 별도 발언으로 충분히 깊이 있게 진행할 것. 아첨 없이 근거로 말하고, 솔직하고 직설적으로 조언할 것. Muse가 처음 정리하고 마지막에 결론·배정을 확정할 것.`,
+   text:`[AI 회의실 주제]\n${topic}${detail?`\n\n[추가 설명]\n${detail}`:''}\n\n[회의 방식]\nMuse(경영기획 총괄책임자) 안건 정리 → Gemini(사업전략·리서치) 조사·기획 → Antigravity(제품개발) 기술·실행 설계 → ChatGPT(품질관리·검토) 근거·리스크 검토와 반박 → 피클(운영지원) 예약·대행 가능 여부 확인 → Claude(심층연구·전략분석 책임자) 심층연구 5단계: ①심층연구 ②전략분석 ③리스크 검증 ④최종안 작성 ⑤최종 검수 → Muse 결론·배정. Claude는 심층 연구가 가능하므로 다른 파트보다 약 5배의 업무 영역과 분량을 맡아 각 단계를 별도 발언으로 충분히 깊이 있게 진행할 것. 아첨 없이 근거로 말하고, 솔직하고 직설적으로 조언할 것. Muse가 처음 정리하고 마지막에 결론·배정을 확정할 것.`,
    note:'로또 플래너 AI 회의실에서 등록된 회의 요청',
    answers:{meeting:{topic,detail,docs:docIds||[],...(topicOverride==null&&MTF.length&&MT_IMGS.length?{images:MT_IMGS}:{}),requested_at:new Date().toISOString()}},
    result:{meeting:{status:'waiting',speeches:[],summary:''}}
@@ -3757,7 +3757,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.12.31',CACHE_VER='lotto-planner-v13-9-1';
+const APP_VER='13.12.32',CACHE_VER='lotto-planner-13-12-32';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
