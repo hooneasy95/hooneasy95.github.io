@@ -1818,16 +1818,37 @@ function docAI(pre){
  openDlg(`<h2>📄 공문서 분석</h2><p class="small muted" style="margin-top:0">공문(갑지)과 붙임 파일을 넣으면 제목·마감·할 일을 뽑고, ${aiReady()?'<b>붙임의 회신 양식·제출 서식은 초안으로 채워 드려요.</b>':'<b>받은 공문함에 넣고 Claude 대화창에 「공문 처리해 줘」라고 하면</b> 붙임 서식 초안까지 추가 요금 없이 써 드려요.'}</p>
  <label class="dropz" id="docDrop"><input type="file" multiple hidden data-docin accept="image/*,application/pdf,.hwpx,.hwp,.docx,.zip,.txt,.alz,.egg"><b>여기로 파일을 끌어다 놓거나 눌러서 고르기</b><small>PDF · 사진 · HWPX · DOCX · ZIP(여러 파일 한 번에)</small></label>
  <div class="docpick"><label class="btn">📷 사진 찍기<input type="file" accept="image/*" capture="environment" hidden data-docin></label><button type="button" class="btn ghost" id="docSample">예시 공문으로 해 보기</button></div>
- <div id="docFiles" class="docfiles"></div><div id="docOut"></div>
- <div class="row" style="margin-top:.6rem"><span class="small muted">${aiReady()?'파일은 분석할 때만 Anthropic(Claude)으로 보내지고 앱에는 저장되지 않아요':'받은 공문함은 앱 저장소에 보관돼요. 대외비·개인정보 문서는 넣지 마세요'}</span><span class="spacer"></span><button class="btn sm" value="cancel">닫기</button><button type="button" class="btn ${aiReady()?'':'pri '}sm" id="docInb" disabled>받은 공문함에 넣기</button><button type="button" class="btn ${aiReady()?'pri ':''}sm" id="docGo" disabled>${aiReady()?'바로 분석':'간단 분석'}</button></div>`,async()=>false);
+ <div id="docFiles" class="docfiles"></div>
+ <label class="f" style="margin-top:.6rem">윌리엄에게 요청·명령 (선택)<textarea id="docReq" rows="4" placeholder="예: 이 공문에서 내가 해야 할 일만 뽑아 줘 / 회신 초안까지 써 줘 / 회의실에서 찬반을 따져 줘 / 마감 기준으로 일정까지 넣어 줘"></textarea></label>
+ <div class="mini" style="margin:.2rem 0 .4rem"><button type="button" data-docreq="해야 할 일과 마감만 뽑아 줘">할 일·마감만</button><button type="button" data-docreq="회신·제출 문서 초안까지 써 줘">초안까지</button><button type="button" data-docreq="회의실에서 장단점과 실행안을 따져 줘">회의로 따지기</button><button type="button" data-docreq="일정과 할 일에 넣을 항목을 정리해 줘">일정·할 일 정리</button></div>
+ <div id="docOut"></div>
+ <div class="row" style="margin-top:.6rem"><span class="small muted">${aiReady()?'파일은 분석할 때만 Anthropic(Claude)으로 보내지고 앱에는 저장되지 않아요':'받은 공문함은 앱 저장소에 보관돼요. 대외비·개인정보 문서는 넣지 마세요'}</span><span class="spacer"></span><button class="btn sm" value="cancel">닫기</button><button type="button" class="btn sm" id="docMeeting">🏢 회의실로 보내기</button><button type="button" class="btn ${aiReady()?'':'pri '}sm" id="docInb" disabled>받은 공문함에 넣기</button><button type="button" class="btn ${aiReady()?'pri ':''}sm" id="docGo" disabled>${aiReady()?'바로 분석':'간단 분석'}</button></div>`,async()=>false);
  const show=()=>{$('#docFiles').innerHTML=DOCF.map((f,i)=>`<span class="docf">${/zip$/i.test(f.name)?'🗜':/pdf$/i.test(f.name)?'📑':/hwpx?$/i.test(f.name)?'📝':'🖼'} ${esc(f.name.slice(0,24))}<button type="button" data-docrm="${i}" aria-label="빼기">✕</button></span>`).join('');$('#docGo').disabled=!DOCF.length;$('#docInb').disabled=!DOCF.length};DOCSHOW=show;
  body.querySelectorAll('[data-docin]').forEach(i=>i.onchange=()=>{DOCF.push(...[...i.files].slice(0,20-DOCF.length));i.value='';show()});
  const dz=body.querySelector('#docDrop');dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('on')});dz.addEventListener('dragleave',()=>dz.classList.remove('on'));dz.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();dz.classList.remove('on');DOCF.push(...[...e.dataTransfer.files].slice(0,20-DOCF.length));show()});
  body.querySelector('#docFiles').onclick=e=>{const b=e.target.closest('[data-docrm]');if(b){DOCF.splice(+b.dataset.docrm,1);show()}};
  body.querySelector('#docSample').onclick=()=>docShow(parseDocText(SAMPLE_DOC),'예시 공문 · 기본 분석',SAMPLE_DOC);
- body.querySelector('#docGo').onclick=()=>docRun();body.querySelector('#docInb').onclick=()=>{$('#docInb').disabled=true;inboxPut(DOCF)};show();
+ body.querySelectorAll('[data-docreq]').forEach(b=>b.onclick=()=>{const t=body.querySelector('#docReq');t.value=b.dataset.docreq;t.focus()});
+ body.querySelector('#docGo').onclick=()=>docRun();body.querySelector('#docInb').onclick=()=>{$('#docInb').disabled=true;inboxPut(DOCF)};body.querySelector('#docMeeting').onclick=()=>docToMeeting();show();
 }
 let DOCSHOW=null;
+const docReqText=()=>document.querySelector('#docReq')?.value.trim()||'';
+async function docToMeeting(){
+ const req=docReqText();
+ if(!DOCF.length&&!req){toast('파일을 넣거나 요청을 먼저 적어 주세요');document.querySelector('#docReq')?.focus();return}
+ const btn=document.querySelector('#docMeeting');if(btn){btn.disabled=true;btn.textContent='회의실로 보내는 중…'}
+ try{
+  let row=null;
+  if(DOCF.length)row=await inboxPut(DOCF,{keepOpen:true,request:req});
+  const title=(row?.title||DOCF[0]?.name?.replace(/\.[^.]+$/,'')||req.slice(0,60)||'문서 회의').slice(0,100);
+  const detail=[req?`[사용자 요청·명령]\n${req}`:'[사용자 요청·명령]\n이 문서를 보고 해야 할 일, 마감, 회신·제출 필요 여부를 따져 실행안을 정해 줘.',
+   DOCF.length?`[첨부 파일]\n${DOCF.map(f=>f.name).join('\n')}`:'',
+   row?`[받은 문서함 ID]\n${row.id}`:'',
+   row?.text?`[문서 글자 일부]\n${String(row.text).slice(0,30000)}`:''].filter(Boolean).join('\n\n');
+  if(dlg.open)dlg.close();
+  await mtSend(title,detail);
+ }catch(e){console.error(e);toast('회의실로 보내지 못했어요: '+(e.message||e));if(btn){btn.disabled=false;btn.textContent='🏢 회의실로 보내기'}}
+}
 async function docRun(){
  const out=$('#docOut'),go2=$('#docGo');go2.disabled=true;const say=t=>{out.innerHTML=`<div class="aiwait">${chars()?`<span class="aw-pic">${lottoFace()}</span>`:''}<span>${esc(t)}</span><i class="dots"><b></b><b></b><b></b></i></div>`};
  say('파일을 열고 있어요');let ex;try{ex=await expandFiles(DOCF)}catch(e){out.innerHTML='<p class="err">파일을 열지 못했어요</p>';go2.disabled=false;return}
@@ -1835,7 +1856,7 @@ async function docRun(){
  if(!items.length){out.innerHTML=`<p class="err">읽을 수 있는 파일이 없어요.</p>${notes.map(n=>`<p class="small muted">· ${esc(n)}</p>`).join('')}`;go2.disabled=false;return}
  if(aiReady()){say(`Claude가 ${items.length}개 파일을 읽고 있어요 (20초~1분)`);try{const files=[];let size=0;
    for(const it of items){if(it.kind==='text'){files.push({name:it.name,type:'text/plain',data:it.text.slice(0,40000)});size+=it.text.length;continue}const f=await fileToB64(it.blob.type?it.blob:new Blob([it.blob],{type:mimeOf(it.name)}));size+=f.data.length;if(size>DOC_LIMIT){notes.push(`${it.name}: 용량이 커서 빼고 분석했어요`);continue}files.push({name:it.name,...f})}
-   const r=await aiCall({action:'doc',files,today:today()});if(r.data){docShow(r.data,'Claude 분석',null,notes);go2.disabled=false;return}say(aiErrMsg(r.error)+' · 기본 분석으로 해 볼게요')}catch(e){say('파일을 보내지 못했어요. 기본 분석으로 해 볼게요')}}
+   const req=docReqText();if(req)files.unshift({name:'사용자 요청·명령.txt',type:'text/plain',data:`사용자 요청·명령: ${req}\n이 요청을 우선 반영해 분석하라.`});const r=await aiCall({action:'doc',files,today:today()});if(r.data){docShow(r.data,'Claude 분석',null,notes);go2.disabled=false;return}say(aiErrMsg(r.error)+' · 기본 분석으로 해 볼게요')}catch(e){say('파일을 보내지 못했어요. 기본 분석으로 해 볼게요')}}
  const parts=[];let ocrOk=true;
  for(const it of items){let t='';
   if(it.kind==='text')t=it.text;
@@ -1844,7 +1865,7 @@ async function docRun(){
   parts.push({name:it.name,main:isMain(it.name),t:t.replace(/^\s*\[\d+쪽[^\]]*\]\s*$/gm,'')})}
  const text=parts.map(p=>`[파일: ${p.name}]\n${p.t}`).join('\n\n'),mainT=parts.filter(p=>p.main&&p.t.trim()).map(p=>p.t).join('\n');
  if(!parts.some(p=>p.t.trim())){out.innerHTML=`<p class="err">글자를 찾지 못했어요.</p>${notes.map(n=>`<p class="small muted">· ${esc(n)}</p>`).join('')}`;go2.disabled=false;return}
- notes.unshift('읽은 글자: '+parts.map(p=>`${p.name} ${p.t.replace(/\s/g,'').length.toLocaleString()}자`).join(' · ')+' (아래 「읽은 글자 보기」에서 전부 볼 수 있어요)');
+ if(docReqText())notes.unshift('사용자 요청·명령: '+docReqText());notes.unshift('읽은 글자: '+parts.map(p=>`${p.name} ${p.t.replace(/\s/g,'').length.toLocaleString()}자`).join(' · ')+' (아래 「읽은 글자 보기」에서 전부 볼 수 있어요)');
  const r=parseDocText(mainT||text);r.attachments=items.filter(x=>!isMain(x.name)).map(x=>({name:x.name,kind:'붙임',draft:''}));docShow(r,'기본 분석',text,notes);go2.disabled=false;
 }
 let DOCITEMS=[];
@@ -1901,7 +1922,7 @@ async function pdfText(blob,onPg){try{if(!PDFJS){const base=new URL('vendor/',lo
  const doc=await PDFJS.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;let t='',real=0;const N=Math.min(doc.numPages,600);if(doc.numPages>600)t+=`[전체 ${doc.numPages}쪽 중 앞 600쪽만 읽었어요]\n`;for(let i=1;i<=N;i++){const pg=await doc.getPage(i);const c=await pg.getTextContent();const pt=c.items.map(x=>x.str+(x.hasEOL?'\n':'')).join('');real+=pt.replace(/\s/g,'').length;t+=`\n[${i}쪽]\n`+pt}
  if(real<25*N){/* 스캔한 PDF: 쪽을 그림으로 그려 글자 읽기 */let o='';try{await loadTess();if(!OCRW)OCRW=await Tesseract.createWorker('kor+eng',1,tessOpt());for(let i=1;i<=Math.min(N,15);i++){onPg&&onPg(i,Math.min(N,15));const pg=await doc.getPage(i),vp=pg.getViewport({scale:2});const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;const r=await OCRW.recognize(cv);o+=`\n[${i}쪽 · 사진 글자]\n`+(r.data.text||'')}}catch(e){}if(o.replace(/\s|\[[^\]]*\]/g,'').length>real)return o.trim()}
  return t.trim()}catch(e){return null}}
-async function inboxPut(list){
+async function inboxPut(list,opt={}){
  const out=$('#docOut'),say=t=>{if(out)out.innerHTML=`<div class="aiwait">${chars()?`<span class="aw-pic">${lottoFace()}</span>`:''}<span>${esc(t)}</span><i class="dots"><b></b><b></b><b></b></i></div>`};
  say('파일을 열고 있어요');const ex=await expandFiles(list),items=ex.items.filter(x=>x.kind!=='skip').sort((a,b)=>(isMain(b.name)?1:0)-(isMain(a.name)?1:0)),notes=ex.notes;
  if(!items.length){if(!out)toast(notes[0]||'넣을 수 있는 파일이 없어요');if(out)out.innerHTML=`<p class="err">넣을 수 있는 파일이 없어요.</p>${notes.map(n=>`<p class="small muted">· ${esc(n)}</p>`).join('')}`;return}
@@ -1913,8 +1934,8 @@ async function inboxPut(list){
   let path=null;if(mode==='sb'&&it.blob){say(`원본 보관 중 · ${it.name}`);const ext=(extOf(it.name)||'bin').replace(/[^a-z0-9]/g,'').slice(0,5);path=`${uid}/${stamp}/${k}.${ext}`;if(it.blob.size>50*1024*1024){path=null;notes.push(`${it.name}: 원본이 50MB를 넘어 보관하지 못했어요 (글자는 저장했어요)`)}else{const{error}=await sb.storage.from('docinbox').upload(path,it.blob,{contentType:it.blob.type||mimeOf(it.name),upsert:true});if(error){path=null;notes.push(`${it.name}: 원본을 보관하지 못했어요 (${error.message||error})`)}}}
   files.push({name:it.name,kind:it.kind,path,chars:t?t.length:0,main:isMain(it.name)})}
  const title=(text.match(/^\s*제\s*목\s*[:：]?\s*(.{4,})$/m)||[])[1]?.trim().slice(0,80)||items[0].name.replace(/\.[^.]+$/,'');
- const row=await upsert('doc_inbox',{title,files,text:text.slice(0,3000000),status:'waiting',note:notes.join('\n')||null,source:'app',answers:{doc_policy:'conditional-v1'}});
- if(dlg.open)dlg.close();render();toast('받은 공문함에 넣었어요. Claude 대화창에서 「공문 처리해 줘」라고 하면 분석해요');
+ const req=opt.request??docReqText();const fullText=(req?`[사용자 요청·명령]\n${req}\n\n`:'')+text;const row=await upsert('doc_inbox',{title,files,text:fullText.slice(0,3000000),status:'waiting',note:[req?`사용자 요청·명령: ${req}`:'',...notes].filter(Boolean).join('\n')||null,source:'app',answers:{doc_policy:'conditional-v1',request:req||null}});row.text=fullText;
+ if(!opt.keepOpen){if(dlg.open)dlg.close();render();toast('받은 공문함에 넣었어요. Claude 대화창에서 「공문 처리해 줘」라고 하면 분석해요')}
  return row;
 }
 let INB_PICK=false,INB_SEL=new Set(),DOC_PICK=false,DOC_SEL=new Set();
@@ -2214,9 +2235,9 @@ async function mtRefresh(force){
  finally{MT_REFRESHING=false}
 }
 setInterval(()=>{mtRefresh(false)},2000);
-async function mtSend(){
- const topic=document.querySelector('#mtTopic')?.value.trim()||'';
- const detail=document.querySelector('#mtDetail')?.value.trim()||'';
+async function mtSend(topicOverride,detailOverride){
+ const topic=(topicOverride??document.querySelector('#mtTopic')?.value.trim())||'';
+ const detail=(detailOverride??document.querySelector('#mtDetail')?.value.trim())||'';
  if(!topic){toast('회의 주제를 먼저 적어 주세요');document.querySelector('#mtTopic')?.focus();return}
  const btn=document.querySelector('[data-act="mtAsk"]');if(btn){btn.disabled=true;btn.textContent='회의 등록 중…'}
  try{
@@ -2600,7 +2621,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='12.3.4',CACHE_VER='lotto-planner-v12-3-4';
+const APP_VER='12.3.5',CACHE_VER='lotto-planner-v12-3-5';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
