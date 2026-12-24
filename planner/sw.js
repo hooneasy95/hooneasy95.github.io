@@ -1,5 +1,5 @@
 // 로또 플래너: 앱 화면을 기기에 저장해 두고, 데이터는 항상 서버에서 받아요.
-const CACHE='lotto-planner-13-12-13';
+const CACHE='lotto-planner-13-12-14';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/apple-touch-icon.png','./fonts/PretendardVariable.woff2','./vendor/gn-report.js','./vendor/gn250205.hwpx'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim()});
