@@ -2036,6 +2036,8 @@ async function arrivalCheck(){
  }catch(e){console.error(e)}
 }
 setInterval(arrivalCheck,15000);
+document.addEventListener('change',e=>{if(e.target.id==='mtFiles'){MTF.push(...[...e.target.files].slice(0,10-MTF.length));e.target.value='';mtFileShow();if(MTF.length)toast(`파일 ${MTF.length}개를 첨부했어요`)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mtrm]');if(b){MTF.splice(+b.dataset.mtrm,1);mtFileShow()}});
 function vInbox(){
  const L2=(DB.doc_inbox||[]).filter(x=>!x.deleted_at&&x.source!=='meeting').sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));const wait=L2.filter(x=>x.status==='waiting'||x.status==='draft_req').length;
  return `<div class="inbox"><div class="row"><h1 style="margin:0">받은 공문함</h1><span class="spacer"></span><button class="btn sm" data-act="inbPick">${INB_PICK?'선택 취소':'선택 삭제'}</button><button class="btn pri sm" data-act="docAI">+ 공문 넣기</button></div>
@@ -2342,9 +2344,24 @@ async function mtRefresh(force){
  finally{MT_REFRESHING=false}
 }
 setInterval(()=>{mtRefresh(false)},2000);
+let MTF=[];
+function mtFileShow(){const el=document.querySelector('#mtFileList');if(el)el.innerHTML=MTF.map((f,i)=>`<span class="docf">📎 ${esc(f.name.slice(0,28))}<button type="button" data-mtrm="${i}" aria-label="빼기">✕</button></span>`).join('')}
 async function mtSend(topicOverride,detailOverride){
  const topic=(topicOverride??document.querySelector('#mtTopic')?.value.trim())||'';
- const detail=(detailOverride??document.querySelector('#mtDetail')?.value.trim())||'';
+ let detail=(detailOverride??document.querySelector('#mtDetail')?.value.trim())||'';
+ if(topicOverride==null&&MTF.length){
+  toast('첨부 파일 글자를 꺼내는 중이에요');
+  try{
+   const{items,notes}=await expandFiles(MTF);const parts=[];
+   for(const it of items){
+    if(it.kind==='text')parts.push(`[첨부 파일: ${it.name}]\n${String(it.text||'').slice(0,30000)}`);
+    else if(it.kind==='pdf'){const t=await pdfText(it.blob,()=>{}).catch(()=> '');parts.push(`[첨부 파일: ${it.name}]\n${String(t||'(글자를 못 읽었어요)').slice(0,30000)}`)}
+    else if(it.kind==='img')parts.push(`[첨부 파일: ${it.name}] (사진 파일이라 글자는 없어요. 파일 이름과 주제 설명을 근거로 논의해 주세요)`);
+   }
+   if(notes.length)parts.push('[첨부 참고]\n'+notes.join('\n'));
+   detail=(detail?detail+'\n\n':'')+parts.join('\n\n');
+  }catch(e){toast('첨부 파일을 읽지 못했어요: '+(e.message||e));return}
+ }
  if(!topic){toast('회의 주제를 먼저 적어 주세요');document.querySelector('#mtTopic')?.focus();return}
  const btn=document.querySelector('[data-act="mtAsk"]');if(btn){btn.disabled=true;btn.textContent='회의 등록 중…'}
  try{
@@ -2380,6 +2397,8 @@ function vMeeting(){
  <div class="card"><h2 style="margin:0 0 .5rem">회의 주제 보내기</h2>
  <label class="f"><input id="mtTopic" placeholder="예: 편도 수술 당일입원 vs 1박2일" autocomplete="off"></label>
  <label class="f">추가 설명 (선택)<textarea id="mtDetail" rows="3" placeholder="조건, 예산, 마감, 꼭 따져야 할 점을 적어 주세요"></textarea></label>
+ <label class="dropz sm" style="margin-top:.4rem"><input type="file" multiple hidden id="mtFiles" accept="image/*,application/pdf,.hwpx,.hwp,.docx,.zip,.txt"><b>📎 회의 자료 파일 첨부</b><small>PDF · 사진 · HWPX · HWP · DOCX · ZIP — 첨부한 파일 내용을 놓고 회의해요</small></label>
+ <div id="mtFileList" class="docfiles"></div>
  <div class="row" style="margin-top:.5rem"><button type="button" class="btn pri" data-act="mtAsk">회의 시작하기</button><span class="spacer"></span><button type="button" class="btn sm" data-act="mtSave">문서함에 저장</button></div>
  <p class="small muted" style="margin:.5rem 0 0">보내면 바로 아래 회의방에 등록되고, 발언이 실시간 채팅으로 쌓여요. 가족 계정도 각자 로그인해 쓸 수 있고, 회의 주제와 내용은 본인 계정에만 보여요.</p></div>
  <div id="mtLive">${mtLiveHTML()}</div>
@@ -2728,7 +2747,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='12.4.2',CACHE_VER='lotto-planner-v12-4-2';
+const APP_VER='12.4.3',CACHE_VER='lotto-planner-v12-4-3';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
