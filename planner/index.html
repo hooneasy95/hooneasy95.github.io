@@ -1981,7 +1981,7 @@ function vToday(){
  const area=x=>`<small class="${areaOf(x)==='work'?'w':'l'}">${areaOf(x)==='work'?'업무':'개인'}</small>`;
  const tRow=x=>`<div class="td-r ${x.done_at?'done':''}"><input type="checkbox" class="chk" data-act="toggleTask" data-id="${x.id}" ${x.done_at?'checked':''} aria-label="완료"><button data-act="editTask" data-id="${x.id}">${tm(x)?`<span class="td-tm">${tm(x)}</span>`:''}<b>${flag(x)}${esc(x.title)}</b>${x.due_date<t&&!x.done_at?`<em>${ddayLab(x.due_date)}</em>`:area(x)}</button></div>`;
  const eRow=e=>{const own=!e.ext&&(!e.user_id||mode!=='sb'||e.user_id===user?.id),past=isT&&!e.all_day&&timeOf(e.end_at||e.start_at)<now;const inn=`<span class="td-tm">${e.all_day?'종일':timeOf(e.start_at)}</span><b>${esc(e.title)}</b>${own?area(e):`<small>${esc(e.ext?e.cal:nameOf(e.user_id))}</small>`}`;
-  return `<div class="td-r ${past?'past':''}"><i style="background:${e.ext?esc(e.color):areaOf(e)==='work'?'#1c7ed6':'#f76707'}"></i>${own?`<button data-act="editEvent" data-id="${e.id}" data-day="${d}">${inn}</button>`:`<div>${inn}</div>`}</div>`};
+  return `<div class="td-r ${past?'past':''}"><i style="background:${e.ext?esc(extColorFor(e)):areaOf(e)==='work'?'#1c7ed6':'#f76707'}"></i>${own?`<button data-act="editEvent" data-id="${e.id}" data-day="${d}">${inn}</button>`:`<div>${inn}</div>`}</div>`};
  const all=[...ev,...sh],timed=[...all.filter(e=>!e.all_day).map(e=>[timeOf(e.start_at),eRow(e)]),...open.filter(tm).map(x=>[tm(x),tRow(x)])].sort((a,b)=>a[0].localeCompare(b[0])).map(x=>x[1]);
  const rows=[...late.map(tRow),...all.filter(e=>e.all_day).map(eRow),...timed,...open.filter(x=>!tm(x)).map(tRow)],LIM=7,more=rows.length>LIM+1&&!S.tdAll;
  const rt=isT&&p.showRoutines?activeRoutines():[],rl=rt.filter(r=>!isChecked(r));
@@ -3456,7 +3456,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.12.10',CACHE_VER='lotto-planner-v13-9-1';
+const APP_VER='13.12.11',CACHE_VER='lotto-planner-v13-9-1';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -3717,6 +3717,8 @@ function evColorFor(uid){uid=uid||ACC.me?.id||user?.id||'me';const c=prefs().evC
  if(mine&&evColOk(c.me)&&c.me.toLowerCase()!==EV_COL_DEF.admin)return c.me;
  if(!mine&&evColOk(c.wife)&&c.wife.toLowerCase()!==EV_COL_DEF.partner)return c.wife;
  return evColorDefault(uid)}
+/* v13.12.11 연동 일정 색: 내가 연결한 구글·애플·휴대폰 캘린더 일정은 내 일정 색을 따름(색상 창에서 바꾸면 같이 바뀜). 공휴일 캘린더만 기존 색 유지 */
+function extColorFor(e){if(/공휴일|휴일|holiday/i.test(e.cal||''))return e.color||'#e03131';return evColorFor(ACC.me?.id||user?.id||'me')}
 function evColorPersons(){const meId=ACC.me?.id||user?.id||'me';
  const list=[{id:meId,label:(ACC.me?.display_name||'나')+' (나)'}];
  [...new Set((ACC.conns||[]).filter(c=>c.status==='accepted').map(otherOf))].forEach(uid=>{if(uid&&uid!==meId)list.push({id:uid,label:nameOf(uid)})});
@@ -3724,7 +3726,7 @@ function evColorPersons(){const meId=ACC.me?.id||user?.id||'me';
  return list}
 function evColorDlg(){const persons=evColorPersons();const pal=['#2563eb','#1c7ed6','#0ca678','#2b8a3e','#f08c00','#e8590c','#e03131','#c2255c','#ec4899','#9775fa','#7048e8','#495057'];
  const row=(per,i)=>{const cur=evColorFor(per.id);return `<div style="margin:.7rem 0"><b>${esc(per.label)} 일정</b><div class="row" style="flex-wrap:wrap;gap:.4rem;margin:.45rem 0">${pal.map(c=>`<button type="button" class="evc-sw" data-evc="${i}:${c}" aria-label="${esc(per.label)} ${c}" style="width:2rem;height:2rem;border-radius:50%;border:3px solid ${cur===c?'var(--ink)':'transparent'};background:${c};cursor:pointer"></button>`).join('')}<input type="color" id="evc-${i}" value="${cur}" style="width:2.6rem;height:2rem;padding:.1rem" aria-label="${esc(per.label)} 직접 고르기"></div><div class="ev" id="evc-prev-${i}" style="--c:${cur};display:inline-block">미리보기 · ${esc(per.label)} 일정</div></div>`};
- openDlg(`<h2>🎨 일정 색상</h2><p class="small muted" style="margin-top:0">색은 등록한 사람 기준으로 고정돼요. 기본값은 이지훈 일정 파랑, 아내 일정 핑크로 양쪽 계정에서 같게 보여요. 여기서 바꾸면 내 계정 화면에서만 바뀌고 상대 화면은 그대로예요. 구글 등 외부 캘린더 일정은 그 캘린더 색 그대로예요.</p>${persons.map(row).join('')}<div class="row" style="margin-top:1rem"><button type="button" class="btn sm" id="evcReset">기본값으로 (파랑·핑크)</button><span class="spacer"></span><button class="btn" value="cancel">닫기</button><button class="btn pri" value="save">저장</button></div>`,async()=>{const old=prefs().evColors||{},byUser={...(old.byUser||{})};let partner=old.partner;
+ openDlg(`<h2>🎨 일정 색상</h2><p class="small muted" style="margin-top:0">색은 등록한 사람 기준으로 고정돼요. 기본값은 이지훈 일정 파랑, 아내 일정 핑크로 양쪽 계정에서 같게 보여요. 여기서 바꾸면 내 계정 화면에서만 바뀌고 상대 화면은 그대로예요. 구글·애플·휴대폰 연동으로 가져온 내 일정도 내 색을 따라요. 공휴일 캘린더만 기존 색으로 남아요.</p>${persons.map(row).join('')}<div class="row" style="margin-top:1rem"><button type="button" class="btn sm" id="evcReset">기본값으로 (파랑·핑크)</button><span class="spacer"></span><button class="btn" value="cancel">닫기</button><button class="btn pri" value="save">저장</button></div>`,async()=>{const old=prefs().evColors||{},byUser={...(old.byUser||{})};let partner=old.partner;
   persons.forEach((per,i)=>{const v=body.querySelector('#evc-'+i).value;if(per.id==='partner')partner=v;else byUser[per.id]=v});
   await setPref('evColors',{byUser,...(evColOk(partner)?{partner}:{})});toast('일정 색상을 바꿨어요 (내 화면에만 적용)')});
  const sync=i=>{const v=body.querySelector('#evc-'+i).value;body.querySelector('#evc-prev-'+i).style.setProperty('--c',v);
@@ -3734,8 +3736,8 @@ function evColorDlg(){const persons=evColorPersons();const pal=['#2563eb','#1c7e
  persons.forEach((per,i)=>body.querySelector('#evc-'+i).oninput=()=>sync(i));
  body.querySelector('#evcReset').onclick=()=>persons.forEach((per,i)=>{body.querySelector('#evc-'+i).value=evColorDefault(per.id);sync(i)});
 }
-function shChip(e){if(e.ext)return `<div class="ev extc" style="--c:${esc(e.color)}" title="${esc(e.cal)} · ${esc(e.title)}">${e.all_day?'':timeOf(e.start_at)+' '}${esc(e.title)}</div>`;return `<div class="ev shared" style="--c:${evColorFor(e.user_id)}" title="${esc(nameOf(e.user_id))} 공유 일정">${e.all_day?'':timeOf(e.start_at)+' '}${esc(nameOf(e.user_id).slice(0,2))} · ${esc(e.title)}</div>`}
-function shRow(e){if(e.ext)return `<div class="item"><span class="dot" style="background:${esc(e.color)}"></span><div class="t"><span class="tt">${esc(e.title)}</span><div class="meta"><span>${e.all_day?'하루 종일':timeOf(e.start_at)+(e.end_at?' – '+timeOf(e.end_at):'')}</span>${e.place?`<span>${esc(e.place)}</span>`:''}<span class="tag" style="background:var(--hover);color:var(--ink)">${esc(e.cal)}</span></div></div></div>`;return `<div class="item"><span class="dot" style="background:${evColorFor(e.user_id)}"></span><div class="t"><span class="tt">${esc(e.title)}</span><div class="meta"><span>${e.all_day?'하루 종일':timeOf(e.start_at)+(e.end_at?' – '+timeOf(e.end_at):'')}</span><span class="tag" style="background:var(--hover);color:var(--ink)">${esc(nameOf(e.user_id))} 공유</span></div></div></div>`}
+function shChip(e){if(e.ext)return `<div class="ev extc" style="--c:${esc(extColorFor(e))}" title="${esc(e.cal)} · ${esc(e.title)}">${e.all_day?'':timeOf(e.start_at)+' '}${esc(e.title)}</div>`;return `<div class="ev shared" style="--c:${evColorFor(e.user_id)}" title="${esc(nameOf(e.user_id))} 공유 일정">${e.all_day?'':timeOf(e.start_at)+' '}${esc(nameOf(e.user_id).slice(0,2))} · ${esc(e.title)}</div>`}
+function shRow(e){if(e.ext)return `<div class="item"><span class="dot" style="background:${esc(extColorFor(e))}"></span><div class="t"><span class="tt">${esc(e.title)}</span><div class="meta"><span>${e.all_day?'하루 종일':timeOf(e.start_at)+(e.end_at?' – '+timeOf(e.end_at):'')}</span>${e.place?`<span>${esc(e.place)}</span>`:''}<span class="tag" style="background:var(--hover);color:var(--ink)">${esc(e.cal)}</span></div></div></div>`;return `<div class="item"><span class="dot" style="background:${evColorFor(e.user_id)}"></span><div class="t"><span class="tt">${esc(e.title)}</span><div class="meta"><span>${e.all_day?'하루 종일':timeOf(e.start_at)+(e.end_at?' – '+timeOf(e.end_at):'')}</span><span class="tag" style="background:var(--hover);color:var(--ink)">${esc(nameOf(e.user_id))} 공유</span></div></div></div>`}
 function evChip(e,d){const c=e.color||evColorFor(e.user_id);return `<div class="ev ${areaOf(e)==='personal'?'pl':'wkc'}" style="--c:${esc(c)}" data-act="editEvent" data-id="${e.id}" data-day="${typeof d==='string'?d:''}">${e.all_day?'':`<span class="ev-t">${timeOf(e.start_at)} </span>`}${esc(e.title)}</div>`}
 function tChip(t){return `<div class="ev task ${t.done_at?'done':''}" draggable="true" data-task="${t.id}" data-act="editTask" data-id="${t.id}">${esc(t.title)}</div>`}
 
