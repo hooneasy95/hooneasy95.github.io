@@ -2210,24 +2210,55 @@ function quickParse(txt){
 const narrow=()=>matchMedia('(max-width:860px)').matches;
 const S={sel:null,view:'home',calMode:'month',cur:today(),taskTab:'today',cycle:'daily',taskView:'list',habit:null,otMonth:today().slice(0,7),atMonth:today().slice(0,7),dayOpen:null};
 let depth=0,dlgPushed=false,ignorePop=false;
+/* v13.12.41 뒤로 가기 전면 수정: 화면+하위 탭 상태를 스택에 쌓아 바로 전 단계로 돌아간다 */
+let NAVS=[],NAVI=0;
+function navSnap(){let mTab=null,mWho=null,chatTab=null;try{mTab=MS.tab;mWho=MS.who}catch(e){}try{chatTab=CHAT.tab}catch(e){}
+ return{view:S.view,stTab:S.stTab||'now',calMode:S.calMode,taskTab:S.taskTab,taskView:S.taskView,cycle:S.cycle,chatConn:S.chatConn??null,chatTab,mTab,mWho,sp:S.sp||null,sel:S.sel||null,schMode:S.schMode||null,schDay:S.schDay||null,gF:S.gF||null,cur:S.cur,petD:S.petD||null}}
+function navApply(a){if(!a)return;S.view=a.view;S.stTab=a.stTab;S.calMode=a.calMode;S.taskTab=a.taskTab;S.taskView=a.taskView;S.cycle=a.cycle;S.chatConn=a.chatConn;if(a.sp)S.sp=a.sp;S.sel=a.sel;S.schMode=a.schMode;S.schDay=a.schDay;S.gF=a.gF;if(a.cur)S.cur=a.cur;S.petD=a.petD;S.pick=null;
+ try{if(a.mTab!=null)MS.tab=a.mTab;if(a.mWho!=null)MS.who=a.mWho}catch(e){}try{if(a.chatTab)CHAT.tab=a.chatTab}catch(e){}
+ depth=NAVI;render();let y=0;try{y=SCY[a.view]||0}catch(e){}window.scrollTo(0,y)}
+function navInit(){NAVS=[navSnap()];NAVI=0;depth=0}
+function navCommit(replace){ /* 현재 상태를 새 단계로 쌓는다(앞으로 가기 기록은 버림) */
+ const a=navSnap(),top=NAVS[NAVI];
+ if(top&&JSON.stringify(top)===JSON.stringify(a)){history.replaceState({v:a.view,nav:NAVI},'','#'+a.view);return}
+ NAVS=NAVS.slice(0,NAVI+1);NAVS.push(a);if(NAVS.length>120)NAVS.shift();NAVI=NAVS.length-1;depth=NAVI;
+ history[replace?'replaceState':'pushState']({v:a.view,nav:NAVI},'','#'+a.view)}
+function subGo(apply){ /* 같은 화면 안 하위 탭 이동도 한 단계로 쌓는다 */
+ const b=navSnap();apply();const a=navSnap();
+ if(JSON.stringify(b)===JSON.stringify(a))return false;
+ if(!NAVS.length)NAVS=[b],NAVI=0;
+ NAVS=NAVS.slice(0,NAVI+1);NAVS.push(a);if(NAVS.length>120)NAVS.shift();NAVI=NAVS.length-1;depth=NAVI;
+ history.pushState({v:a.view,nav:NAVI},'','#'+a.view);return true}
 const ALL_VIEWS=['family','chat','all','home','whome','inbox','docs','dash','calendar','ai','meeting','tasks','personal','cycle','money','focus','attend','work','habits','gather','study','pet','deco','settings','more','trash'];let TAB_KEYS=['home','calendar','tasks','money','focus','work','habits'];const VIEW_KEYS=ALL_VIEWS;
 const HIDDEN=()=>{const p=prefs();const h=p.easy?['attend','work','focus']:p.solo?['work']:[];if(!p.showCycle)h.push('cycle');return h};const showV=k=>!HIDDEN().includes(k);
 const tabsOf=()=>(SPACES[curSp()]||SPACES.sched).tabs.filter(showV);const tabsOld=()=>{const t=(prefs().tabs||[]).filter(k=>ALL_VIEWS.includes(k)&&k!=='more'&&showV(k));return t.length?t:['home','calendar','tasks','money']};
-function go(v){let rp=false;if(dlg.open){dlg.close();if(dlgPushed){dlgPushed=false;rp=true}}if(v==='study'&&S.view!=='study')S.chrN=(S.chrN||0)+1;if(v==='pet'){S.petD=null;setTimeout(petLoad,50)}if(v!=='study')S.stkEd=false;S.pick=null;if(v===S.view){render();window.scrollTo(0,0);return}S.view=v;depth++;history[rp?'replaceState':'pushState']({v},'','#'+v);render();window.scrollTo(0,0)}
-function goBack(){if(dlg.open){dlg.close();return}if(depth>0)history.back();else if(S.view!=='home'){S.view='home';history.replaceState({v:'home'},'','#home');render()}}
+function go(v,before){let rp=false;if(dlg.open){dlg.close();if(dlgPushed){dlgPushed=false;rp=true}}
+ if(v==='study'&&S.view!=='study')S.chrN=(S.chrN||0)+1;if(v==='pet'){S.petD=null;setTimeout(petLoad,50)}if(v!=='study')S.stkEd=false;S.pick=null;
+ if(v===S.view&&!before){if(rp)history.replaceState({v,nav:NAVI},'','#'+v);render();window.scrollTo(0,0);return}
+ if(!NAVS.length)navInit();
+ if(before)NAVS[NAVI]=before; /* 이동 전에 미리 바꿔 둔 하위 상태까지 바로 전 단계로 복원 */
+ S.view=v;navCommit(rp);render();window.scrollTo(0,0)}
+function goBack(){if(dlg.open){dlg.close();return}
+ if(NAVI>0){history.back();return}
+ if(S.view!=='home'){go('home');return}
+ /* 첫 화면에서는 브라우저 뒤로 가기와 같은 종료 안내 */
+ if(Date.now()-exitArmed<2000){history.back();return}
+ exitArmed=Date.now();toast('한 번 더 누르면 앱이 닫혀요')}
 let exitArmed=0;
 addEventListener('popstate',e=>{
  if(ignorePop){ignorePop=false;return}
  if(dlg.open){dlgPushed=false;dlg.close();return}
  if(!mode)return;
  if(e.state&&e.state.root){
-  if(S.view!=='home'){S.view='home';depth=0;history.pushState({v:'home'},'','#home');render();return}
+  if(S.view!=='home'||NAVI>0){NAVI=0;depth=0;if(S.view!=='home'){S.view='home';navCommit(false);render();window.scrollTo(0,0)}else history.pushState({v:'home',nav:0},'','#home');return}
   if(Date.now()-exitArmed<2000){history.back();return}
-  exitArmed=Date.now();toast('한 번 더 누르면 앱이 닫혀요');history.pushState({v:'home'},'','#home');return}
- if(hashDo())return;const v=location.hash.slice(1)||'home';if(!VIEW_KEYS.includes(v))return;
- depth=Math.max(0,depth-1);S.view=v;const y=SCY[v]||0;render();window.scrollTo(0,y);
+  exitArmed=Date.now();toast('한 번 더 누르면 앱이 닫혀요');history.pushState({v:'home',nav:0},'','#home');return}
+ if(hashDo())return;
+ const ni=e.state&&typeof e.state.nav==='number'?e.state.nav:null;
+ if(ni!=null&&NAVS[ni]){NAVI=ni;navApply(NAVS[ni]);return}
+ const v=location.hash.slice(1)||'home';if(!VIEW_KEYS.includes(v))return;
+ S.view=v;render();let y=0;try{y=SCY[v]||0}catch(x){}window.scrollTo(0,y);
 });
-
 const toM=x=>{const[a,b]=(x||'0:0').split(':').map(Number);return a*60+(b||0)};
 const fmtM=x=>x>=60?`${Math.floor(x/60)}시간 ${x%60}분`:`${x}분`;
 function clockInfo(){
@@ -3787,7 +3818,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.12.40',CACHE_VER='lotto-planner-13-12-40';
+const APP_VER='13.12.41',CACHE_VER='lotto-planner-13-12-41';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -5553,7 +5584,7 @@ document.addEventListener('submit',async e=>{const f=e.target,v=k=>(new FormData
  if(f.id==='stStart'){e.preventDefault();const L=[...new Set(v('subs').split(/[,\n]/).map(x=>x.trim()).filter(Boolean))].slice(0,16);if(!L.length){toast('공부할 것을 하나는 적어 주세요');return}const n=v('ex')||'목표일',d=v('ed'),tab=!!v('tab'),cal=!!v('cal'),g=+v('g');for(let i=0;i<L.length;i++)await stPut('subj',null,{n:L[i],c:ST_C[i%8],s:i});if(d){await stPut('exam',d,{n,main:true});if(cal)await stCal(n,d)}const p=prefs();p.stGoal=g;if(tab)p.tab2='study';await savePrefs(p);render();window.scrollTo(0,0);toast('준비됐어요. 과목을 누르면 시간을 재요')}
  if(f.id==='stPlanAdd'){e.preventDefault();S.stLast=v('s');await stPut('plan',today(),{s:v('s'),t:v('t')});render();document.querySelector('#stPlanAdd [name=t]')?.focus()}
  if(f.id==='stMemo'){e.preventDefault();await stPut('day',today(),{memo:v('memo')},stRows('day').find(x=>x.date===today()));render();toast('적어 뒀어요')}});
-const ACT_ST=(id,v,day)=>({stTab:()=>{S.stTab=v;render();window.scrollTo(0,0)},
+const ACT_ST=(id,v,day)=>({stTab:()=>{subGo(()=>{S.stTab=v});render();window.scrollTo(0,0)},
  stGo:async()=>{const same=ST.sub===id&&stRun();if(stRun())await stStop(!same);if(!same&&!dlg.open){ST={sub:id,at:Date.now()};stSave()}render()},stStop:async()=>{await stStop();render()},stFullOn:()=>{S.stFull=true;wakeSync();render()},stFullOff:()=>{S.stFull=false;wakeSync();render()},
  stSubs:stSubsDlg,stExamEd:()=>stExamEd(id),stPlanEd:()=>stPlanEd(id,day),stLogEd:()=>stLogEd(id,day),stBook:()=>stBook(id),stBkAdd:()=>stBkAdd(id),stSplit:()=>stSplit(id),stWrong:()=>stWrong(id),stQuiz,stTestEd:()=>stTestEd(id),stDay:()=>stDayDlg(day),
  stPlanChk:async()=>{const x=stGet(id),dn=!x.data.done;await stPut('plan',x.date,{done:dn?new Date().toISOString():null,rvs:0,rvn:dn&&!x.data.norv?ymd(addDays(new Date(),1)):null},x);const b=dn&&x.data.bk&&stGet(x.data.bk);if(b&&!b.deleted_at&&x.data.to>(b.data.cur||0))await stBkSet(b,x.data.to);render();if(dn)burst();const L=stRows('plan').filter(y=>y.date===today());if(dn&&L.length&&L.every(y=>y.data.done)){celebrate();toast('오늘 계획을 모두 끝냈어요')}},
@@ -5685,7 +5716,7 @@ function vDeco(){const d=deco(),pk=dPack(),k0=PACKS[pk]||{},seg=(a,L,v)=>`<div c
  <section class="card"><h2>대표 사진 · 한마디</h2><p class="small muted" style="margin-top:0">좋아하는 사진을 공부방 맨 위에 걸어요</p>${coverHTML()}<div class="row"><label class="btn">${c?'사진 바꾸기':'사진 고르기'}<input type="file" accept="image/*" id="covIn" hidden></label>${c?'<button class="btn danger sm" data-act="covDel">빼기</button>':''}</div><div class="row" style="margin-top:.7rem"><span style="flex:1">맨 아래 응원 한마디</span><button class="btn sm" data-act="cheerSw" aria-pressed="${!prefs().cheerOff}">${prefs().cheerOff?'켜기':'끄기'}</button></div><div class="row" style="margin-top:.7rem"><span style="flex:1">귀여운 응원·배지 효과</span><button class="btn sm" data-act="stCuteSw" aria-pressed="${!prefs().stCuteOff}">${prefs().stCuteOff?'켜기':'끄기'}</button></div></section></div>`}
 document.addEventListener('change',async e=>{if(e.target.id!=='covIn')return;const f=e.target.files[0];if(!f)return;toast('사진을 넣는 중이에요');try{const img=await stImg(f,1400);await stPut('cover',null,{img},coverRow());render();toast('넣었어요')}catch(x){toast('사진을 넣지 못했어요: '+x.message)}});
 const ACT_DC=(id,v)=>({packSet:()=>packSet(v),decoHat:()=>decoSet({hat:v}),decoPat:()=>decoSet({pat:v}),decoFrame:()=>decoSet({frame:v}),decoFont:()=>decoSet({font:v}),covDel:async()=>{await stDel(coverRow(),'사진을 뺐어요')},
- stkEdit:()=>{S.stkEd=true;S.stkSel=null;S.stTab='now';go('study')},stkDone:()=>{S.stkEd=false;S.stkSel=null;render()},
+ stkEdit:()=>{const b=navSnap();S.stkEd=true;S.stkSel=null;S.stTab='now';go('study',b)},stkDone:()=>{S.stkEd=false;S.stkSel=null;render()},
  stkAdd:async()=>{if(stkAll().length>=40){toast('스티커는 40개까지 붙일 수 있어요');return}const i=uid().slice(0,8),p='study';S.stkSel=i;await decoSet({stk:[...stkAll(),{i,k:v,p,x:Math.round(60+Math.random()*28),y:Math.round(18+Math.random()*30),s:1,r:Math.round(Math.random()*24-12)}]})},
  stkMod:async()=>{const f=x=>v==='x'?null:v[0]==='s'?{...x,s:Math.max(.5,Math.min(3,Math.round(((x.s||1)+(v[1]==='+'?.25:-.25))*100)/100))}:{...x,r:(x.r||0)+(v[1]==='+'?15:-15)};const L=stkAll().map(x=>x.i===S.stkSel?f(x):x).filter(Boolean);if(v==='x')S.stkSel=null;await decoSet({stk:L})},
  stkClear:async()=>{const o=stkAll();await decoSet({stk:[]});toast('스티커를 모두 뗐어요',()=>decoSet({stk:o}))}});
@@ -5804,7 +5835,7 @@ async function widgetAppDlg(){const and=/Android/i.test(navigator.userAgent);awa
  dlg.addEventListener('close',()=>{body.onclick=null},{once:true})}
 function tab2Dlg(){tbEditDlg()}
 /* 위젯이나 바로 가기에서 온 주소 */
-function hashDo(){const h=location.hash.slice(1);if(!h.startsWith('do-'))return false;const k=h.slice(3);S.view='home';history.replaceState({v:'home'},'','#home');render();setTimeout(()=>{if(dlg.open)return;if(k==='docAI')docAI();else if(k==='talk')talkOpen();else if(k==='addSheet')addSheet();else if(k==='widgetApp')widgetAppDlg()},250);return true}
+function hashDo(){const h=location.hash.slice(1);if(!h.startsWith('do-'))return false;const k=h.slice(3);S.view='home';history.replaceState({v:'home',nav:NAVI},'','#home');render();setTimeout(()=>{if(dlg.open)return;if(k==='docAI')docAI();else if(k==='talk')talkOpen();else if(k==='addSheet')addSheet();else if(k==='widgetApp')widgetAppDlg()},250);return true}
 const ACT_LK=(id,v)=>({awake:()=>awakeSet(!awakeOn()),widgetApp:widgetAppDlg,tab2Dlg,qkAll,scanPick2:()=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>scanReceipt(i.files[0]);i.click()}});
 
 /* 휴대폰 달력(갤럭시): 위젯 앱이 읽어 보낸 일정 */
@@ -6053,7 +6084,7 @@ function vGather(){const all=gatherAll(),t=today(),n=k=>all.filter(x=>{const f=S
  <p class="small muted" style="margin:0">목록을 꾹 누르면 여러 개를 골라 지우거나 옮길 수 있어요</p>
  <div class="chips g-f">${F.map(([k,l,c])=>`<button class="chip ${(S.gF||'all')===k?'on':''}" data-act="gFil" data-v="${k}" aria-pressed="${(S.gF||'all')===k}">${termText(l)} <i>${c}</i></button>`).join('')}</div><div id="gBody">${gBody()}</div></div>`}
 document.addEventListener('input',e=>{if(e.target.id!=='gQ')return;S.gQ=e.target.value;const b=document.querySelector('#gBody');if(b)b.innerHTML=gBody()});
-const ACT_GT=(id,v,day)=>({gFil:()=>{S.gF=v;S.gOpen={};render()},gDay:()=>{S.gD=S.gD===day?null:day;render()},gMore:()=>{S.gOpen={...(S.gOpen||{}),[v]:1};document.querySelector('#gBody').innerHTML=gBody()}});
+const ACT_GT=(id,v,day)=>({gFil:()=>{subGo(()=>{S.gF=v});S.gOpen={};render()},gDay:()=>{S.gD=S.gD===day?null:day;render()},gMore:()=>{S.gOpen={...(S.gOpen||{}),[v]:1};document.querySelector('#gBody').innerHTML=gBody()}});
 
 /* ================= v13.2 가입자끼리 채팅 · 쪽지 · 예약 메시지 ================= */
 const DM={mem:[],rows:[],ok:false,busy:false};
@@ -6991,7 +7022,7 @@ function dlgValid(){const bad=[...body.querySelectorAll('[required]')].find(i=>!
 function openDlg(html,onSave){
  dlg.classList.remove('docfull');
  body.innerHTML=termHTML(html);
- if(!dlg.open){dlg.showModal();if(!dlgPushed){history.pushState({dlg:1},'');dlgPushed=true}}
+ if(!dlg.open){dlg.showModal();if(!dlgPushed){history.pushState({dlg:1,nav:NAVI},'');dlgPushed=true}}
  body.onsubmit=async e=>{const btn=e.submitter?.value||LASTBTN;LASTBTN=null;if(btn==='cancel')return;e.preventDefault();if(btn!=='del'&&!dlgValid())return;if(btn==='del'){const r=await onSave('del');if(r!==false){dlg.close();render()}return}const r=await onSave('save');if(r!==false){dlg.close();render()}};
 }
 dlg.addEventListener('close',()=>{if(dlg.open)return;dlg.classList.remove('docfull');S.dayOpen=null;if(dlgPushed){dlgPushed=false;ignorePop=true;history.back()}});
@@ -7274,15 +7305,15 @@ document.addEventListener('click',async e=>{
   newRoutine:()=>editRoutine(null),editRoutine:()=>editRoutine(id),
   delRoutine:async()=>{const r=DB.routines.find(x=>x.id===id);await upsert('routines',{...r,active:false});render();toast('업무를 지웠어요',async()=>{await upsert('routines',{...r,active:true});render()})},
   routineUp:async()=>{const rs=activeRoutines().filter(r=>r.cycle===S.cycle).sort((a,b)=>a.sort-b.sort),i=rs.findIndex(r=>r.id===id);if(i>0){rs.splice(i-1,0,rs.splice(i,1)[0]);for(const[n,r]of rs.entries())if(r.sort!==n)await upsert('routines',{...r,sort:n});render()}},
-  openRoutines:()=>{S.taskTab='routines';if(v)S.cycle=v;go('tasks')},
+  openRoutines:()=>{const b=navSnap();S.taskTab='routines';if(v)S.cycle=v;go('tasks',b)},
   toggleHabit:async()=>{await toggleHabit(id,day);render();if(dlg.open&&dayOpen)dayView(dayOpen)},pickHabit:()=>{S.habit=id;render()},editHabit:()=>editHabit(id),
   editOT:()=>editOT(id,day),otPrev:()=>{const[y,m]=S.otMonth.split('-').map(Number);const d=new Date(y,m-2,1);S.otMonth=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;render()},otNext:()=>{const[y,m]=S.otMonth.split('-').map(Number);const d=new Date(y,m,1);S.otMonth=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;render()},
   editShiftType:()=>editShiftType(id),editPattern:()=>editPattern(id),editShiftDay:()=>editShiftDay(day,a.dataset.person||'아내'),editOption:()=>editOption(id,a.dataset.field),
   calPrev:()=>{const d=parse(S.cur);S.calMode==='month'||S.view==='habits'?d.setMonth(d.getMonth()-1,1):d.setDate(d.getDate()-(S.calMode==='week'?7:30));S.cur=ymd(d);render()},
   calNext:()=>{const d=parse(S.cur);S.calMode==='month'||S.view==='habits'?d.setMonth(d.getMonth()+1,1):d.setDate(d.getDate()+(S.calMode==='week'?7:30));S.cur=ymd(d);render()},
-  calToday:()=>{S.cur=today();render()},calMode:()=>{S.calMode=v;render()},taskTab:()=>{S.taskTab=v;render()},taskView:()=>{S.taskView=v;render()},cycle:()=>{S.cycle=v;render()},
+  calToday:()=>{S.cur=today();render()},calMode:()=>{subGo(()=>{S.calMode=v});render()},taskTab:()=>{subGo(()=>{S.taskTab=v});render()},taskView:()=>{subGo(()=>{S.taskView=v});render()},cycle:()=>{subGo(()=>{S.cycle=v});render()},
   setSize:async()=>{await setPref('size',+v);render()},
-  mTab:()=>{MS.tab=v;if(S.view!=='money')go('money');else render()},shareGo:()=>{const c=(ACC.conns||[]).find(x=>x.status==='accepted');if(c)shareDlg(c.id);else go('family')},mWho:()=>{MS.who=v;render()},mPrev:()=>{MS.mon=monAdd(MS.mon,-1);render()},mNext:()=>{MS.mon=monAdd(MS.mon,1);render()},mThis:()=>{MS.mon=today().slice(0,7);render()},mKind:()=>{MS.kind=v;render()},
+  mTab:()=>{if(S.view!=='money'){const b=navSnap();MS.tab=v;go('money',b)}else{subGo(()=>{MS.tab=v});render()}},shareGo:()=>{const c=(ACC.conns||[]).find(x=>x.status==='accepted');if(c)shareDlg(c.id);else go('family')},mWho:()=>{MS.who=v;render()},mPrev:()=>{MS.mon=monAdd(MS.mon,-1);render()},mNext:()=>{MS.mon=monAdd(MS.mon,1);render()},mThis:()=>{MS.mon=today().slice(0,7);render()},mKind:()=>{MS.kind=v;render()},
   newTx:()=>editTx(null),editTx:()=>editTx(id),editAsset:()=>editAsset(id),editFixed:()=>editFixed(id),mCats:()=>mCatsDlg(),editMCat:()=>editMCat(id,v),mExport:()=>exportMoney(),editCard:()=>editCard(v!=null&&v!==''?+v:null),mReportPrint:()=>mReportPrint(),
   inbOpen:()=>inbOpen(id),trash:()=>go('trash'),trashRestore:()=>trashRestore(v,id),trashEmpty:async()=>{if(!confirm('휴지통을 지금 비울까요? 복구할 수 없어요'))return;const n=await purgeTrash(true);render();toast(`${n}개를 완전히 지웠어요`)},inbCopy:async()=>{try{await navigator.clipboard.writeText(INB_PHRASE);toast('복사했어요. Claude 대화창에 붙여 넣으세요')}catch(e){toast(INB_PHRASE)}},docOpen:()=>docOpen(id),docK:()=>{DOCK=v;render()},docGroupToggle:()=>{DG_CLOSED.has(id)?DG_CLOSED.delete(id):DG_CLOSED.add(id);render()},docMake:()=>docMake(id,v.split('|')),mtDocNew:()=>{DOC_PICK=true;DOC_MT=true;DOC_SEL.clear();DG_CLOSED.clear();S.view='docs';render();scrollTo(0,0)},mtStep:()=>mtSetStep(+v),mtSave:()=>{const t=document.querySelector('#mtTopic')?.value.trim()||'';mtDocDlg(t,t?`회의 주제: ${t}\n\n[회의 결론]\n\n[배정]\n`:'')},mtAsk:()=>mtSend(),mtSelect:()=>{if(MT_SEL===id&&MT_OPEN.has(id))MT_OPEN.delete(id);else{MT_SEL=id;MT_OPEN.clear();MT_OPEN.add(id)}const el=document.querySelector('#mtLive');if(el){el.innerHTML=termHTML(mtLiveHTML());const r=el.querySelector(`.mt-req[data-id="${id}"]`);if(r&&(r.getBoundingClientRect().top<70||r.getBoundingClientRect().top>innerHeight))r.scrollIntoView?.({block:'center'})}},mtRefresh:()=>mtRefreshBtn(),mtToDoc:()=>mtToDoc(id),docToMeeting:()=>docToMeetingIds([...DOC_SEL]),
   inbPick:()=>{INB_PICK=!INB_PICK;if(!INB_PICK)INB_SEL.clear();render()},
@@ -7290,7 +7321,7 @@ document.addEventListener('click',async e=>{
   inbPickDel:async()=>{if(await bulkDelete('doc_inbox',INB_SEL,'공문')){INB_PICK=false;render()}},
   docPick:()=>{DOC_PICK=!DOC_PICK;DOC_MT=false;if(!DOC_PICK)DOC_SEL.clear();render()},
   docPickAll:()=>{const ids=allDocFiles().filter(x=>DOCK==='all'||x.kind===DOCK).map(x=>x.id);const all=ids.length&&ids.every(x=>DOC_SEL.has(x));DOC_SEL=all?new Set():new Set(ids);render()},
-  docPickDel:async()=>{const all=[...DOC_SEL];const meetingIds=all.filter(id=>String(id).startsWith('meeting:')).map(id=>String(id).slice(8));const ids=all.filter(id=>!String(id).startsWith('meeting:'));let ok=true;if(ids.length)ok=await bulkDelete('doc_files',ids,'문서');if(ok&&meetingIds.length){const linked=(DB.doc_files||[]).filter(x=>meetingIds.includes(x.inbox_id)).map(x=>x.id);if(linked.length)await softDeleteMany('doc_files',linked,true).catch(()=>null);ok=await bulkDelete('doc_inbox',meetingIds,'회의 자료')}if(ok){DOC_PICK=false;DOC_SEL.clear();render()}},ruleEdit:()=>ruleEdit(),styleAdd:()=>styleEdit(null),habitLog:()=>habitLogDlg(id),shareDlg:()=>shareDlg(id),chatOpen:async()=>{S.chatConn=id;CHAT.tab=v||'chat';CHAT.q='';if(!CHAT.loaded[id])await chatLoad(id);if('Notification'in window&&Notification.permission==='default'){try{Notification.requestPermission()}catch(e){}}go('chat')},noteNew:()=>noteNew(id),chatTab:()=>{CHAT.tab=v;render()},chatSearch:()=>{const q=prompt('대화에서 찾을 말',CHAT.q||'');if(q!=null){CHAT.q=q.trim();render()}},chatSearchOff:()=>{CHAT.q='';render()},chatReplyOff:()=>{CHAT.reply=null;render()},chatJump:()=>{document.querySelector(`[data-mid="${id}"]`)?.scrollIntoView?.({block:'center',behavior:'smooth'})},deskHome:async()=>{await setPref('deskHome',v);toast('PC 첫 화면 배치를 바꿨어요')},bEdit:()=>{S.bEdit=!S.bEdit;render()},bAdd:()=>bAddDlg(),bReset:async()=>{await bSave(BOARD_DEF.map(x=>({...x})))},bDel:async()=>{const L=bLayout();L.splice(+v,1);await bSave(L)},bSize:async()=>{const L=bLayout(),x=L[+v],i=BW.findIndex(b=>b[0]===x.w&&b[1]===x.h),n=BW[(i+1)%BW.length];x.w=n[0];x.h=n[1];await bSave(L)},kakaoOpen:()=>kakaoOpen(),shareDay:()=>{const d=S.schDay||today();shareText('일정',dayText(d))},kakaoKey:async()=>{const k=prompt('카카오 개발자 사이트의 JavaScript 키를 붙여 넣으세요 (비우면 끄기)',prefs().kakaoKey||'');if(k==null)return;await setPref('kakaoKey',k.trim());KSDK=null;toast(k.trim()?'카카오 키를 넣었어요. 이제 카톡 카드로 공유돼요':'카카오 키를 뺐어요')},mShow:()=>mSave(v,{hide:mHid(v).filter(k=>k!==id)}),tmAdd:()=>{addTimer(+v,`${v}분 타이머`);toast(`${v}분 뒤에 알려 드릴게요`)},tmDel:()=>{TIMERS=TIMERS.filter(x=>x.id!==id);saveTimers();render()},styleEdit:()=>styleEdit(id),spGo:()=>spGo(v),schDay:()=>{S.schDay=v;render()},tabToday:()=>{S.schDay=null;S.schMode='day';S.tdAll=false;go('home')},tdAll:()=>{S.tdAll=true;render()},rangeGo:()=>{S.schMode=v;S.schDay=null;go('home')},setJump:()=>{S.setOpen=new Set([+v]);go('settings');setTimeout(()=>{const g=document.querySelector(`.set-g[data-g="${v}"]`)||[...document.querySelectorAll('.vin .grid.g2>.card')].find(c=>SET_G[+v][1].test((c.querySelector('h2')?.textContent||'').trim()));g?.scrollIntoView?.({block:'start'})},60)},galleryDlg:()=>galleryDlg(),schMode:()=>{S.schMode=v;render()},schShift:()=>{S.schDay=shiftRange(S.schMode,S.schDay||today(),+v);render()},schPick:()=>{S.schDay=v;S.schMode='day';render()},schPick2:()=>{S.schDay=v;render()},schMonth:()=>{if(narrow()){S.cur=v;S.calMode='month';S.schMode='day';S.schDay=null;go('calendar');return}S.schDay=v;S.schMode='month';render()},schWk:()=>{S.schDay=ymd(addDays(parse(S.schDay||today()),+v));render()},
+  docPickDel:async()=>{const all=[...DOC_SEL];const meetingIds=all.filter(id=>String(id).startsWith('meeting:')).map(id=>String(id).slice(8));const ids=all.filter(id=>!String(id).startsWith('meeting:'));let ok=true;if(ids.length)ok=await bulkDelete('doc_files',ids,'문서');if(ok&&meetingIds.length){const linked=(DB.doc_files||[]).filter(x=>meetingIds.includes(x.inbox_id)).map(x=>x.id);if(linked.length)await softDeleteMany('doc_files',linked,true).catch(()=>null);ok=await bulkDelete('doc_inbox',meetingIds,'회의 자료')}if(ok){DOC_PICK=false;DOC_SEL.clear();render()}},ruleEdit:()=>ruleEdit(),styleAdd:()=>styleEdit(null),habitLog:()=>habitLogDlg(id),shareDlg:()=>shareDlg(id),chatOpen:async()=>{S.chatConn=id;CHAT.tab=v||'chat';CHAT.q='';if(!CHAT.loaded[id])await chatLoad(id);if('Notification'in window&&Notification.permission==='default'){try{Notification.requestPermission()}catch(e){}}go('chat')},noteNew:()=>noteNew(id),chatTab:()=>{subGo(()=>{CHAT.tab=v});render()},chatSearch:()=>{const q=prompt('대화에서 찾을 말',CHAT.q||'');if(q!=null){CHAT.q=q.trim();render()}},chatSearchOff:()=>{CHAT.q='';render()},chatReplyOff:()=>{CHAT.reply=null;render()},chatJump:()=>{document.querySelector(`[data-mid="${id}"]`)?.scrollIntoView?.({block:'center',behavior:'smooth'})},deskHome:async()=>{await setPref('deskHome',v);toast('PC 첫 화면 배치를 바꿨어요')},bEdit:()=>{S.bEdit=!S.bEdit;render()},bAdd:()=>bAddDlg(),bReset:async()=>{await bSave(BOARD_DEF.map(x=>({...x})))},bDel:async()=>{const L=bLayout();L.splice(+v,1);await bSave(L)},bSize:async()=>{const L=bLayout(),x=L[+v],i=BW.findIndex(b=>b[0]===x.w&&b[1]===x.h),n=BW[(i+1)%BW.length];x.w=n[0];x.h=n[1];await bSave(L)},kakaoOpen:()=>kakaoOpen(),shareDay:()=>{const d=S.schDay||today();shareText('일정',dayText(d))},kakaoKey:async()=>{const k=prompt('카카오 개발자 사이트의 JavaScript 키를 붙여 넣으세요 (비우면 끄기)',prefs().kakaoKey||'');if(k==null)return;await setPref('kakaoKey',k.trim());KSDK=null;toast(k.trim()?'카카오 키를 넣었어요. 이제 카톡 카드로 공유돼요':'카카오 키를 뺐어요')},mShow:()=>mSave(v,{hide:mHid(v).filter(k=>k!==id)}),tmAdd:()=>{addTimer(+v,`${v}분 타이머`);toast(`${v}분 뒤에 알려 드릴게요`)},tmDel:()=>{TIMERS=TIMERS.filter(x=>x.id!==id);saveTimers();render()},styleEdit:()=>styleEdit(id),spGo:()=>spGo(v),schDay:()=>{S.schDay=v;render()},tabToday:()=>{S.schDay=null;S.schMode='day';S.tdAll=false;go('home')},tdAll:()=>{S.tdAll=true;render()},rangeGo:()=>{S.schMode=v;S.schDay=null;go('home')},setJump:()=>{S.setOpen=new Set([+v]);go('settings');setTimeout(()=>{const g=document.querySelector(`.set-g[data-g="${v}"]`)||[...document.querySelectorAll('.vin .grid.g2>.card')].find(c=>SET_G[+v][1].test((c.querySelector('h2')?.textContent||'').trim()));g?.scrollIntoView?.({block:'start'})},60)},galleryDlg:()=>galleryDlg(),schMode:()=>{subGo(()=>{S.schMode=v});render()},schShift:()=>{S.schDay=shiftRange(S.schMode,S.schDay||today(),+v);render()},schPick:()=>{S.schDay=v;S.schMode='day';render()},schPick2:()=>{S.schDay=v;render()},schMonth:()=>{if(narrow()){S.cur=v;S.calMode='month';S.schMode='day';S.schDay=null;go('calendar');return}S.schDay=v;S.schMode='month';render()},schWk:()=>{S.schDay=ymd(addDays(parse(S.schDay||today()),+v));render()},
   docAI:()=>docAI(),aiChip:()=>aiSend(v),aiBrief:()=>aiSend('오늘 브리핑해 줘. 무엇부터 하면 좋을지 3가지로'),aiClear:()=>{AI.chat=[];aiSaveChat();render()},
   aiApply:async()=>{const[i,j]=v.split(':').map(Number);const ok=await aiApply(i,j);render();toast(ok?'넣었어요':'넣지 못했어요. 내용을 확인해 주세요')},aiApplyAll:async()=>{const i=+v;let n=0;for(const j of (AI.chat[i]?.actions||[]).keys())if(await aiApply(i,j))n++;render();toast(`${n}개 넣었어요`)},
   aiKeySave:()=>aiKeySave(),aiPing:async()=>{toast('확인하는 중이에요');const r=await aiCall({action:'ping'});toast(r.ok?`정상 연결 · ${r.name||r.model}`:aiErrMsg(r.error))},aiKeyClear:async()=>{if(!confirm('저장한 Claude 키를 지울까요? 지우면 기본 비서로 돌아가요'))return;await sb.rpc('ai_key_clear');AI.has=false;AI.model=null;render();toast('키를 지웠어요')},
@@ -7593,7 +7624,7 @@ async function start(){
  aiStatus().then(()=>{if(S.view==='ai'||S.view==='settings')render()});arrivalCheck();chatLoadAll().then(()=>{if(chatUnreadAll())render()}).catch(()=>{});setTimeout(nudgePop,2500);
  if(migrateLayout&&(prefs().layoutVer||0)<4){const p0=prefs();if((p0.layoutVer||0)>=3){p0.layoutVer=4;p0.style=p0.style||'pro';p0.showPeek=true;await savePrefs(p0)}}
  if(migrateLayout&&(prefs().layoutVer||0)<3){const p=prefs();Object.assign(p,{style:p.style||'pro',tabs:['home','calendar','tasks','money'],dashStats:false,dashFocus:false,dashHabits:false,dashRoutines:false,dashMatrix:false,dashAttend:true,dashWork:true,dashToday:true,showPeek:true,layoutVer:4});await savePrefs(p)}
- const v=location.hash.slice(1);S.view=VIEW_KEYS.includes(v)?v:'home';history.replaceState({root:1},'','#home');history.pushState({v:S.view},'','#'+S.view);depth=0;const hd=/^do-/.test(v)?v:'';render();wakeSync();wlLoad().catch(()=>{});if(hd){history.replaceState({v:'home'},'','#'+hd);hashDo()}
+ const v=location.hash.slice(1);S.view=VIEW_KEYS.includes(v)?v:'home';history.replaceState({root:1,nav:-1},'','#home');navInit();history.pushState({v:S.view,nav:0},'','#'+S.view);const hd=/^do-/.test(v)?v:'';render();wakeSync();wlLoad().catch(()=>{});if(hd){history.replaceState({v:'home',nav:0},'','#'+hd);hashDo()}
 }
 (async()=>{
  try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{lock:async(name,ms,fn)=>{
@@ -7605,7 +7636,7 @@ async function start(){
  loginScreen();
 })();
 if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude\.(ai|site)|claudeusercontent/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__app={ST:()=>ST,snapBuild,wakeWant,APP_VER,CACHE_VER,nextShift,nxHero,backupData,backupCheck,toolsHTML,tbFavs,docPreview,docFileDl,docPages,prefs,setPref,expandFiles,pdfText,officeText,loadTess,upsert,seedPensionLoan2027Q1,attRepMake,attRepAuto,attRepBuild,attReports,vAttend,inbOpen,docOpen,inboxPut,vInbox,vDocs,vMeeting,mtSend,mtRefresh,mtReqs,docPlanFor,selectedDocPlan,softDeleteMany,bulkDelete,ruleEdit,vSched,vWorkHome,SPACES,spGo,S,vDesk,isDesk,parseDocText,SAMPLE_DOC,nudges,localAssistant,vHome2,vAI,AI,docAI,toggleTask,payCalc,parseReceipt,editEvent,go,ymd,addDays,today,parse,FT,ctxMsg,widgetHTML,LSCENES,lottoScene,quickParse,periodKey,shiftOn,DB,ACC,SH,partners,sunTimes,textOn,contrast,spanHours,lotto,S};
+window.__app={navSnap,subGo,goBack,NAVS:()=>NAVS,NAVI:()=>NAVI,ST:()=>ST,snapBuild,wakeWant,APP_VER,CACHE_VER,nextShift,nxHero,backupData,backupCheck,toolsHTML,tbFavs,docPreview,docFileDl,docPages,prefs,setPref,expandFiles,pdfText,officeText,loadTess,upsert,seedPensionLoan2027Q1,attRepMake,attRepAuto,attRepBuild,attReports,vAttend,inbOpen,docOpen,inboxPut,vInbox,vDocs,vMeeting,mtSend,mtRefresh,mtReqs,docPlanFor,selectedDocPlan,softDeleteMany,bulkDelete,ruleEdit,vSched,vWorkHome,SPACES,spGo,S,vDesk,isDesk,parseDocText,SAMPLE_DOC,nudges,localAssistant,vHome2,vAI,AI,docAI,toggleTask,payCalc,parseReceipt,editEvent,go,ymd,addDays,today,parse,FT,ctxMsg,widgetHTML,LSCENES,lottoScene,quickParse,periodKey,shiftOn,DB,ACC,SH,partners,sunTimes,textOn,contrast,spanHours,lotto,S};
 }
 </script>
 </body>
