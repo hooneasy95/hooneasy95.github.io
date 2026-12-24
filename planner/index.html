@@ -848,14 +848,14 @@ aside .brand-lotto svg{width:92%!important;height:92%!important;display:block;ma
 .mt-gauge.mid i{background:linear-gradient(90deg,#f59e0b,#facc15)}
 .mt-gauge.low i{background:linear-gradient(90deg,#ef4444,#f97316)}
 .mt-gauge b{position:absolute;inset:0;display:grid;place-items:center;font-size:.62rem;font-weight:900;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45);letter-spacing:.02em}
-.mt-gauge.big{height:1.15rem;margin:.25rem 0 0}.mt-gauge.big b{font-size:.72rem}
+.mt-gauge.big{height:.82rem;margin:.14rem 0 0}.mt-gauge.big b{font-size:.6rem}.mt-org-top{font-size:.72rem;line-height:1.3}.mt-org-tok{font-size:.62rem;margin-top:.12rem}.mt-org-ava{width:2rem;height:2rem;flex:0 0 2rem}
 .mt-tok-note{font-size:.64rem;color:var(--sub);margin:.15rem .15rem 0;text-align:center}
-.mt-steps{display:grid;grid-template-columns:repeat(2,1fr);gap:.4rem}
+.mt-steps{display:grid;grid-template-columns:repeat(2,1fr);gap:.28rem;margin:.35rem 0 .5rem}
 @media(min-width:900px){.mt-steps{grid-template-columns:repeat(4,1fr)}}
-.mt-step{text-align:left;border-radius:.85rem;padding:.45rem .6rem;line-height:1.3}
-.mt-step b{display:block;font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mt-step small{display:block;font-size:.68rem;font-weight:600;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mt-org-row{display:flex;gap:.65rem;align-items:center;padding:.55rem 0;border-bottom:1px solid var(--line)}
+.mt-step{text-align:left;border-radius:.65rem;padding:.28rem .45rem;line-height:1.22}
+.mt-step b{display:block;font-size:.68rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-step small{display:block;font-size:.6rem;font-weight:600;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-org-row{display:flex;gap:.45rem;align-items:center;padding:.32rem 0;border-bottom:1px solid var(--line)}
 .mt-ava svg{width:100%;height:100%;display:block}.mt-org-ava{flex:none;width:2.7rem}.mt-org-ava svg{width:100%;height:auto;display:block;overflow:visible}
 .mt-org-main{flex:1;min-width:0}
 .mt-org-top{display:flex;align-items:baseline;gap:.4rem;flex-wrap:wrap}
@@ -3203,12 +3203,13 @@ const MT_ORG=[['Muse','경영기획 총괄책임자','경영기획 · 의사결�
 const MT_FLOW='Muse 안건·결정 기준 → Gemini 시장·자료조사 → Antigravity 기술·구현 설계 → ChatGPT 논리·리스크 검토 → 피클 예약·대행 확인 → Claude 심층연구 5단계(심층연구·전략분석·리스크 검증·최종안·최종 검수) → Muse 결론·담당 배정';
 const MT_STEPS=[[0,'Muse · 안건·결정 기준','쟁점과 판단 기준을 세워요'],[1,'Gemini · 시장·자료조사','자료를 모아 선택지를 펼쳐요'],[3,'Antigravity · 기술·구현 설계','가능한 방법과 순서를 설계해요'],[2,'ChatGPT · 논리·리스크 검토','근거와 빈틈을 따져요'],[4,'피클 · 예약·대행 확인','실제로 가능한지 확인해요'],[5,'Claude ① 심층연구','핵심 쟁점을 깊이 파요'],[5,'Claude ② 전략분석','대안을 비교해 방향을 정해요'],[5,'Claude ③ 리스크 검증','실패 요인과 대책을 봐요'],[5,'Claude ④ 최종안 작성','실행 가능한 안을 써요'],[5,'Claude ⑤ 최종 검수','숫자와 논리를 검수해요'],[0,'Muse · 결론·담당 배정','결론과 담당을 확정해요']];
 function mtOrgIdx(name){const k=String(name||'').toLowerCase();const map={muse:0,william:0,'윌리엄':0,gemini:1,chatgpt:2,antigravity:3,pickle:4,'피클':4,'뚜비':4,claude:5};if(k in map)return map[k];const i=MT_ORG.findIndex(o=>k.includes(o[0].toLowerCase()));return i}
-/* 토큰 게이지: 실제 사용량을 알 수 없어 이번 회의 발언 길이로 추정한 값이에요 */
-function mtTokenStats(){const used=MT_ORG.map(()=>0);const cur=(typeof mtReqs==='function'?mtReqs():[]).find(x=>x.id===MT_SEL);const sp=cur?mtSpeeches(cur):[];
- for(const x of sp){const i=mtOrgIdx(x.speaker||x.name);if(i>=0)used[i]+=Math.ceil(String(x.content||x.text||'').length/1.5)}
- const sum=cur?mtSummary(cur):'';if(sum)used[0]+=Math.ceil(sum.length/3);
- return MT_ORG.map((o,i)=>{const cap=o[5],u=Math.min(used[i],cap);return{used:u,cap,left:Math.max(0,Math.round((1-u/cap)*100))}})}
-function mtGaugeHTML(i,big){const t=mtTokenStats()[i];const cls=t.left<=25?' low':t.left<=55?' mid':'';return `<div class="mt-gauge${big?' big':''}${cls}" role="progressbar" aria-valuenow="${t.left}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(MT_ORG[i][0])} 토큰 잔량 추정 ${t.left}%"><i style="width:${t.left}%"></i><b>${t.left}% 남음</b></div>`}
+/* 토큰: 실제 잔량은 각 서비스가 조회 API를 주지 않아 알 수 없어요. 회의 발언에 기록된 실제 사용량(usage)만 표시해요. */
+function mtTokenStats(){const used=MT_ORG.map(()=>0),rec=MT_ORG.map(()=>0);const cur=(typeof mtReqs==='function'?mtReqs():[]).find(x=>x.id===MT_SEL);const sp=cur?mtSpeeches(cur):[];
+ for(const x of sp){const i=mtOrgIdx(x.speaker||x.name);const u=x.usage||x.tokens;const n=typeof u==='number'?u:(u&&(u.total_tokens||u.total||((u.input_tokens||0)+(u.output_tokens||0))))||0;if(i>=0&&n>0){used[i]+=n;rec[i]++}}
+ const max=Math.max(1,...used);
+ return MT_ORG.map((o,i)=>({used:used[i],rec:rec[i],share:Math.round(used[i]/max*100)}))}
+function mtGaugeHTML(i,big){const t=mtTokenStats()[i];if(!t.rec)return `<div class="mt-gauge none${big?' big':''}" aria-label="${esc(MT_ORG[i][0])} 실제 잔량 조회 불가"><i style="width:0%"></i><b>실제 잔량 조회 불가</b></div>`;
+ return `<div class="mt-gauge${big?' big':''}" role="progressbar" aria-valuenow="${t.share}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(MT_ORG[i][0])} 이번 회의 기록 사용량 ${t.used}토큰"><i style="width:${t.share}%"></i><b>기록 ${t.used.toLocaleString()}토큰</b></div>`}
 const MT_MOTIONS=['typing','coffee','papers','nod','hand','board','phone','stand','memo','think','stretch','clap'];
 let MT_STEP=0,MT_AUTO=true,MT_IN=false;
 function mtAvatarSvg(i){
@@ -3229,7 +3230,7 @@ function mtAvatarSvg(i){
   /* Claude 실제 앱 마크: 크림 타일 + 주황 햇살 별 */
   `<g class="mt-ava-core"><g stroke="#d97757" stroke-width="7.5" stroke-linecap="round">${[0,30,60,90,120,150,180,210,240,270,300,330].map(a=>{const r=a*Math.PI/180;return `<line x1="${(50+8*Math.cos(r)).toFixed(1)}" y1="${(50+8*Math.sin(r)).toFixed(1)}" x2="${(50+26*Math.cos(r)).toFixed(1)}" y2="${(50+26*Math.sin(r)).toFixed(1)}"/>`}).join('')}</g></g>`
  ];
- return `<svg class="mt-ava-svg" viewBox="0 0 100 100" aria-hidden="true">${defs}<rect x="6" y="6" width="88" height="88" rx="22" fill="${tile}" stroke="rgba(120,130,150,.35)"/>${marks[i]}<circle class="mt-spark" cx="84" cy="16" r="3.4" fill="#fbbf24"/><circle class="mt-spark d2" cx="15" cy="84" r="2.8" fill="#38bdf8"/></svg>`;
+ const suit=['#3556a8','#4c6ef5','#111827','#f08c00','#66a80f','#d97757'][i];return `<svg class="mt-ava-svg" viewBox="0 0 100 100" aria-hidden="true">${defs}<circle cx="50" cy="34" r="24" fill="${tile}" stroke="rgba(120,130,150,.4)"/><g transform="translate(25,9) scale(.5)">${marks[i]}</g><path d="M18 96c2-22 14-32 32-32s30 10 32 32z" fill="${suit}"/><path d="M42 66l8 10 8-10-3 30H45z" fill="#fff" opacity=".92"/><circle cx="50" cy="82" r="5" fill="${tile}" stroke="${suit}" stroke-width="2"/><g transform="translate(42,74) scale(.16)">${marks[i]}</g><circle class="mt-spark" cx="86" cy="14" r="3.4" fill="#fbbf24"/></svg>`;
 }
 function mtOffice(){
  if(!MT_IN){MT_IN=true;MT_STEP=0;MT_AUTO=true}
@@ -3237,7 +3238,7 @@ function mtOffice(){
  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
  const turn=MT_STEPS[MT_STEP][0],guide=MT_STEPS[MT_STEP][2];
  return `<div class="mt-office" aria-label="AI 회의실 사무실 연출"><div class="mt-board"><b>오늘의 회의 안건</b><i></i><i></i></div>
- <div class="mt-grid">${MT_ORG.map(([n,t,d],i)=>`<div class="mt-seat motion-${pool[i]}${i===turn?' is-turn':''}" data-mt-seat="${i}" style="--d:${(i*.37).toFixed(2)}s"><span class="mt-bubble">${esc(guide)}</span><div class="mt-ava-wrap">${mtAvatarSvg(i)}</div><div class="mt-name">${esc(n)} ${esc(t)}</div><div class="mt-dept">${esc(d)}</div>${mtGaugeHTML(i)}</div>`).join('')}</div><p class="mt-tok-note">토큰 게이지는 이번 회의 발언 길이로 추정한 잔량이에요</p>
+ <div class="mt-grid">${MT_ORG.map(([n,t,d],i)=>`<div class="mt-seat motion-${pool[i]}${i===turn?' is-turn':''}" data-mt-seat="${i}" style="--d:${(i*.37).toFixed(2)}s"><span class="mt-bubble">${esc(guide)}</span><div class="mt-ava-wrap">${mtAvatarSvg(i)}</div><div class="mt-name">${esc(n)} ${esc(t)}</div><div class="mt-dept">${esc(d)}</div>${mtGaugeHTML(i)}</div>`).join('')}</div><p class="mt-tok-note">토큰 실제 잔량은 각 서비스가 알려 주지 않아요. 게이지는 회의에 기록된 실제 사용량만 보여 줘요</p>
  <p class="mt-persona">아첨 없이, 근거로 말하는 회의예요.</p></div>
  <div class="mt-steps" aria-label="발언 순서">${MT_STEPS.map((st,i)=>`<button type="button" class="mt-step${i===MT_STEP?' on':''}" data-act="mtStep" data-v="${i}"><b>${i+1}. ${esc(st[1])}</b><small>${esc(st[2])}</small></button>`).join('')}</div>`;
 }
@@ -3410,7 +3411,7 @@ function vMeeting(){
  <div id="mtLive">${mtLiveHTML()}</div>
  ${mtOffice()}
  <div class="card"><h2 style="margin:0 0 .5rem">조직도</h2>
- ${MT_ORG.map(([n,t,d,c,en,cap,share],i)=>{const tk=mtTokenStats()[i];return `<div class="mt-org-row"><span class="mt-org-ava">${mtAvatarSvg(i)}</span><div class="mt-org-main"><div class="mt-org-top"><b>${esc(n)}</b><span>${esc(t)} · ${esc(en)}</span><span>${esc(d)}</span><span>업무 비중 ${share}%${share>=50?' (다른 파트의 약 5배)':''}</span></div>${mtGaugeHTML(i,true)}<div class="mt-org-tok">토큰 추정 사용 ${tk.used.toLocaleString()} / ${tk.cap.toLocaleString()} · 발언이 쌓일수록 게이지가 줄어요</div></div></div>`}).join('')}
+ ${MT_ORG.map(([n,t,d,c,en,cap,share],i)=>{const tk=mtTokenStats()[i];return `<div class="mt-org-row"><span class="mt-org-ava">${mtAvatarSvg(i)}</span><div class="mt-org-main"><div class="mt-org-top"><b>${esc(n)}</b><span>${esc(t)} · ${esc(en)}</span><span>${esc(d)}</span><span>업무 비중 ${share}%${share>=50?' (다른 파트의 약 5배)':''}</span></div>${mtGaugeHTML(i,true)}<div class="mt-org-tok">${tk.rec?`이번 회의 기록 사용량 ${tk.used.toLocaleString()}토큰 (${tk.rec}건 기록)`:'이번 회의 기록된 사용량 없음 · 실제 잔량 조회 불가'}</div></div></div>`}).join('')}
  <p class="small muted" style="margin:.6rem 0 0">회의 흐름: ${MT_FLOW}<br>토큰 잔량은 실제 사용량이 아니라 이번 회의 발언 길이로 추정한 값이에요.</p></div>
  <div class="card"><div class="row"><h2 style="margin:0">회의실 자료</h2><span class="spacer"></span><button type="button" class="btn ghost sm" data-go="docs">문서함에서 보기</button></div>
  <div id="mtDocsList">${mtDocsHTML()}</div></div></div>`;
@@ -3757,7 +3758,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.12.32',CACHE_VER='lotto-planner-13-12-32';
+const APP_VER='13.12.33',CACHE_VER='lotto-planner-13-12-33';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
