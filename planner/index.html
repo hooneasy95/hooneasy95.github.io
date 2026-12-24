@@ -2277,10 +2277,18 @@ function mtSpeakerMeta(name){
 async function docToMeetingIds(ids){
  const docs=allDocFiles().filter(d=>ids.includes(d.id)||ids.includes('meeting:'+d.inbox_id));
  if(!docs.length){toast('회의실로 보낼 자료를 먼저 골라 주세요');return}
- const title=(docs.length===1?docs[0].title:`자료 ${docs.length}건 회의`).slice(0,100);
- const detail='[문서함 자료로 회의]\n이 자료를 놓고 장단점, 빠진 점, 실행안을 따져 결론과 배정을 정해 줘.\n\n'+docs.map(d=>`[자료: ${d.title} · ${d.kind}]\n${String(d.content||'').slice(0,20000)}`).join('\n\n');
- DOC_PICK=false;DOC_SEL.clear();
- await mtSend(title,detail);
+ const defTitle=(docs.length===1?docs[0].title:`자료 ${docs.length}건 회의`).slice(0,100);
+ openDlg(`<h2>🏢 회의실로 보내기</h2>
+ <p class="small muted">${docs.map(d=>esc(d.title)).join(' · ')}</p>
+ <label class="f">회의 주제<input id="mtmTitle" value="${esc(defTitle)}" placeholder="예: 이 계획에서 빠진 점과 실행안"></label>
+ <label class="f">추가 설명 · 원하는 것<textarea id="mtmDetail" rows="5" placeholder="예: 인원 부족을 감안해서 봐 줘. 결론은 실행 순서로 정리해 줘."></textarea></label>
+ <div class="row" style="margin-top:.5rem"><span class="spacer"></span><button class="btn" value="cancel" formnovalidate>취소</button><button class="btn pri" value="save">회의 시작</button></div>`,async()=>{
+  const title=(body.querySelector('#mtmTitle').value.trim()||defTitle).slice(0,100);
+  const want=body.querySelector('#mtmDetail').value.trim();
+  const detail='[문서함 자료로 회의]\n'+(want?`[사용자가 원하는 것]\n${want}\n\n`:'')+'이 자료를 놓고 장단점, 빠진 점, 실행안을 따져 결론과 배정을 정해 줘.\n\n'+docs.map(d=>`[자료: ${d.title} · ${d.kind}]\n${String(d.content||'').slice(0,20000)}`).join('\n\n');
+  DOC_PICK=false;DOC_SEL.clear();
+  setTimeout(()=>mtSend(title,detail),50);
+ });
 }
 async function mtToDoc(id){
  const x=mtReqs().find(z=>z.id===id);if(!x)return;
@@ -2720,7 +2728,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='12.4.1',CACHE_VER='lotto-planner-v12-4-1';
+const APP_VER='12.4.2',CACHE_VER='lotto-planner-v12-4-2';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
