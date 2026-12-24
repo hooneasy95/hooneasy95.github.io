@@ -657,6 +657,7 @@ dialog.docfull{width:min(860px,100vw);max-width:100vw;height:100dvh;max-height:1
 .hlog{margin-top:.5rem;padding:.6rem .7rem;border-radius:.8rem;background:var(--hover);display:grid;gap:.4rem}.hlog .row{gap:.4rem}.hlog input,.hlog select{min-width:0}.hl-list{margin:.4rem 0 0;font-size:.85rem;color:var(--sub)}
 .mo-off{font-style:normal;font-size:.7rem;font-weight:700;padding:.05rem .35rem;border-radius:.35rem;background:var(--hover);color:var(--sub);margin-left:.25rem}
 .aptile.dragging,.tltile.dragging{opacity:.45;outline:2px dashed var(--sp,#5c7cfa)}body.dnd-on{cursor:grabbing;user-select:none}
+#root .td-r,#root .tu button,#root .item:not([data-pick]),#root .st-ex{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.lpm-on{opacity:.72;transition:opacity .3s .12s}
 [data-dnd]{-webkit-touch-callout:none;user-select:none}.mhid{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.7rem 0 0}.mtip{margin:.5rem 0 0;font-size:.74rem}.mm-list{display:grid;gap:.45rem}.mm-list .btn{justify-content:flex-start}
 
 :root[data-desk=glass] .app{grid-template-columns:7.2rem minmax(0,1fr)}
@@ -3216,7 +3217,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.5.0',CACHE_VER='lotto-planner-v13-5-0';
+const APP_VER='13.5.1',CACHE_VER='lotto-planner-v13-5-1';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -3870,6 +3871,32 @@ document.addEventListener('pointerdown',e=>{LP_X=e.clientX;LP_Y=e.clientY;
  }
  const it=e.target.closest('#root [data-pick]');if(!it||e.target.closest('button,input,select,a')||S.pick)return;clearTimeout(lpPickT);lpPickT=setTimeout(()=>{lpPick='fired';if(navigator.vibrate)try{navigator.vibrate(30)}catch(x){}S.pick=new Set([it.dataset.pick]);render();setTimeout(()=>{if(lpPick==='fired')lpPick=null},700)},550)});
 ['pointerup','pointercancel','pointermove'].forEach(t=>document.addEventListener(t,e=>{if(t==='pointermove'&&Math.hypot(e.clientX-LP_X,e.clientY-LP_Y)<10)return;clearTimeout(lpPickT)}));
+/* ================= 꾹 눌러 수정·삭제 ================= */
+const LPM_ED={editEvent:(i,d)=>editEvent(i,null,d||null),editTask:i=>editTask(i),editRoutine:i=>editRoutine(i),editTx:i=>editTx(i),editOT:i=>editOT(i),editFixed:i=>editFixed(i),editAsset:i=>editAsset(i),editHabit:i=>editHabit(i),editAtt:(i,d)=>editAtt(d),stPlanEd:i=>stPlanEd(i),stExamEd:i=>stExamEd(i),stTestEd:i=>stTestEd(i),petEd:i=>ACT_RUN('petEd',i),cyEditP:i=>ACT_RUN('cyEditP',i)};
+const ACT_RUN=(a,id)=>{const b=document.createElement('button');b.hidden=true;b.dataset.act=a;b.dataset.id=id;document.querySelector('#root').append(b);b.click();b.remove()};
+let LPM_T=null,LPM_EAT=false,LPM_EL=null;
+function lpmHit(t){
+ if(!t?.closest||!mode||S.pick||S.bEdit||dlg.open||!t.closest('#root')||t.closest('input,select,textarea,[data-pick],[draggable=true]'))return null;
+ const own=t.closest('[data-act]');let el=own&&LPM_ED[own.dataset.act]?own:null;
+ if(!own){const r=t.closest('.td-r,.item');el=r&&[...r.querySelectorAll('[data-act]')].find(x=>LPM_ED[x.dataset.act])||null}
+ if(!el||(el.dataset.act==='editAtt'?!attOn(el.dataset.day):!el.dataset.id))return null;return el}
+function lpmOpen(el){
+ const{act:a,id,day}=el.dataset,row=a==='editEvent'?DB.events.find(x=>x.id===id):a==='editTask'?DB.tasks.find(x=>x.id===id):null;
+ const name=(row?.title||(el.querySelector('.tt,b')||el).textContent||'').trim().replace(/^고치기$/,'이 항목').slice(0,60);
+ const edit=()=>LPM_ED[a](id,day);
+ openDlg(`<h2>${esc(name)}</h2><div class="mm-list"><button type="button" class="btn" data-m="edit">수정</button><button type="button" class="btn danger" data-m="del">삭제</button></div><div class="row" style="margin-top:.6rem"><span class="spacer"></span><button class="btn ghost sm" value="cancel">닫기</button></div>`,async()=>{});
+ body.querySelector('[data-m=edit]').onclick=()=>edit();
+ body.querySelector('[data-m=del]').onclick=async()=>{
+  if(row){if(a==='editEvent'&&row.rrule&&day){scopeDlg(row,day,null);return}dlg.close();await softDel(a==='editEvent'?'events':'tasks',row);render();return}
+  if(!confirm(`「${name}」을(를) 지울까요?`))return;
+  edit();const b=body.querySelector('button[value=del]');if(b)b.click()}}
+function lpmFire(el){clearTimeout(LPM_T);LPM_T=null;LPM_EAT=true;el.classList.remove('lpm-on');if(navigator.vibrate)try{navigator.vibrate(30)}catch(x){}lpmOpen(el)}
+const lpmOff=()=>{clearTimeout(LPM_T);LPM_T=null;LPM_EL?.classList.remove('lpm-on');LPM_EL=null};
+addEventListener('pointerdown',e=>{LPM_EAT=false;lpmOff();if(e.button||!e.isPrimary)return;const el=lpmHit(e.target);if(!el)return;LPM_EL=el;el.classList.add('lpm-on');LPM_T=setTimeout(()=>{if(el.isConnected)lpmFire(el)},500)},true);
+addEventListener('pointermove',e=>{if(LPM_T&&Math.hypot(e.clientX-LP_X,e.clientY-LP_Y)>10)lpmOff()},true);
+['pointerup','pointercancel'].forEach(t=>addEventListener(t,lpmOff,true));
+addEventListener('click',e=>{if(LPM_EAT&&e.isTrusted){LPM_EAT=false;e.preventDefault();e.stopImmediatePropagation()}},true);
+addEventListener('contextmenu',e=>{if(LPM_EAT){e.preventDefault();return}const el=lpmHit(e.target);if(!el)return;e.preventDefault();const touch=!!LPM_T;lpmFire(el);if(!touch)LPM_EAT=false},true);
 /* ================= 출퇴근 기록 ================= */
 const AK_GOV=['근무','출장','교육','재택','연가','병가','공가','기타'],AK_CO=['근무','외근','출장','교육','재택','연차','반차','병가','기타'];const akinds=k=>{const a=isGov()?AK_GOV:AK_CO;return k&&!a.includes(k)?[k,...a]:a};
 const attOn=d=>DB.attendance.find(a=>a.date===d);
