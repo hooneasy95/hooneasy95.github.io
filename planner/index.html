@@ -1323,14 +1323,24 @@ async function insertRowVerified(t,row){
 async function softDeleteMany(t,ids,deleted=true){
  ids=[...new Set(ids)].filter(Boolean);if(!ids.length)return 0;
  const at=deleted?new Date().toISOString():null;
+ let hard=false;
  if(mode!=='demo'){
   const{data,error}=await sb.from(t).update({deleted_at:at,updated_at:new Date().toISOString()}).in('id',ids).select('id');
-  if(error)throw error;
-  if(!data||data.length!==ids.length)throw new Error(`서버에서 ${data?.length||0}/${ids.length}개만 처리됐어요`);
+  const doneIds=new Set((data||[]).map(x=>x.id));
+  const rest=ids.filter(id=>!doneIds.has(id));
+  if((error||rest.length)&&deleted){
+   const del=await sb.from(t).delete().in('id',rest.length?rest:ids).select('id');
+   if(del.error)throw error||del.error;
+   if(!del.data||del.data.length!==(rest.length?rest:ids).length)throw new Error(`서버에서 ${(data?.length||0)+(del.data?.length||0)}/${ids.length}개만 처리됐어요`);
+   hard=true;
+  }else if(error||rest.length){
+   throw error||new Error(`서버에서 ${data?.length||0}/${ids.length}개만 처리됐어요`);
+  }
  }
- for(const id of ids){const r=DB[t].find(x=>x.id===id);if(r)r.deleted_at=at}
+ if(hard){DB[t]=DB[t].filter(x=>!ids.includes(x.id))}
+ else for(const id of ids){const r=DB[t].find(x=>x.id===id);if(r)r.deleted_at=at}
  if(mode==='demo')saveLocal();
- return ids.length;
+ return {count:ids.length,hard};
 }
 async function remove(t,id){
  DB[t]=DB[t].filter(r=>r.id!==id);
@@ -1896,10 +1906,11 @@ async function bulkDelete(table,ids,label){
  ids=[...ids];if(!ids.length){toast('지울 항목을 먼저 골라 주세요');return false}
  if(!confirm(`${label} ${ids.length}개를 한 번에 지울까요? 지운 뒤 되돌리기를 눌러 복원할 수 있어요.`))return false;
  try{
-  await softDeleteMany(table,ids,true);
+  const res=await softDeleteMany(table,ids,true);
   if(table==='doc_files')DOC_SEL.clear();else INB_SEL.clear();
   render();
-  toast(`${label} ${ids.length}개를 지웠어요`,async()=>{try{await softDeleteMany(table,ids,false);render();toast('되돌렸어요')}catch(e){toast('되돌리지 못했어요: '+(e.message||e))}});
+  if(res?.hard)toast(`${label} ${ids.length}개를 지웠어요`);
+  else toast(`${label} ${ids.length}개를 지웠어요`,async()=>{try{await softDeleteMany(table,ids,false);render();toast('되돌렸어요')}catch(e){toast('되돌리지 못했어요: '+(e.message||e))}});
   return true;
  }catch(e){console.error(e);toast('지우지 못했어요: '+(e.message||e));render();return false}
 }
@@ -1918,7 +1929,7 @@ function vInbox(){
  <div class="inb-how"><div><b>1</b><span>여기(PC는 끌어다 놓기)에 공문·붙임·ZIP을 넣어요</span></div><div><b>2</b><span>Claude 대화창(Claude Duet이나 claude.ai)에 <em>「${INB_PHRASE}」</em>라고 말해요</span><button class="btn sm" data-act="inbCopy">문구 복사</button></div><div><b>3</b><span>결과가 여기 뜨면 확인하고 체크한 것만 업무·일정에 넣어요</span></div></div>
  ${wait?`<p class="inb-wait">⏳ Claude를 기다리는 공문 ${wait}건</p>`:''}
  <div class="card" style="padding:.4rem .9rem">${L2.map(inbRow).join('')||`<p class="small muted" style="margin:.8rem 0">아직 받은 공문이 없어요. 공문 파일을 이 화면에 끌어다 놓아 보세요.</p>`}</div>
- <p class="small muted" style="margin-top:.6rem">추가 요금 없이 쓰는 방식이에요. 앱 안에서 바로 분석하고 싶으면 설정 → AI 비서에서 API 키를 넣을 수 있어요(쓴 만큼 요금).</p></div>`;
+ <p class="small muted" style="margin-top:.6rem">공문을 꾹 누르면 여러 개 선택해서 지울 수 있어요. 추가 요금 없이 쓰는 방식이에요. 앱 안에서 바로 분석하고 싶으면 설정 → AI 비서에서 API 키를 넣을 수 있어요(쓴 만큼 요금).</p></div>`;
 }
 let DOCINB=null;
 function inbOpen(id){const x=(DB.doc_inbox||[]).find(z=>z.id===id);if(!x)return;DOCINB=x;
@@ -1961,7 +1972,7 @@ function vDocs(){
  const groups={};for(const d of L2){const k=d.inbox_id||('g:'+(d.group_title||'따로 만든 문서'));(groups[k]=groups[k]||[]).push(d)}
  const gs=Object.entries(groups).sort((a,b)=>Math.max(...b[1].map(x=>+new Date(x.created_at||0)))-Math.max(...a[1].map(x=>+new Date(x.created_at||0))));
  return `<div class="docs"><div class="row"><h1 style="margin:0">문서함</h1><span class="spacer"></span><button class="btn sm" data-act="docPick">${DOC_PICK?'선택 취소':'선택 삭제'}</button><button class="btn pri sm" data-act="mtDocNew">+ 회의실 자료 넣기</button></div>
- ${DOC_PICK?pickBarHTML('doc',L2.length,DOC_SEL.size):''}<p class="small muted" style="margin:.4rem 0 .6rem">Claude가 만든 문서가 공문별로 묶여 들어와요. AI 회의실 결과는 「회의실 자료」로 따로 저장돼요. 「한글」 표시가 있는 건 한글 파일로 미리 보고 받을 수 있어요.</p>
+ ${DOC_PICK?pickBarHTML('doc',L2.length,DOC_SEL.size):''}<p class="small muted" style="margin:.4rem 0 .6rem">Claude가 만든 문서가 공문별로 묶여 들어와요. AI 회의실 결과는 「회의실 자료」로 따로 저장돼요. 문서를 꾹 누르면 여러 개 선택해서 지울 수 있어요. 「한글」 표시가 있는 건 한글 파일로 미리 보고 받을 수 있어요.</p>
  <div class="chips">${['all',...DOC_KINDS].map(k=>`<button class="chip ${DOCK===k?'on':''}" data-act="docK" data-v="${k}">${k==='all'?'전체':k}</button>`).join('')}</div>
  ${gs.map(([k,ds])=>{const ib=inb[k];const allSel=ds.every(d=>DOC_SEL.has(d.id));return `<div class="card dgrp"><div class="dg-h">${DOC_PICK?`<input class="pickchk" type="checkbox" data-docgroup="${esc(k)}" ${allSel?'checked':''} aria-label="묶음 전체 선택">`:''}<b>📁 ${esc(ib?.title||ds[0].group_title||'따로 만든 문서')}</b>${ib?`<button class="btn ghost sm" data-act="inbOpen" data-id="${ib.id}">공문 보기</button>`:''}</div>
   ${ds.sort((a,b)=>DOC_KINDS.indexOf(a.kind)-DOC_KINDS.indexOf(b.kind)).map(d=>{const inner=`<span class="tag">${esc(d.kind)}</span><span class="df-t">${esc(d.title)}</span>${d.file_b64?'<span class="tag hw">한글</span>':''}<small>V${d.version||1}</small>`;return DOC_PICK?`<div class="dfile pick"><input class="pickchk" type="checkbox" data-docpick="${d.id}" ${DOC_SEL.has(d.id)?'checked':''} aria-label="선택"><button class="open" data-act="docOpen" data-id="${d.id}">${inner}</button></div>`:`<button class="dfile" data-act="docOpen" data-id="${d.id}">${inner}</button>`}).join('')}</div>`}).join('')||`<div class="card"><p class="small muted" style="margin:.4rem 0">아직 만든 문서가 없어요. 받은 공문함에 공문을 넣고 Claude 대화창에서 「공문 처리해 줘」라고 해 보세요.</p></div>`}</div>`}
@@ -2572,7 +2583,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='12.3.2',CACHE_VER='lotto-planner-v12-3-2';
+const APP_VER='12.3.3',CACHE_VER='lotto-planner-v12-3-3';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -3210,7 +3221,19 @@ async function pickApply(kind,day){
 }
 function pickMoveDlg(){openDlg(`<h2>${S.pick.size}개 날짜 옮기기</h2><div class="chips">${[['오늘',0],['내일',1],['모레',2],['다음 주',7]].map(([l,n])=>`<button class="chip" value="q${n}">${l}</button>`).join('')}</div><label class="f">날짜 고르기<input type="date" name="d" value="${today()}"></label><p class="small muted" style="margin:0">반복 일정은 하나만 옮길 수 없어서 그대로 둬요.</p>${btns(false)}`,async()=>{});
  body.onsubmit=async e=>{e.preventDefault();const v=e.submitter?.value;if(v==='cancel'){dlg.close();return}const d=v?.startsWith('q')?ymd(addDays(new Date(),+v.slice(1))):new FormData(body).get('d');dlg.close();await pickApply('move',d)}}
-document.addEventListener('pointerdown',e=>{const it=e.target.closest('#root [data-pick]');if(!it||e.target.closest('button,input,select,a')||S.pick)return;clearTimeout(lpPickT);lpPickT=setTimeout(()=>{lpPick='fired';if(navigator.vibrate)try{navigator.vibrate(30)}catch(x){}S.pick=new Set([it.dataset.pick]);render();setTimeout(()=>{if(lpPick==='fired')lpPick=null},700)},550)});
+document.addEventListener('pointerdown',e=>{
+ const docRow=e.target.closest('#root .dfile[data-act="docOpen"],#root .dfile.pick .open[data-act="docOpen"]');
+ const inbRow=e.target.closest('#root .inb[data-act="inbOpen"],#root .inb.pick .open[data-act="inbOpen"]');
+ if(docRow||inbRow){
+  if(e.target.closest('input'))return;
+  clearTimeout(lpPickT);
+  lpPickT=setTimeout(()=>{lpPick='fired';if(navigator.vibrate)try{navigator.vibrate(30)}catch(x){}
+   if(docRow){DOC_PICK=true;DOC_SEL.add(docRow.dataset.id);toast('선택 모드예요. 여러 개를 눌러 고른 뒤 지울 수 있어요')}
+   else{INB_PICK=true;INB_SEL.add(inbRow.dataset.id);toast('선택 모드예요. 여러 개를 눌러 고른 뒤 지울 수 있어요')}
+   render();setTimeout(()=>{if(lpPick==='fired')lpPick=null},700)},550);
+  return;
+ }
+ const it=e.target.closest('#root [data-pick]');if(!it||e.target.closest('button,input,select,a')||S.pick)return;clearTimeout(lpPickT);lpPickT=setTimeout(()=>{lpPick='fired';if(navigator.vibrate)try{navigator.vibrate(30)}catch(x){}S.pick=new Set([it.dataset.pick]);render();setTimeout(()=>{if(lpPick==='fired')lpPick=null},700)},550)});
 ['pointerup','pointercancel','pointermove'].forEach(t=>document.addEventListener(t,e=>{if(t==='pointermove'&&Math.abs(e.movementX||0)+Math.abs(e.movementY||0)<4)return;clearTimeout(lpPickT)}));
 /* ================= 출퇴근 기록 ================= */
 const AKINDS=['근무','출장','교육','재택','연가','병가','공가','기타'];
@@ -4261,6 +4284,8 @@ document.addEventListener('click',async e=>{
  const a=e.target.closest('[data-act]');
  if(!a){const d=e.target.closest('.day[data-day]');if(d&&!dlg.open){if(S.view==='calendar'&&S.calMode==='month'&&d.closest('.cal')){S.sel=d.dataset.day;render();document.querySelector('.calwrap+.card')?.scrollIntoView({behavior:'smooth',block:'nearest'})}else dayView(d.dataset.day)}return}
  const{act,id,day,v}=a.dataset,dayOpen=S.dayOpen;
+ if(DOC_PICK&&act==='docOpen'){e.preventDefault();e.stopPropagation();DOC_SEL.has(id)?DOC_SEL.delete(id):DOC_SEL.add(id);render();return}
+ if(INB_PICK&&act==='inbOpen'&&a.closest('.inb.pick')){e.preventDefault();e.stopPropagation();INB_SEL.has(id)?INB_SEL.delete(id):INB_SEL.add(id);render();return}
  if(act==='toggleTask'||act==='toggleRoutine'){e.stopPropagation();const on=a.checked;await(act==='toggleTask'?toggleTask(id,on):toggleRoutine(id,on));render();if(dlg.open&&dayOpen)dayView(dayOpen);return}
  e.preventDefault();e.stopPropagation();
  const A={newEvent:()=>editEvent(null,day),newTask:()=>editTask(null,day),editEvent:()=>editEvent(id,null,day||null),editTask:()=>editTask(id),
@@ -4283,8 +4308,8 @@ document.addEventListener('click',async e=>{
   inbPickAll:()=>{const ids=(DB.doc_inbox||[]).filter(x=>!x.deleted_at&&x.source!=='meeting').map(x=>x.id);const all=ids.length&&ids.every(x=>INB_SEL.has(x));INB_SEL=all?new Set():new Set(ids);render()},
   inbPickDel:async()=>{if(await bulkDelete('doc_inbox',INB_SEL,'공문')){INB_PICK=false;render()}},
   docPick:()=>{DOC_PICK=!DOC_PICK;if(!DOC_PICK)DOC_SEL.clear();render()},
-  docPickAll:()=>{const ids=(DB.doc_files||[]).filter(x=>!x.deleted_at&&(DOCK==='all'||x.kind===DOCK)).map(x=>x.id);const all=ids.length&&ids.every(x=>DOC_SEL.has(x));DOC_SEL=all?new Set():new Set(ids);render()},
-  docPickDel:async()=>{const ids=[...DOC_SEL].filter(id=>!String(id).startsWith('meeting:'));if(ids.length!==DOC_SEL.size)toast('회의 자료는 회의방 기록이라 여기서 지우지 않아요');if(await bulkDelete('doc_files',ids,'문서')){DOC_PICK=false;render()}},ruleEdit:()=>ruleEdit(),styleAdd:()=>styleEdit(null),habitLog:()=>habitLogDlg(id),shareDlg:()=>shareDlg(id),chatOpen:async()=>{S.chatConn=id;CHAT.tab=v||'chat';CHAT.q='';if(!CHAT.loaded[id])await chatLoad(id);if('Notification'in window&&Notification.permission==='default'){try{Notification.requestPermission()}catch(e){}}go('chat')},noteNew:()=>noteNew(id),chatTab:()=>{CHAT.tab=v;render()},chatSearch:()=>{const q=prompt('대화에서 찾을 말',CHAT.q||'');if(q!=null){CHAT.q=q.trim();render()}},chatSearchOff:()=>{CHAT.q='';render()},chatReplyOff:()=>{CHAT.reply=null;render()},chatJump:()=>{document.querySelector(`[data-mid="${id}"]`)?.scrollIntoView({block:'center',behavior:'smooth'})},deskHome:async()=>{await setPref('deskHome',v);toast('PC 첫 화면 배치를 바꿨어요')},bEdit:()=>{S.bEdit=!S.bEdit;render()},bAdd:()=>bAddDlg(),bReset:async()=>{await bSave(BOARD_DEF.map(x=>({...x})))},bDel:async()=>{const L=bLayout();L.splice(+v,1);await bSave(L)},bSize:async()=>{const L=bLayout(),x=L[+v],i=BW.findIndex(b=>b[0]===x.w&&b[1]===x.h),n=BW[(i+1)%BW.length];x.w=n[0];x.h=n[1];await bSave(L)},kakaoOpen:()=>kakaoOpen(),shareDay:()=>{const d=S.schDay||today();shareText('일정',dayText(d))},kakaoKey:async()=>{const k=prompt('카카오 개발자 사이트의 JavaScript 키를 붙여 넣으세요 (비우면 끄기)',prefs().kakaoKey||'');if(k==null)return;await setPref('kakaoKey',k.trim());KSDK=null;toast(k.trim()?'카카오 키를 넣었어요. 이제 카톡 카드로 공유돼요':'카카오 키를 뺐어요')},mShow:()=>mSave(v,{hide:mHid(v).filter(k=>k!==id)}),tmAdd:()=>{addTimer(+v,`${v}분 타이머`);toast(`${v}분 뒤에 알려 드릴게요`)},tmDel:()=>{TIMERS=TIMERS.filter(x=>x.id!==id);saveTimers();render()},styleEdit:()=>styleEdit(id),spGo:()=>spGo(v),schDay:()=>{S.schDay=v;render()},schMode:()=>{S.schMode=v;render()},schShift:()=>{S.schDay=shiftRange(S.schMode,S.schDay||today(),+v);render()},schPick:()=>{S.schDay=v;S.schMode='day';render()},schPick2:()=>{S.schDay=v;render()},schMonth:()=>{S.schDay=v;S.schMode='month';render()},schWk:()=>{S.schDay=ymd(addDays(parse(S.schDay||today()),+v));render()},
+  docPickAll:()=>{const ids=allDocFiles().filter(x=>DOCK==='all'||x.kind===DOCK).map(x=>x.id);const all=ids.length&&ids.every(x=>DOC_SEL.has(x));DOC_SEL=all?new Set():new Set(ids);render()},
+  docPickDel:async()=>{const all=[...DOC_SEL];const meetingIds=all.filter(id=>String(id).startsWith('meeting:')).map(id=>String(id).slice(8));const ids=all.filter(id=>!String(id).startsWith('meeting:'));let ok=true;if(ids.length)ok=await bulkDelete('doc_files',ids,'문서');if(ok&&meetingIds.length){const linked=(DB.doc_files||[]).filter(x=>meetingIds.includes(x.inbox_id)).map(x=>x.id);if(linked.length)await softDeleteMany('doc_files',linked,true).catch(()=>null);ok=await bulkDelete('doc_inbox',meetingIds,'회의 자료')}if(ok){DOC_PICK=false;DOC_SEL.clear();render()}},ruleEdit:()=>ruleEdit(),styleAdd:()=>styleEdit(null),habitLog:()=>habitLogDlg(id),shareDlg:()=>shareDlg(id),chatOpen:async()=>{S.chatConn=id;CHAT.tab=v||'chat';CHAT.q='';if(!CHAT.loaded[id])await chatLoad(id);if('Notification'in window&&Notification.permission==='default'){try{Notification.requestPermission()}catch(e){}}go('chat')},noteNew:()=>noteNew(id),chatTab:()=>{CHAT.tab=v;render()},chatSearch:()=>{const q=prompt('대화에서 찾을 말',CHAT.q||'');if(q!=null){CHAT.q=q.trim();render()}},chatSearchOff:()=>{CHAT.q='';render()},chatReplyOff:()=>{CHAT.reply=null;render()},chatJump:()=>{document.querySelector(`[data-mid="${id}"]`)?.scrollIntoView({block:'center',behavior:'smooth'})},deskHome:async()=>{await setPref('deskHome',v);toast('PC 첫 화면 배치를 바꿨어요')},bEdit:()=>{S.bEdit=!S.bEdit;render()},bAdd:()=>bAddDlg(),bReset:async()=>{await bSave(BOARD_DEF.map(x=>({...x})))},bDel:async()=>{const L=bLayout();L.splice(+v,1);await bSave(L)},bSize:async()=>{const L=bLayout(),x=L[+v],i=BW.findIndex(b=>b[0]===x.w&&b[1]===x.h),n=BW[(i+1)%BW.length];x.w=n[0];x.h=n[1];await bSave(L)},kakaoOpen:()=>kakaoOpen(),shareDay:()=>{const d=S.schDay||today();shareText('일정',dayText(d))},kakaoKey:async()=>{const k=prompt('카카오 개발자 사이트의 JavaScript 키를 붙여 넣으세요 (비우면 끄기)',prefs().kakaoKey||'');if(k==null)return;await setPref('kakaoKey',k.trim());KSDK=null;toast(k.trim()?'카카오 키를 넣었어요. 이제 카톡 카드로 공유돼요':'카카오 키를 뺐어요')},mShow:()=>mSave(v,{hide:mHid(v).filter(k=>k!==id)}),tmAdd:()=>{addTimer(+v,`${v}분 타이머`);toast(`${v}분 뒤에 알려 드릴게요`)},tmDel:()=>{TIMERS=TIMERS.filter(x=>x.id!==id);saveTimers();render()},styleEdit:()=>styleEdit(id),spGo:()=>spGo(v),schDay:()=>{S.schDay=v;render()},schMode:()=>{S.schMode=v;render()},schShift:()=>{S.schDay=shiftRange(S.schMode,S.schDay||today(),+v);render()},schPick:()=>{S.schDay=v;S.schMode='day';render()},schPick2:()=>{S.schDay=v;render()},schMonth:()=>{S.schDay=v;S.schMode='month';render()},schWk:()=>{S.schDay=ymd(addDays(parse(S.schDay||today()),+v));render()},
   docAI:()=>docAI(),aiChip:()=>aiSend(v),aiBrief:()=>aiSend('오늘 브리핑해 줘. 무엇부터 하면 좋을지 3가지로'),aiClear:()=>{AI.chat=[];aiSaveChat();render()},
   aiApply:async()=>{const[i,j]=v.split(':').map(Number);const ok=await aiApply(i,j);render();toast(ok?'넣었어요':'넣지 못했어요. 내용을 확인해 주세요')},aiApplyAll:async()=>{const i=+v;let n=0;for(const j of (AI.chat[i]?.actions||[]).keys())if(await aiApply(i,j))n++;render();toast(`${n}개 넣었어요`)},
   aiKeySave:()=>aiKeySave(),aiPing:async()=>{toast('확인하는 중이에요');const r=await aiCall({action:'ping'});toast(r.ok?`정상 연결 · ${r.name||r.model}`:aiErrMsg(r.error))},aiKeyClear:async()=>{if(!confirm('저장한 Claude 키를 지울까요? 지우면 기본 비서로 돌아가요'))return;await sb.rpc('ai_key_clear');AI.has=false;AI.model=null;render();toast('키를 지웠어요')},
