@@ -2400,7 +2400,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='12.1.0',CACHE_VER='lotto-planner-v12-1';
+const APP_VER='12.2.0',CACHE_VER='lotto-planner-v12-2';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -4238,12 +4238,48 @@ function pendingScreen(){
  <p class="small muted" style="text-align:center">${esc(user?.email||'')}</p><button class="btn pri" id="reChk">다시 확인</button><button class="btn" id="outBtn">로그아웃</button></div></div>`;
  $('#reChk').onclick=()=>start();$('#outBtn').onclick=async()=>{await sb.auth.signOut();mode='';user=null;loginScreen()};
 }
+async function seedPensionLoan2027Q1(){
+ const p=prefs();if(p.pensionLoan2027Q1Seeded)return;
+ if(mode==='sb'&&ACC_READY&&ACC.me&&!ACC.me.is_admin)return;
+ const cat=DB.options.find(o=>o.field==='category'&&o.label==='개인')?.id||null;
+ const put=async(t,row)=>{
+  if(mode==='demo')return upsert(t,row);
+  row={...row,user_id:user.id,updated_at:new Date().toISOString()};
+  if(t!=='settings'&&!row.id)row.id=uid();
+  const{error}=await sb.from(t).upsert(row);if(error)throw error;
+  const key=t==='settings'?'user_id':'id',i=DB[t].findIndex(r=>r[key]===row[key]);
+  if(i>=0)DB[t][i]={...DB[t][i],...row};else DB[t].push(row);
+  return row;
+ };
+ const at=(d,t)=>new Date(`${d}T${t}:00+09:00`).toISOString();
+ const path='신청 경로: 공무원연금공단 홈페이지 → 연금복지포털 → 복지서비스 → 융자사업 → 연금대부 → 인터넷 연금대부 신청';
+ const notice='공식 공지: https://www.geps.or.kr/notiCommunication_notice_center/44256';
+ const events=[
+  {title:'연금대부 주택자금 신청 시작',date:'2027-01-19',start:'09:00',end:'10:00',reminders:[1440,60],memo:`2027년 1분기 주택자금 신청 시작\n금리 연 5.02% · 한도 최대 6,000만원\n재원 소진 시 마감될 수 있어요.\n${path}\n${notice}`},
+  {title:'청년 행복도약 신청 전날 준비',date:'2027-01-21',start:'19:00',end:'20:00',reminders:[60,0],memo:`내일 오전 9시 청년 행복도약 신청 시작\n오늘 확인할 것: 인증서·간편인증 등록, 본인확인 수단, 신청 경로 접속, 신청 금액\n아이디·비밀번호만으로는 신청할 수 없어요.\n${path}\n${notice}`},
+  {title:'청년 행복도약 신청 대기',date:'2027-01-22',start:'08:30',end:'09:00',reminders:[0],memo:`오전 9시 신청 시작 전 대기\n인증서·간편인증과 본인확인 수단을 미리 준비하세요.\n${path}`},
+  {title:'연금대부 청년 행복도약 신청 시작',date:'2027-01-22',start:'09:00',end:'10:00',reminders:[1440,30,0],memo:`2027년 1분기 청년 행복도약 신청 시작\n대상 19~34세 · 한도 최대 2,000만원 · 금리 연 4.02%(변동)\n신용점수 515점 이상이면 구간과 관계없이 청년 한도 적용, 514점 이하는 신청 불가\n재원 소진 시 당일 마감될 수 있어요.\n${path}\n${notice}`},
+  {title:'연금대부 일반대출 신청 시작',date:'2027-01-26',start:'09:00',end:'10:00',reminders:[1440,60],memo:`2027년 1분기 일반대출 신청 시작\n금리 연 5.02% · 한도 최대 2,000만원\n재원 소진 시 마감될 수 있어요.\n${path}\n${notice}`}
+ ];
+ for(const e of events){
+  if(DB.events.some(x=>x.title===e.title&&ymd(new Date(x.start_at))===e.date))continue;
+  await put('events',{title:e.title,start_at:at(e.date,e.start),end_at:at(e.date,e.end),all_day:false,category_id:cat,place:'공무원연금공단 연금복지포털',memo:e.memo,reminders:e.reminders,area:'personal'});
+ }
+ const taskTitle='연금대부 신청 준비 끝내기';
+ if(!DB.tasks.some(x=>x.title===taskTitle&&x.due_date==='2027-01-21')){
+  await put('tasks',{title:taskTitle,due_date:'2027-01-21',due_time:'19:00',category_id:cat,priority:1,important:true,urgent:false,sort:DB.tasks.length,reminders:[1440,60,0],area:'personal',memo:`청년 행복도약 신청 전날 준비\n□ 인증서 또는 간편인증 등록·로그인 테스트\n□ 휴대폰·신용카드 본인확인 수단 준비\n□ 신청 금액 결정\n□ 연금복지포털 신청 경로 접속 확인\n□ 자격 확인: 최초 대부 또는 기존 대부 2026-12-31까지 완납\n${path}\n${notice}`});
+ }
+ p.pensionLoan2027Q1Seeded=true;
+ await put('settings',{user_id:user?.id||'demo',prefs:p});
+ toast('연금대부 일정 5개와 준비 할 일을 넣었어요');
+}
 async function start(){
  migrateLayout=true;
  try{await loadAll()}catch(x){mode='';loginScreen('데이터를 불러오지 못했어요: '+x.message);return}
  if(mode==='sb'&&ACC_READY&&(!ACC.me||ACC.me.status!=='approved')){pendingScreen();return}
  if(!DB.settings.length)await upsert('settings',{user_id:user?.id||'demo',prefs:{...DEFAULT_PREFS}});
  if(mode==='sb'){try{await ensureMoneyCats()}catch(e){}}
+ try{await seedPensionLoan2027Q1()}catch(e){console.error(e)}
  try{await runRecurring()}catch(e){console.error(e)}
  fetchWeather();
  if(mode==='sb'&&!DB.shift_types.length&&!DB.options.length){
@@ -4266,7 +4302,7 @@ async function start(){
  loginScreen();
 })();
 if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude\.(ai|site)|claudeusercontent/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__app={APP_VER,CACHE_VER,nextShift,nxHero,backupData,backupCheck,toolsHTML,tbFavs,docPreview,docFileDl,docPages,prefs,setPref,expandFiles,pdfText,officeText,loadTess,upsert,inbOpen,docOpen,inboxPut,vInbox,vDocs,ruleEdit,vSched,vWorkHome,SPACES,spGo,S,vDesk,isDesk,parseDocText,SAMPLE_DOC,nudges,localAssistant,vHome2,vAI,AI,docAI,toggleTask,payCalc,parseReceipt,editEvent,go,ymd,addDays,today,parse,FT,ctxMsg,widgetHTML,LSCENES,lottoScene,quickParse,periodKey,shiftOn,DB,ACC,SH,partners,sunTimes,textOn,contrast,spanHours,lotto,S};
+window.__app={APP_VER,CACHE_VER,nextShift,nxHero,backupData,backupCheck,toolsHTML,tbFavs,docPreview,docFileDl,docPages,prefs,setPref,expandFiles,pdfText,officeText,loadTess,upsert,seedPensionLoan2027Q1,inbOpen,docOpen,inboxPut,vInbox,vDocs,ruleEdit,vSched,vWorkHome,SPACES,spGo,S,vDesk,isDesk,parseDocText,SAMPLE_DOC,nudges,localAssistant,vHome2,vAI,AI,docAI,toggleTask,payCalc,parseReceipt,editEvent,go,ymd,addDays,today,parse,FT,ctxMsg,widgetHTML,LSCENES,lottoScene,quickParse,periodKey,shiftOn,DB,ACC,SH,partners,sunTimes,textOn,contrast,spanHours,lotto,S};
 }
 </script>
 </body>
