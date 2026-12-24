@@ -1843,7 +1843,9 @@ const eventsOn=day=>DB.events.filter(e=>!e.deleted_at&&areaPass(e)&&occursOn(e.r
 /* v12.8: 연결한 구글·애플·아웃룩 캘린더 일정 (보기 전용, 서버가 주소에서 읽어 와요) */
 const EXT={links:[],ev:{},err:{},feed:null,at:0,busy:false,ready:false};
 const CAL_PV={google:['구글','#1c7ed6'],apple:['애플','#e8590c'],outlook:['아웃룩','#0b7285']};
-const extOn=day=>{const a=+parse(day),b=+addDays(parse(day),1),out=[];for(const l of EXT.links){if(!l.enabled)continue;for(const e of EXT.ev[l.id]||[]){
+const calKey=l=>l.provider==='phone'?'ph:'+l.name:l.id;
+const calOff=()=>prefs().calOff||[];
+const extOn=day=>{const a=+parse(day),b=+addDays(parse(day),1),out=[],off=calOff();for(const l of EXT.links){if(!l.enabled||off.includes(calKey(l)))continue;for(const e of EXT.ev[l.id]||[]){
   if(e.a?(day<e.s||(e.e>e.s?day>=e.e:day!==e.s)):(+new Date(e.s)>=b||(+new Date(e.e)<=a&&+new Date(e.s)<a)))continue;
   const cont=!e.a&&+new Date(e.s)<a;out.push({ext:1,title:e.t,all_day:e.a||cont,start_at:e.a?e.s+'T00:00:00':e.s,end_at:e.a?null:e.e,place:e.p||'',cal:l.name,color:l.color})}}
  {const sn=new Set();for(let i=0;i<out.length;i++){const k=out[i].title+(out[i].all_day?'a':+new Date(out[i].start_at));if(sn.has(k))out.splice(i--,1);else sn.add(k)}}return out.sort((x,y)=>(y.all_day-x.all_day)||(x.start_at<y.start_at?-1:1))};
@@ -3456,7 +3458,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.12.11',CACHE_VER='lotto-planner-v13-9-1';
+const APP_VER='13.12.12',CACHE_VER='lotto-planner-v13-9-1';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -6825,7 +6827,8 @@ function calLinksDlg(){
  const f=EXT.feed,u=feedURL(),wc=u.replace(/^https:/,'webcal:');
  openDlg(`<h2>캘린더 연결</h2>${calQuick()}
  <h3 style="margin:.4rem 0 0">① 다른 캘린더를 여기서 보기</h3><p class="small muted" style="margin:.1rem 0 .4rem">구글·애플·아웃룩 일정이 달력에 함께 보여요. 30분마다 새로 받아 오고, 여기서는 보기만 할 수 있어요.</p>
- ${EXT.links.map(l=>`<div class="callink"><span class="dot" style="background:${esc(l.color)}"></span><div class="t"><b>${esc(l.name)}</b><small class="muted">${EXT.err[l.id]?`<span style="color:var(--bad)">${esc(EXT.err[l.id])}</span>`:`${(CAL_PV[l.provider]||['캘린더'])[0]} · 일정 ${(EXT.ev[l.id]||[]).length}개`}</small></div><button type="button" class="btn sm" data-cl="del" data-id="${l.id}" ${l.provider==='phone'?'hidden':''}>연결 끊기</button></div>`).join('')}
+ ${EXT.links.map(l=>{const on=!calOff().includes(calKey(l));return `<div class="callink"><span class="dot" style="background:${esc(l.color)}"></span><div class="t"><b>${esc(l.name)}</b><small class="muted">${EXT.err[l.id]?`<span style="color:var(--bad)">${esc(EXT.err[l.id])}</span>`:`${(CAL_PV[l.provider]||['캘린더'])[0]} · 일정 ${(EXT.ev[l.id]||[]).length}개${on?'':' · 꺼짐'}`}</small></div><label class="toggle" style="padding:0;border:0" title="켜면 달력에 보여요"><input type="checkbox" class="sw" data-clt="${esc(calKey(l))}" ${on?'checked':''} aria-label="${esc(l.name)} 달력에 보이기"></label>${l.provider==='phone'?'':`<button type="button" class="btn sm" data-cl="del" data-id="${l.id}">연결 끊기</button>`}</div>`}).join('')}
+ <p class="small muted" style="margin:.4rem 0 0">스위치를 끄면 연결은 그대로 두고 달력에서만 숨겨요. 휴대폰 캘린더 연결 해제는 위젯 앱에서 해요.</p>
  <div class="row" style="flex-wrap:wrap;margin-top:.6rem"><button type="button" class="btn sm" data-cl="add" data-v="google">+ 구글</button><button type="button" class="btn sm" data-cl="add" data-v="apple">+ 애플</button><button type="button" class="btn sm" data-cl="add" data-v="outlook">+ 아웃룩</button>${EXT.links.length?'<button type="button" class="btn ghost sm" data-cl="sync">지금 새로고침</button>':''}</div>
  <p class="small muted" style="margin:.6rem 0 0">삼성 캘린더는 주소로 연결하는 방식이 없어요. 위 「휴대폰 달력과 한 번에 연결」(위젯 앱)을 하면 삼성·구글 계정 일정이 함께 들어와요. 또는 삼성 캘린더에서 구글 계정 동기화를 켜 두면 구글 연결로도 보여요.</p>
  <h3 style="margin:1.3rem 0 0">② 내 일정을 다른 캘린더에서 보기</h3><p class="small muted" style="margin:.1rem 0 .4rem">여기 적은 일정이 구글·애플 캘린더에도 떠요. 주소를 아는 사람은 일정을 볼 수 있으니 남에게 주지 마세요.</p>
@@ -6834,13 +6837,15 @@ function calLinksDlg(){
  <p class="small muted">구글은 새 일정이 뜨기까지 몇 시간에서 하루쯤 걸릴 수 있어요. 휴대폰에서 구글에 추가가 안 되면 PC에서 눌러 주세요.</p>
  <div class="row"><button type="button" class="btn ghost sm" data-cl="renew">주소 새로 만들기</button><button type="button" class="btn ghost sm danger" data-cl="off">끄기</button></div>`:`<label class="f">보낼 일정<select id="cfArea0"><option value="personal">개인만</option><option value="all">업무 + 개인</option><option value="work">업무만</option></select></label><button type="button" class="btn sm" data-cl="on">켜기</button>`}
  <div class="err" id="clErr" role="alert"></div><div class="row" style="margin-top:1rem"><span class="spacer"></span><button class="btn" value="cancel" formnovalidate>닫기</button></div>`,async()=>true);
- const er=m=>{const x=$('#clErr');if(x)x.textContent=m||''},chk=r=>{if(r.error){er('저장하지 못했어요: '+r.error.message);throw r.error}return r};
+ const er=m=>{const x=$('#clErr');if(x)x.textContent=m||''},chk=r=>{if(r.error){console.error(r.error);er('저장하지 못했어요. 잠시 뒤 다시 해 주세요');throw r.error}return r};
+ body.querySelectorAll('[data-clt]').forEach(t=>t.onchange=async()=>{const k=t.dataset.clt,off=calOff().filter(x=>x!==k);if(!t.checked)off.push(k);await setPref('calOff',off);toast(t.checked?'달력에 보이게 켰어요':'달력에서 숨겼어요. 연결은 그대로예요');render();calLinksDlg()});
  const saveF=async p=>{chk(await sb.from('cal_feeds').update(p).eq('user_id',user.id));Object.assign(EXT.feed,p);toast('바꿨어요')};
  body.querySelector('#cfArea')?.addEventListener('change',e=>saveF({area:e.target.value}));
  body.querySelector('#cfMemo')?.addEventListener('change',e=>saveF({with_memo:e.target.checked}));
  body.querySelectorAll('[data-cl]').forEach(b=>b.onclick=async()=>{const a=b.dataset.cl,id=b.dataset.id;
   if(a==='add')return calAddDlg(b.dataset.v);
   if(a==='copy'){try{await navigator.clipboard.writeText(u);toast('주소를 복사했어요')}catch(e){er(u)}return}
+  if(a==='del'&&String(id).startsWith('ph:')){er('휴대폰 캘린더는 위젯 앱에서 연결을 해제해요. 여기서는 스위치로 숨길 수 있어요');return}
   if(a==='del'&&!confirm('이 캘린더 연결을 끊을까요? 원래 캘린더의 일정은 그대로예요'))return;
   if(a==='renew'&&!confirm('주소를 새로 만들까요? 지금 연결한 캘린더에서는 더 이상 새로 받지 못해 다시 추가해야 해요'))return;
   if(a==='off'&&!confirm('내보내기를 끌까요? 구글·애플 캘린더에서 이 앱 일정이 더 이상 갱신되지 않아요'))return;
