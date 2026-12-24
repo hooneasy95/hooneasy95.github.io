@@ -868,7 +868,7 @@ main{padding-top:1rem}
 .mt-enter{display:flex;width:100%;align-items:center;gap:.8rem;margin:0 0 .8rem;padding:1rem;border:0;border-radius:1.1rem;background:linear-gradient(135deg,#3556a8,#6d5efc);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 .7rem 1.6rem rgba(53,86,168,.28)}
 .mt-enter b{font-size:1.05rem}.mt-enter small{display:block;opacity:.88;margin-top:.15rem}.mt-enter .go{margin-left:auto;font-size:1.5rem}
 .mt-live-list{display:grid;gap:.45rem;margin:.6rem 0}.mt-req{display:flex;width:100%;align-items:center;gap:.55rem;padding:.65rem .75rem;border:1px solid var(--line);border-radius:.85rem;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.mt-req.on{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 25%,transparent)}.mt-req b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mt-status{flex:none;font-size:.74rem;font-weight:850;padding:.22rem .5rem;border-radius:2rem;background:var(--line)}.mt-status.waiting{background:#fff3bf;color:#7a5200}.mt-status.working{background:#d3f9d8;color:#1b5e20}.mt-status.done{background:#d0ebff;color:#114a7a}.mt-status.error{background:#ffe3e3;color:#8a1f1f}
-.mt-chat{display:grid;gap:.65rem;margin:.7rem 0}.mt-msg{display:flex;gap:.55rem;align-items:flex-start}.mt-ava{flex:none;width:2.35rem;height:2.35rem;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:.78rem}.mt-bub{flex:1;min-width:0;padding:.65rem .75rem;border:1px solid var(--line);border-radius:.35rem 1rem 1rem 1rem;background:var(--card)}.mt-bub b{font-size:.86rem}.mt-bub small{color:var(--sub);margin-left:.35rem}.mt-bub p{margin:.3rem 0 0;white-space:pre-wrap;line-height:1.55;font-size:.92rem}.mt-empty{padding:.9rem;border:1px dashed var(--line);border-radius:.9rem;color:var(--sub);text-align:center}
+.mt-close{position:sticky;bottom:calc(5.4rem + env(safe-area-inset-bottom));display:block;margin:.7rem auto 0;box-shadow:0 4px 14px rgba(0,0,0,.2);background:var(--cardsolid);z-index:3}@media(min-width:861px){.mt-close{bottom:1rem}}.mt-chat{display:grid;gap:.65rem;margin:.7rem 0}.mt-msg{display:flex;gap:.55rem;align-items:flex-start}.mt-ava{flex:none;width:2.35rem;height:2.35rem;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:.78rem}.mt-bub{flex:1;min-width:0;padding:.65rem .75rem;border:1px solid var(--line);border-radius:.35rem 1rem 1rem 1rem;background:var(--card)}.mt-bub b{font-size:.86rem}.mt-bub small{color:var(--sub);margin-left:.35rem}.mt-bub p{margin:.3rem 0 0;white-space:pre-wrap;line-height:1.55;font-size:.92rem}.mt-empty{padding:.9rem;border:1px dashed var(--line);border-radius:.9rem;color:var(--sub);text-align:center}
 .pickbar{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.55rem 0;padding:.6rem .7rem;border:1px solid var(--line);border-radius:.9rem;background:var(--card)}.pickbar b{margin-right:auto}.docs .pickbar,.inbox .pickbar{position:sticky;top:.4rem;bottom:auto;left:auto;transform:none;width:auto;z-index:5;background:var(--cardsolid)}.dfile.pick,.inb.pick{cursor:default}.pickchk{width:1.25rem;height:1.25rem;flex:none;accent-color:var(--acc)}.dfile .open{flex:1;min-width:0;display:flex;align-items:center;gap:.55rem;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}.inb .open{flex:1;min-width:0;display:flex;align-items:center;gap:.65rem;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}
 .docplan{display:grid;gap:.45rem;margin:.55rem 0}.planrow{display:flex;gap:.55rem;align-items:flex-start;padding:.6rem .7rem;border:1px solid var(--line);border-radius:.85rem;background:var(--card)}.planrow input{width:1.2rem;height:1.2rem;accent-color:var(--acc);flex:none;margin-top:.1rem}.planrow b{font-size:.9rem}.planrow small{display:block;color:var(--sub);line-height:1.45;margin-top:.12rem}.reqtag{font-size:.72rem;font-weight:850;padding:.16rem .45rem;border-radius:2rem;background:#ffe3e3;color:#8a1f1f}.opttag{font-size:.72rem;font-weight:850;padding:.16rem .45rem;border-radius:2rem;background:var(--line);color:var(--sub)}
 </style>
@@ -2023,7 +2023,7 @@ function inbRow(x){const[st,sd]=INB_ST[x.status]||INB_ST.waiting;const n=(x.resu
 async function inbAuto(id){
  const x=(DB.doc_inbox||[]).find(z=>z.id===id);if(!x)return false;
  const req=x.answers?.request||'';
- await upsert('doc_inbox',{...x,status:'waiting',answers:{...(x.answers||{}),auto_process:true,auto_requested_at:new Date().toISOString(),doc_policy:'conditional-v1'},note:[x.note,req?`사용자 요청·명령: ${req}`:''].filter(Boolean).join('\n')||null});
+ await upsert('doc_inbox',{...x,status:'waiting',answers:{...(x.answers||{}),auto_process:!(x.answers?.make_wait?.length&&x.answers.make_by==='claude'),auto_requested_at:new Date().toISOString(),doc_policy:'conditional-v1'},note:[x.note,req&&!String(x.note||'').includes('사용자 요청·명령:')?`사용자 요청·명령: ${req}`:''].filter(Boolean).join('\n')||null});
  render();toast('윌리엄에게 자동 처리를 맡겼어요. 끝나면 여기에 결과가 떠요');return true;
 }
 async function inbAutoAll(){
@@ -2093,10 +2093,16 @@ async function arrivalCheck(){
    arrivalPop((r.title||'새 문서')+(fresh.length>1?` 외 ${fresh.length-1}개`:''),`${[...new Set(fresh.map(f=>f.kind||'문서'))].join(', ')} · 문서함에 도착했어요`);
    moved=true;
   }
+  /* 계획 문서만 만들고 끝난 공문은 빠진 종류를 자동 확인으로 넘겨요 */
+  for(const x of (DB.doc_inbox||[]).filter(x=>x.status==='done'&&x.answers?.make_by==='claude'&&x.answers.auto_process)){const m=makeWait(x);if(m.length){await docMake(x.id,m,true);moved=true}}
   if(moved&&(S.view==='docs'||S.view==='inbox')&&!dlg.open)render();
  }catch(e){console.error(e)}
 }
 setInterval(arrivalCheck,15000);
+/* 다른 기기·자동 처리로 바뀐 공문과 문서를 앱에 돌아올 때 다시 받아요 */
+let HID_AT=0;
+document.addEventListener('visibilitychange',async()=>{if(document.hidden){HID_AT=Date.now();return}if(mode!=='sb'||!user||!HID_AT||Date.now()-HID_AT<30000||dlg.open)return;
+ try{const[a,b]=await Promise.all(['doc_inbox','doc_files'].map(t=>sb.from(t).select('*').eq('user_id',user.id)));if(a.error||b.error)return;DB.doc_inbox=a.data;DB.doc_files=b.data;if(['docs','inbox','whome'].includes(S.view)&&!dlg.open&&!DOC_PICK&&!INB_PICK)render()}catch(e){console.warn(e)}});
 document.addEventListener('change',e=>{if(e.target.id==='mtFiles'){MTF.push(...[...e.target.files].slice(0,10-MTF.length));e.target.value='';mtFileShow();if(MTF.length)toast(`파일 ${MTF.length}개를 첨부했어요`)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mtrm]');if(b){MTF.splice(+b.dataset.mtrm,1);mtFileShow()}});
 function vInbox(){
@@ -2118,7 +2124,7 @@ function inbOpen(id){const x=(DB.doc_inbox||[]).find(z=>z.id===id);if(!x)return;
  <div class="row" style="margin-top:.6rem"><button type="button" class="btn ghost sm danger" id="inbDel">지우기</button>${['waiting','working'].includes(x.status)?`<button type="button" class="btn sm" id="inbStop">⏸ 자동 처리 중지</button>`:''}<button type="button" class="btn sm" id="inbRestart">↻ 재시작·재전송</button>${aiReady()&&x.status==='waiting'?`<button type="button" class="btn sm" id="inbApi">지금 API로 분석</button>`:''}<span class="spacer"></span><button class="btn sm" value="cancel">닫기</button></div>`,async()=>false);
  if(x.result){DOCITEMS=(x.files||[]).map(f=>({name:f.name,kind:'text',text:''}));docShow(x.result,x.source==='chat'?'Claude 대화창에서 분석':'Claude 분석',null,[])}
  body.querySelector('#inbStop')?.addEventListener('click',async()=>{if(!confirm('자동 처리를 중지할까요?'))return;await upsert('doc_inbox',{...x,status:'error',answers:{...(x.answers||{}),auto_process:false},note:'사용자가 자동 처리를 중지했어요'});dlg.close();render();toast('자동 처리를 중지했어요')});
- body.querySelector('#inbRestart')?.addEventListener('click',async()=>{await upsert('doc_inbox',{...x,status:'waiting',answers:{...(x.answers||{}),auto_process:true,auto_requested_at:new Date().toISOString()},note:x.answers?.request?`사용자 요청·명령: ${x.answers.request}`:x.note});dlg.close();render();toast('다시 자동 처리로 보냈어요. 2분 안에 시작해요')});
+ body.querySelector('#inbRestart')?.addEventListener('click',async()=>{const byC=x.answers?.make_by==='claude'&&!x.answers.auto_process;await upsert('doc_inbox',{...x,status:'waiting',answers:{...(x.answers||{}),auto_process:!byC,auto_requested_at:new Date().toISOString()},note:x.answers?.request?`사용자 요청·명령: ${x.answers.request}`:x.note});dlg.close();render();toast(byC?'다시 맡겼어요. 매시간 자동으로 만들어요':'다시 자동 처리로 보냈어요. 2분 안에 시작해요')});
  body.querySelector('#inbDel').onclick=async()=>{if(!confirm('이 공문을 받은 공문함에서 지울까요? 이미 업무에 넣은 할 일은 그대로 남아요'))return;try{await softDeleteMany('doc_inbox',[x.id],true);dlg.close();render();toast('지웠어요',async()=>{await softDeleteMany('doc_inbox',[x.id],false);render()})}catch(e){toast('지우지 못했어요: '+(e.message||e))}};
  body.querySelector('#inbApi')?.addEventListener('click',async()=>{const out=$('#docOut');out.innerHTML='<div class="aiwait"><span>Claude가 읽고 있어요</span><i class="dots"><b></b><b></b><b></b></i></div>';const r=await aiCall({action:'doc',files:[{name:x.title||'공문',type:'text/plain',data:(x.text||'').slice(0,120000)}],today:today()});if(!r.data){out.innerHTML=`<p class="err">${esc(aiErrMsg(r.error))}</p>`;return}await upsert('doc_inbox',{...x,status:'done',result:r.data});DOCINB=DB.doc_inbox.find(z=>z.id===x.id);docShow(r.data,'Claude 분석(API)',null,[])});
  body.querySelectorAll('[data-inbdl]').forEach(b=>b.onclick=async()=>{const f=x.files[+b.dataset.inbdl];if(mode!=='sb'){toast('체험 모드에서는 원본을 보관하지 않아요');return}const{data,error}=await sb.storage.from('docinbox').createSignedUrl(f.path,120);if(error){toast('원본을 열지 못했어요');return}window.open(data.signedUrl,'_blank')});
@@ -2167,17 +2173,18 @@ const kindsCmd=(ks,again)=>`${again?'이미 있는 문서는 그대로 두고, '
 const kindsSpec=ks=>`[문서 종류별 짜임]\n${ks.map(k=>`- ${k}: ${KIND_SPEC[k]||''}`).join('\n')}\n[글 쓰는 법]\n# 제목, > 요약, ## 장 제목, □ 소제목, ● 본문, - 세부, · 더 세부, * 주석, ※ 참고, 표는 | 칸 | 칸 |. 공문에 없는 사실·숫자는 지어내지 말고 [  ]로 비운다.\n${QUALITY}`;
 const stripCmd=t=>String(t||'').replace(/^\[사용자 요청·명령\][\s\S]*?(?=\n\[파일: |$)/,'').trim();
 /* 이미 있는 공문에 빠진 문서를 만들어 달라고 맡기기 */
-async function docMake(id,ks){
+async function docMake(id,ks,quiet){
  let x=(DB.doc_inbox||[]).find(z=>z.id===id);if(!x)return;
  if(mode==='sb'){const{data}=await sb.from('doc_inbox').select('*').eq('id',id).maybeSingle();if(data)x=data}
- if(x.status==='working'||makeWait(x).length){toast('지금 만들고 있어요. 끝나면 이어서 눌러 주세요');return}
- if(!confirm(`${ks.join(', ')}\n\n이 문서 ${ks.length}개를 만들까요?\n${MAKE_WHEN}`))return;
+ if(quiet){if(x.status!=='done'||x.answers?.make_by!=='claude'||!x.answers?.auto_process)return}
+ else if(x.status==='working'||makeWait(x).length){toast('지금 만들고 있어요. 끝나면 이어서 눌러 주세요');return}
+ if(!quiet&&!confirm(`${ks.join(', ')}\n\n이 문서 ${ks.length}개를 만들까요?\n${MAKE_WHEN}`))return;
  const cmd=kindsCmd(ks,true);
  await upsert('doc_inbox',{...x,status:'waiting',text:`[사용자 요청·명령]\n${cmd}\n\n${kindsSpec(ks)}\n\n${stripCmd(x.text)}`,note:`사용자 요청·명령: ${cmd}`,
   answers:{...(x.answers||{}),request:cmd,doc_kinds:ks,make_wait:ks,make_at:new Date().toISOString(),doc_plan:ks.map((k,i)=>({id:'make'+i,kind:k,title:k,required:true,selected:true,reason:'사용자가 문서함에서 직접 요청'})),auto_process:false,make_by:'claude',auto_requested_at:new Date().toISOString()}});
- render();toast(`문서 ${ks.length}개를 맡겼어요. 매시간 자동으로 만들어요`)}
+ if(quiet)return;render();toast(`문서 ${ks.length}개를 맡겼어요. 매시간 자동으로 만들어요`)}
 /* 아직 만드는 중인 종류: 맡긴 것(doc_kinds) 가운데 문서함에 없는 것 */
-const makeWait=x=>{if(!x||x.deleted_at||x.source==='meeting'||x.status==='error')return[];const a=x.answers||{};if(a.make_wait?.length&&['waiting','working'].includes(x.status))return a.make_wait;if(!a.doc_kinds?.length||(!a.auto_process&&a.make_by!=='claude'))return[];
+const makeWait=x=>{if(!x||x.deleted_at||x.source==='meeting'||x.status==='error')return[];const a=x.answers||{};if(a.make_wait?.length&&['waiting','working'].includes(x.status))return a.make_wait;if(!a.doc_kinds?.length||!a.auto_process)return[];
  const has=(DB.doc_files||[]).filter(d=>!d.deleted_at&&d.inbox_id===x.id).map(d=>d.kind);return a.doc_kinds.filter(k=>!has.includes(k))};
 const MAKE_WHEN='평일 8~18시에 매시간 자동으로 만들어요. 바로 필요하면 Claude 대화창에 「공문 처리해 줘」라고 하세요';
 const DOC_KINDS=['계획 문서','1장 보고서','세부 계획서','알림 문서','회신 서식','제출 서식','회의실 자료','기타'];
@@ -2396,7 +2403,7 @@ function mtSetStep(n,auto){
 setInterval(()=>{if(typeof S==='undefined'||S.view!=='meeting'){MT_IN=false;return}if(MT_AUTO&&document.querySelector('.mt-office'))mtSetStep(MT_STEP+1,true)},4500);
 const mtDocs=()=>allDocFiles().filter(x=>x.kind==='회의실 자료').sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
 const mtReqs=()=>(DB.doc_inbox||[]).filter(x=>!x.deleted_at&&x.source==='meeting'&&(mode!=='sb'||x.user_id===user?.id)).sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
-let MT_SEL=null,MT_SIG='',MT_REFRESHING=false,MT_LAST='',MT_ERR='';const MT_OPEN=new Set(),DG_CLOSED=new Set();
+let MT_SEL=null,MT_SIG='',MT_REFRESHING=false,MT_LAST='',MT_ERR='',MT_AUTO1=false;const MT_OPEN=new Set(),DG_CLOSED=new Set();
 const MT_STATUS={waiting:'접수 대기',working:'회의 중',done:'회의 끝',draft_req:'회의 중',error:'확인 필요'};
 const mtSpeeches=x=>x?.result?.meeting?.speeches||x?.result?.speeches||[];
 const mtSummary=x=>x?.result?.meeting?.summary||x?.result?.summary||'';
@@ -2451,7 +2458,7 @@ async function mtToDoc(id){
 function mtLiveHTML(){
  const reqs=mtReqs();
  if(!MT_SEL||!reqs.some(x=>x.id===MT_SEL))MT_SEL=reqs[0]?.id||null;
- if(MT_SEL&&!MT_OPEN.size)MT_OPEN.add(MT_SEL);
+ if(MT_SEL&&!MT_AUTO1){MT_AUTO1=true;if(['waiting','working'].includes(reqs.find(x=>x.id===MT_SEL)?.status))MT_OPEN.add(MT_SEL)}/* 처음 한 번, 진행 중인 회의만 펼쳐요 */
  const cur=reqs.find(x=>x.id===MT_SEL)||null;
  const speeches=cur?mtSpeeches(cur):[];
  const summary=cur?mtSummary(cur):'';
@@ -2462,7 +2469,7 @@ function mtLiveHTML(){
  ${cur&&MT_OPEN.has(cur.id)?`<h3 style="margin:.8rem 0 .2rem">${esc(cur.title||'회의 주제')}</h3><p class="small muted" style="margin:0">상태: ${MT_STATUS[cur.status]||cur.status}${cur.status==='waiting'?' · 윌리엄 접수 대기 중':cur.status==='working'?' · 발언이 쌓이는 중':''}</p>
  <div class="mt-chat">${speeches.length?speeches.map(sp=>{const m=mtSpeakerMeta(sp.speaker||sp.name);return `<div class="mt-msg"><span class="mt-ava" style="background:${m.color}">${esc(m.initial)}</span><div class="mt-bub"><b>${esc(m.name)}</b><small>${esc(sp.stage||m.title)}</small><p>${esc(sp.content||sp.text||'')}</p></div></div>`}).join(''):`<div class="mt-empty">${cur.status==='waiting'?'접수 대기 중이에요. 회의가 시작되면 첫 발언이 여기에 떠요.':'아직 발언이 없어요. 잠시만 기다려 주세요.'}</div>`}</div>
  ${summary?`<div class="dr-notes"><b>회의 요약</b><p style="white-space:pre-wrap">${esc(summary)}</p></div>`:''}
- ${cur.status==='done'?`<div class="row" style="margin-top:.6rem"><button type="button" class="btn pri sm" data-act="mtToDoc" data-id="${cur.id}">📄 결론으로 문서 고치기·만들기</button></div>`:''}`:''}
+ ${cur.status==='done'?`<div class="row" style="margin-top:.6rem"><button type="button" class="btn pri sm" data-act="mtToDoc" data-id="${cur.id}">📄 결론으로 문서 고치기·만들기</button></div>`:''}${speeches.length?`<button type="button" class="btn mt-close" data-act="mtSelect" data-id="${cur.id}">회의 내용 접기 ▴</button>`:''}`:''}
  </div>`;
 }
 async function mtRefresh(force){
@@ -2893,7 +2900,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='12.6.3',CACHE_VER='lotto-planner-v12-6-3';
+const APP_VER='12.6.4',CACHE_VER='lotto-planner-v12-6-4';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -4615,7 +4622,7 @@ document.addEventListener('click',async e=>{
   setSize:async()=>{await setPref('size',+v);render()},
   mTab:()=>{MS.tab=v;if(S.view!=='money')go('money');else render()},mWho:()=>{MS.who=v;render()},mPrev:()=>{MS.mon=monAdd(MS.mon,-1);render()},mNext:()=>{MS.mon=monAdd(MS.mon,1);render()},mThis:()=>{MS.mon=today().slice(0,7);render()},mKind:()=>{MS.kind=v;render()},
   newTx:()=>editTx(null),editTx:()=>editTx(id),editAsset:()=>editAsset(id),editFixed:()=>editFixed(id),mCats:()=>mCatsDlg(),editMCat:()=>editMCat(id,v),mExport:()=>exportMoney(),editCard:()=>editCard(v!=null&&v!==''?+v:null),mReportPrint:()=>mReportPrint(),
-  inbOpen:()=>inbOpen(id),trash:()=>go('trash'),trashRestore:()=>trashRestore(v,id),trashEmpty:async()=>{if(!confirm('휴지통을 지금 비울까요? 복구할 수 없어요'))return;const n=await purgeTrash(true);render();toast(`${n}개를 완전히 지웠어요`)},inbCopy:async()=>{try{await navigator.clipboard.writeText(INB_PHRASE);toast('복사했어요. Claude 대화창에 붙여 넣으세요')}catch(e){toast(INB_PHRASE)}},docOpen:()=>docOpen(id),docK:()=>{DOCK=v;render()},docGroupToggle:()=>{DG_CLOSED.has(id)?DG_CLOSED.delete(id):DG_CLOSED.add(id);render()},docMake:()=>docMake(id,v.split('|')),mtDocNew:()=>{DOC_PICK=true;DOC_MT=true;DOC_SEL.clear();DG_CLOSED.clear();S.view='docs';render();scrollTo(0,0)},mtStep:()=>mtSetStep(+v),mtSave:()=>{const t=document.querySelector('#mtTopic')?.value.trim()||'';mtDocDlg(t,t?`회의 주제: ${t}\n\n[회의 결론]\n\n[배정]\n`:'')},mtAsk:()=>mtSend(),mtSelect:()=>{if(MT_SEL===id&&MT_OPEN.has(id))MT_OPEN.delete(id);else{MT_SEL=id;MT_OPEN.add(id)}const el=document.querySelector('#mtLive');if(el)el.innerHTML=termHTML(mtLiveHTML())},mtRefresh:()=>mtRefresh(true),mtToDoc:()=>mtToDoc(id),docToMeeting:()=>docToMeetingIds([...DOC_SEL]),
+  inbOpen:()=>inbOpen(id),trash:()=>go('trash'),trashRestore:()=>trashRestore(v,id),trashEmpty:async()=>{if(!confirm('휴지통을 지금 비울까요? 복구할 수 없어요'))return;const n=await purgeTrash(true);render();toast(`${n}개를 완전히 지웠어요`)},inbCopy:async()=>{try{await navigator.clipboard.writeText(INB_PHRASE);toast('복사했어요. Claude 대화창에 붙여 넣으세요')}catch(e){toast(INB_PHRASE)}},docOpen:()=>docOpen(id),docK:()=>{DOCK=v;render()},docGroupToggle:()=>{DG_CLOSED.has(id)?DG_CLOSED.delete(id):DG_CLOSED.add(id);render()},docMake:()=>docMake(id,v.split('|')),mtDocNew:()=>{DOC_PICK=true;DOC_MT=true;DOC_SEL.clear();DG_CLOSED.clear();S.view='docs';render();scrollTo(0,0)},mtStep:()=>mtSetStep(+v),mtSave:()=>{const t=document.querySelector('#mtTopic')?.value.trim()||'';mtDocDlg(t,t?`회의 주제: ${t}\n\n[회의 결론]\n\n[배정]\n`:'')},mtAsk:()=>mtSend(),mtSelect:()=>{if(MT_SEL===id&&MT_OPEN.has(id))MT_OPEN.delete(id);else{MT_SEL=id;MT_OPEN.clear();MT_OPEN.add(id)}const el=document.querySelector('#mtLive');if(el){el.innerHTML=termHTML(mtLiveHTML());const r=el.querySelector(`.mt-req[data-id="${id}"]`);if(r&&(r.getBoundingClientRect().top<70||r.getBoundingClientRect().top>innerHeight))r.scrollIntoView({block:'center'})}},mtRefresh:()=>mtRefresh(true),mtToDoc:()=>mtToDoc(id),docToMeeting:()=>docToMeetingIds([...DOC_SEL]),
   inbPick:()=>{INB_PICK=!INB_PICK;if(!INB_PICK)INB_SEL.clear();render()},
   inbPickAll:()=>{const ids=(DB.doc_inbox||[]).filter(x=>!x.deleted_at&&x.source!=='meeting').map(x=>x.id);const all=ids.length&&ids.every(x=>INB_SEL.has(x));INB_SEL=all?new Set():new Set(ids);render()},
   inbPickDel:async()=>{if(await bulkDelete('doc_inbox',INB_SEL,'공문')){INB_PICK=false;render()}},
