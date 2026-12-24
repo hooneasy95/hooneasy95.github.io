@@ -863,6 +863,20 @@ aside .brand-lotto svg{width:92%!important;height:92%!important;display:block;ma
 .mt-org-tok{font-size:.68rem;color:var(--sub);margin-top:.18rem}
 @media(prefers-reduced-motion:reduce){.mt-office *{animation:none!important}.mt-gauge i{transition:none}}
 
+
+/* 회의실 캐릭터 애니메이션 보장: 기기 움직임 줄이기에서도 확실히 움직임 */
+.mt-ava-wrap{animation:mtFloat2 2.2s ease-in-out infinite!important;animation-delay:var(--d,0s)!important}
+.mt-seat.is-turn .mt-ava-wrap{animation:mtTurnBounce2 1s ease-in-out infinite!important;filter:drop-shadow(0 0 10px rgba(96,165,250,.85))}
+.mt-ava-core{transform-box:fill-box;transform-origin:50% 50%;animation:mtPulse2 1.9s ease-in-out infinite!important}
+.mt-ava-orbit{transform-box:fill-box;transform-origin:50% 50%;animation:mtSpin 3.2s linear infinite!important}
+.mt-spark{transform-box:fill-box;transform-origin:50% 50%;animation:mtTwinkle 1.3s ease-in-out infinite!important}
+.mt-spark.d2{animation-delay:.65s!important}
+@keyframes mtFloat2{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-.5rem) rotate(2deg)}}
+@keyframes mtTurnBounce2{0%,100%{transform:translateY(0) scale(1.07)}35%{transform:translateY(-.8rem) scale(1.14) rotate(-3deg)}65%{transform:translateY(-.15rem) scale(1.1) rotate(3deg)}}
+@keyframes mtPulse2{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.09) rotate(2deg)}}
+@keyframes mtTwinkle{0%,100%{transform:scale(.5);opacity:.35}50%{transform:scale(1.5);opacity:1}}
+@media(prefers-reduced-motion:reduce){.mt-office .mt-ava-wrap{animation:mtFloat2 2.2s ease-in-out infinite!important}.mt-office .mt-seat.is-turn .mt-ava-wrap{animation:mtTurnBounce2 1s ease-in-out infinite!important}.mt-office .mt-ava-core{animation:mtPulse2 1.9s ease-in-out infinite!important}.mt-office .mt-spark{animation:mtTwinkle 1.3s ease-in-out infinite!important}.mt-office .mt-ava-orbit{animation:mtSpin 3.2s linear infinite!important}}
+
 /* ===== v12 전면 개편: 우리 집 플래너 ===== */
 :root{--bg:#f4f1e8;--card:rgba(255,253,247,.94);--cardsolid:#fffdf7;--side:rgba(255,253,247,.9);--hover:#e9f0e6;--soft:#f7f3e9;--ink:#1e2b26;--sub:#5c6b62;--line:#ddd8c8;--acc:#0d6e5f;--accbg:#bfe6d8;--accink:#07332b;--accsoft:#e2f2ea;--hero1:#0d6e5f;--hero2:#12836f;--hero3:#f2b04e;--heroink:#ffffff;--pink:#d95d39;--shadow:0 2px 4px rgba(30,60,50,.06),0 14px 34px rgba(30,60,50,.10);--bgimg:radial-gradient(52rem 30rem at -10% -10%,#d9ecdd 0%,transparent 60%),radial-gradient(46rem 30rem at 110% 0%,#fdeeda 0%,transparent 58%)}
 :root[data-theme=dark]{--bg:#14201c;--card:rgba(30,45,40,.92);--cardsolid:#1e2d28;--side:rgba(24,38,33,.92);--hover:#2a3d36;--soft:#22332d;--ink:#eef5ef;--sub:#a9bcb0;--line:#33463e;--acc:#5fd3b3;--accbg:#14532d;--accink:#e6fff4;--accsoft:#1d3a32;--heroink:#ffffff;--bgimg:radial-gradient(52rem 30rem at -10% -10%,#1d3a32 0%,transparent 60%),radial-gradient(46rem 30rem at 110% 0%,#3a2f1d 0%,transparent 58%)}
@@ -3198,25 +3212,24 @@ function mtGaugeHTML(i,big){const t=mtTokenStats()[i];const cls=t.left<=25?' low
 const MT_MOTIONS=['typing','coffee','papers','nod','hand','board','phone','stand','memo','think','stretch','clap'];
 let MT_STEP=0,MT_AUTO=true,MT_IN=false;
 function mtAvatarSvg(i){
- const c=MT_ORG[i][3],id='mtg'+i;
- const defs=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${['#7c3aed','#ec4899','#14b8a6','#f43f5e','#84cc16','#f59e0b'][i]}"/></linearGradient></defs>`;
- const ring=`<g class="mt-ava-ring"><circle cx="50" cy="46" r="40" fill="none" stroke="${c}" stroke-width="2.4" stroke-dasharray="7 9" opacity=".65"/></g><g class="mt-ava-ring rev"><circle cx="50" cy="46" r="33" fill="none" stroke="${c}" stroke-width="1.6" stroke-dasharray="3 8" opacity=".45"/></g>`;
- const orbit=`<g class="mt-ava-orbit"><circle cx="50" cy="6" r="4" fill="${c}"/><circle cx="90" cy="46" r="3" fill="#fff" stroke="${c}" stroke-width="1.6"/></g>`;
+ const id='mtg'+i+Math.random().toString(36).slice(2,6);
+ const tile=['#101a3a','#ffffff','#000000','#0b1020','#eaffea','#f5f0e8'][i];
+ const defs=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4285f4"/><stop offset=".45" stop-color="#9b72cb"/><stop offset=".75" stop-color="#d96570"/><stop offset="1" stop-color="#f9ab78"/></linearGradient><linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset=".5" stop-color="#818cf8"/><stop offset="1" stop-color="#e879f9"/></linearGradient></defs>`;
  const marks=[
-  /* Muse: 빛나는 코어 + M 이니셜 */
-  `<g class="mt-ava-core"><circle cx="50" cy="46" r="25" fill="url(#${id})"/><path d="M38 58V36l12 13 12-13v22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 12l2.4 6.2L58 20l-5.6 1.8L50 28l-2.4-6.2L42 20l5.6-1.8z" fill="#fbbf24"/></g>`,
-  /* Gemini: 네 갈래 반짝임 */
-  `<g class="mt-ava-core"><path d="M50 14c2.5 17 8 24 26 28-18 4-23.5 11-26 28-2.5-17-8-24-26-28 18-4 23.5-11 26-28z" fill="url(#${id})"/><circle cx="74" cy="20" r="4" fill="#f59e0b"/><circle cx="24" cy="72" r="3.2" fill="#ec4899"/></g>`,
-  /* ChatGPT: 맞물린 고리 */
-  `<g class="mt-ava-core" fill="none" stroke="url(#${id})" stroke-width="6"><circle cx="50" cy="32" r="13"/><circle cx="63" cy="54" r="13"/><circle cx="37" cy="54" r="13"/></g><circle cx="50" cy="46" r="5" fill="#0f9d7a"/>`,
-  /* Antigravity: 떠오르는 로켓·궤도 */
-  `<g class="mt-ava-core"><path d="M50 12c9 8 13 19 12 32l-12 9-12-9c-1-13 3-24 12-32z" fill="url(#${id})"/><circle cx="50" cy="34" r="6.5" fill="#fff"/><path d="M38 52l-9 12 11-3M62 52l9 12-11-3" fill="#f08c00"/><path d="M50 58c3 6 3 11 0 17-3-6-3-11 0-17z" fill="#fbbf24"/></g>`,
-  /* 피클: 초록 캡슐 + 휴대폰 */
-  `<g class="mt-ava-core"><rect x="34" y="14" width="32" height="62" rx="16" fill="url(#${id})"/><circle cx="44" cy="30" r="2.6" fill="#d9f99d"/><circle cx="56" cy="42" r="2.6" fill="#d9f99d"/><circle cx="45" cy="56" r="2.6" fill="#d9f99d"/><circle cx="45" cy="40" r="2.2" fill="#1a2e05"/><circle cx="57" cy="40" r="2.2" fill="#1a2e05"/><path d="M45 49q6 5 12 0" fill="none" stroke="#1a2e05" stroke-width="2.4" stroke-linecap="round"/><rect x="62" y="50" width="13" height="22" rx="3" fill="#223" transform="rotate(12 68 61)"/><rect x="64.5" y="53.5" width="8" height="13" rx="1.6" fill="#bae6fd" transform="rotate(12 68 61)"/></g>`,
-  /* Claude: 햇살형 별 */
-  `<g class="mt-ava-core"><g stroke="url(#${id})" stroke-width="7" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>{const r=a*Math.PI/180;return `<line x1="${50+13*Math.cos(r)}" y1="${46+13*Math.sin(r)}" x2="${50+27*Math.cos(r)}" y2="${46+27*Math.sin(r)}"/>`}).join('')}</g><circle cx="50" cy="46" r="11" fill="#d97757"/><circle cx="46" cy="44" r="1.8" fill="#fff"/><circle cx="54" cy="44" r="1.8" fill="#fff"/><path d="M45 50q5 4 10 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g>`
+  /* Muse 앱 아이콘풍: 딥네이비 타일 + 빛나는 M 코어 */
+  `<g class="mt-ava-core"><path d="M32 68V34l18 20 18-20v34" fill="none" stroke="url(#${id}m)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 14l2.6 7 7 2.6-7 2.6L50 33l-2.6-6.8-7-2.6 7-2.6z" fill="#fde68a" class="mt-spark"/></g>`,
+  /* Gemini 실제 앱 마크: 흰 타일 + 파랑→보라→분홍 그라데이션 네 갈래 반짝임 */
+  `<g class="mt-ava-core"><path d="M50 12c3 20 10 29 30 32-20 3-27 12-30 32-3-20-10-29-30-32 20-3 27-12 30-32z" fill="url(#${id})"/></g>`,
+  /* ChatGPT 실제 앱 마크: 검은 타일 + 흰 육각 매듭 */
+  `<g class="mt-ava-core" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round">${[0,60,120,180,240,300].map(a=>`<path d="M50 22h16v18" transform="rotate(${a} 50 50)"/>`).join('')}</g>`,
+  /* Antigravity: 다크 타일 + 그라데이션 궤도 A */
+  `<g class="mt-ava-core"><path d="M50 20L76 72H63L50 44 37 72H24z" fill="url(#${id})"/><ellipse cx="50" cy="52" rx="34" ry="11" fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="6 7" class="mt-ava-orbit" transform="rotate(-16 50 52)"/></g>`,
+  /* 피클: 초록 타일 + 피클 캐릭터 */
+  `<g class="mt-ava-core"><rect x="36" y="16" width="28" height="58" rx="14" fill="#65a30d"/><circle cx="45" cy="30" r="2.4" fill="#d9f99d"/><circle cx="56" cy="42" r="2.4" fill="#d9f99d"/><circle cx="45" cy="44" r="2.4" fill="#172554"/><circle cx="56" cy="44" r="2.4" fill="#172554"/><path d="M44 54q6 6 12 0" fill="none" stroke="#172554" stroke-width="3" stroke-linecap="round"/></g>`,
+  /* Claude 실제 앱 마크: 크림 타일 + 주황 햇살 별 */
+  `<g class="mt-ava-core"><g stroke="#d97757" stroke-width="7.5" stroke-linecap="round">${[0,30,60,90,120,150,180,210,240,270,300,330].map(a=>{const r=a*Math.PI/180;return `<line x1="${(50+8*Math.cos(r)).toFixed(1)}" y1="${(50+8*Math.sin(r)).toFixed(1)}" x2="${(50+26*Math.cos(r)).toFixed(1)}" y2="${(50+26*Math.sin(r)).toFixed(1)}"/>`}).join('')}</g></g>`
  ];
- return `<svg class="mt-ava-svg" viewBox="0 0 100 92" aria-hidden="true">${defs}${ring}${marks[i]}${orbit}<ellipse cx="50" cy="86" rx="24" ry="4" fill="rgba(60,45,25,.18)"/></svg>`;
+ return `<svg class="mt-ava-svg" viewBox="0 0 100 100" aria-hidden="true">${defs}<rect x="6" y="6" width="88" height="88" rx="22" fill="${tile}" stroke="rgba(120,130,150,.35)"/>${marks[i]}<circle class="mt-spark" cx="84" cy="16" r="3.4" fill="#fbbf24"/><circle class="mt-spark d2" cx="15" cy="84" r="2.8" fill="#38bdf8"/></svg>`;
 }
 function mtOffice(){
  if(!MT_IN){MT_IN=true;MT_STEP=0;MT_AUTO=true}
@@ -3744,7 +3757,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.12.30',CACHE_VER='lotto-planner-v13-9-1';
+const APP_VER='13.12.31',CACHE_VER='lotto-planner-v13-9-1';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
