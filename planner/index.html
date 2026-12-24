@@ -3800,7 +3800,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.12.35',CACHE_VER='lotto-planner-13-12-34';
+const APP_VER='13.12.36',CACHE_VER='lotto-planner-13-12-36';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -4639,8 +4639,9 @@ function vAttend(){
   <h3 style="margin:1rem 0 0;font-size:.95rem">날짜별 근무시간</h3>${attChart(D,'atchart')}
   <div class="legend"><span><i style="background:color-mix(in srgb,var(--acc) 70%,transparent)"></i>정규 근무</span><span><i style="background:#f08c00"></i>정시 이후·시간외</span><span><i style="background:color-mix(in srgb,var(--pink) 60%,transparent)"></i>휴일 근무</span><span>점선 = 하루 ${prefs().pay?.dailyStd||8}시간</span></div></div>
  <div class="card"><h2>주별 합계</h2>${wk.length?`<div class="list">${wk.map(w=>`<div class="item"><span class="dot" style="background:var(--acc)"></span><div class="t"><span class="tt"><b>${w.label}</b></span><div class="meta"><span>${w.n}일 출근</span><span>· 근무 ${hmTxt(w.work)}</span>${w.ot?`<span style="color:#e8590c">· 시간외 ${hmTxt(w.ot)}</span>`:''}</div></div></div>`).join('')}</div>`:empty('이달 출퇴근 기록이 아직 없어요','cup')}</div>
- <div class="card"><h2>보고서·내보내기</h2><p class="small muted" style="margin:.2rem 0 .7rem">월간 보고서는 인쇄 화면에서 「PDF로 저장」을 고르면 파일로 남길 수 있어요. CSV는 엑셀에서 열려요.</p>
-  <div class="row" style="flex-wrap:wrap;gap:.5rem"><button class="btn pri sm" data-act="atPrint">${m}월 보고서 (인쇄·PDF)</button><button class="btn sm" data-act="atCsv">${m}월 CSV</button><button class="btn sm" data-act="atCsv" data-v="all">전체 기록 CSV</button></div>
+ <div class="card"><h2>월간 보고서</h2><p class="small muted" style="margin:.2rem 0 .7rem">매월 1일 이후 앱을 열면 전월 출퇴근 분석 보고서가 자동으로 만들어져 여기에 저장돼요. 눌러서 바로 읽을 수 있어요.</p>
+  ${attRepListHTML()}
+  <div class="row" style="flex-wrap:wrap;gap:.5rem;margin-top:.6rem"><button class="btn pri sm" data-act="atRepMake" data-v="${monAdd(t.slice(0,7),-1)}">전월 보고서 만들기</button><button class="btn sm" data-act="atRepMake" data-v="${S.atMonth}">${m}월 보고서 만들기</button><button class="btn sm" data-act="atPrint">${m}월 인쇄·PDF</button><button class="btn sm" data-act="atCsv">${m}월 CSV</button><button class="btn sm" data-act="atCsv" data-v="all">전체 기록 CSV</button></div>
   <p class="small muted" style="margin:.8rem 0 0">일근 초과근무수당 계산에 정시 이후 시간이 자동으로 들어가요. <button class="btn ghost sm" data-go="work" style="padding:0">수당 보기 ›</button></p></div>
  <div class="card" style="grid-column:1/-1"><div class="row"><h2 style="margin:0">날짜별 기록</h2><span class="spacer"></span><button class="btn sm" data-act="editAtt" data-day="${t}">+ 직접 입력</button></div><div class="list" style="margin-top:.4rem">${list||empty('기록이 없어요','cup')}</div></div>
  </div>`;
@@ -4659,6 +4660,47 @@ function attReport(){
  let el=document.getElementById('printArea');if(!el){el=document.createElement('div');el.id='printArea';document.body.append(el)}
  el.innerHTML=html;setTimeout(()=>window.print(),120);
 }
+/* ===== 월간 출퇴근 종합 보고서: 매월 1일 이후 전월 자동 생성, 계정 prefs에 저장 ===== */
+const attReports=()=>prefs().attReports||{};
+function attRepBuild(ym){
+ const D=attMonthData(ym),p=prefs(),offM=toM(p.off),wsM=toM(p.workStart);
+ const early=D.full.filter(x=>!x.r.hol&&Math.round((x.r.out-atD(x.d))/60000)<offM).length;
+ const longest=D.full.reduce((a,x)=>x.r.work>(a?.r.work||0)?x:a,null);
+ const kinds={};for(const x of D.rows)if(x.a&&x.a.kind&&x.a.kind!=='근무')kinds[x.a.kind]=(kinds[x.a.kind]||0)+1;
+ const [y,m]=ym.split('-').map(Number);
+ const lines=[`${y}년 ${m}월에는 ${D.days}일 출근해 총 ${hmTxt(D.work)} 일했어요. 하루 평균 근무는 ${hmTxt(D.avgWork)}예요.`,
+  `평균 출근 시각은 ${mmT(D.inAvg)}, 평균 퇴근 시각은 ${mmT(D.outAvg)}예요 (정시 ${p.workStart}~${p.off}).`,
+  D.ot?`정시 이후 근무는 총 ${hmTxt(D.ot)}로, 출근일 기준 하루 평균 약 ${Math.round(D.ot/Math.max(1,D.days))}분 더 머물렀어요.`:'정시 이후 근무 기록은 없어요.',
+  `정시 후 출근 ${D.late}회, 정시 전 퇴근 ${early}회, 휴일 출근 ${D.hol}일, 야간 근무 ${hmTxt(D.night)}이에요.`,
+  longest?`가장 오래 일한 날은 ${fmtDate(longest.d)}로 ${hmTxt(longest.r.work)} 근무했어요.`:'',
+  Object.keys(kinds).length?`근무 외 구분: ${Object.entries(kinds).map(([k,n])=>`${k} ${n}일`).join(' · ')}.`:'',
+  D.missing?`기록이 빠진 평일이 ${D.missing}일 있어요. 채워 넣으면 보고서가 더 정확해져요.`:'평일 기록이 빠짐없이 채워져 있어요.'].filter(Boolean);
+ return{ym,madeAt:new Date().toISOString(),days:D.days,work:D.work,avgWork:D.avgWork,ot:D.ot,night:D.night,late:D.late,early,hol:D.hol,leave:D.leave,missing:D.missing,inAvg:D.inAvg,outAvg:D.outAvg,lines};
+}
+async function attRepMake(ym,auto){
+ if(!DB.attendance.some(a=>!a.deleted_at&&(a.date||'').startsWith(ym))){if(!auto)toast('그 달 출퇴근 기록이 없어 보고서를 만들 수 없어요');return null}
+ const reps={...attReports()};reps[ym]={...attRepBuild(ym),auto:!!auto};
+ const keys=Object.keys(reps).sort().reverse().slice(0,36);const keep={};for(const k of keys)keep[k]=reps[k];
+ await setPref('attReports',keep);
+ if(!auto){toast(`${+ym.slice(5)}월 출퇴근 보고서를 만들었어요`);render();attRepOpen(ym)}
+ return keep[ym];
+}
+async function attRepAuto(){try{const prev=monAdd(today().slice(0,7),-1);if(!attReports()[prev])await attRepMake(prev,true)}catch(e){console.error(e)}}
+function attRepListHTML(){
+ const reps=Object.values(attReports()).sort((a,b)=>b.ym.localeCompare(a.ym));
+ if(!reps.length)return `<p class="small muted" style="margin:0">아직 저장된 보고서가 없어요. 아래 버튼으로 바로 만들 수 있어요.</p>`;
+ return `<div class="list">${reps.map(r=>`<div class="item"><span class="dot" style="background:var(--acc)"></span><div class="t" data-act="atRepOpen" data-id="${r.ym}" style="cursor:pointer"><span class="tt"><b>${+r.ym.slice(0,4)}년 ${+r.ym.slice(5)}월 출퇴근 종합 보고서</b>${r.auto?' <span class="tag" style="background:var(--accsoft);color:var(--accink)">자동</span>':''}</span><div class="meta"><span>${r.days}일 출근 · 총 ${hmTxt(r.work)} · 하루 평균 ${hmTxt(r.avgWork)} · 평균 출근 ${mmT(r.inAvg)} · 평균 퇴근 ${mmT(r.outAvg)}</span></div></div><button class="btn ghost sm" data-act="atRepDel" data-id="${r.ym}" aria-label="보고서 지우기">✕</button></div>`).join('')}</div>`;
+}
+function attRepOpen(ym){
+ const r=attReports()[ym];if(!r){toast('보고서를 찾지 못했어요');return}
+ const st=(l,v)=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`;
+ openDlg(`<h2>${+ym.slice(0,4)}년 ${+ym.slice(5)}월 출퇴근 종합 보고서</h2>
+ <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(7rem,1fr))">${st('출근한 날',r.days+'일')}${st('총 근무',hmTxt(r.work))}${st('하루 평균',hmTxt(r.avgWork))}${st('정시 이후',hmTxt(r.ot))}${st('평균 출근',mmT(r.inAvg))}${st('평균 퇴근',mmT(r.outAvg))}${st('정시 후 출근',r.late+'회')}${st('정시 전 퇴근',(r.early||0)+'회')}${st('휴일 출근',r.hol+'일')}${st('야간 근무',hmTxt(r.night||0))}</div>
+ ${r.lines.map(l=>`<p style="margin:.45rem 0">${esc(l)}</p>`).join('')}
+ <p class="small muted" style="margin:.6rem 0 0">${r.auto?'매월 자동 생성':'직접 생성'} · ${fmtDate(r.madeAt.slice(0,10))} 작성 · 출퇴근 탭 「월간 보고서」에 저장돼 있어요.</p>
+ <div class="row"><span class="spacer"></span><button class="btn" value="cancel">닫기</button></div>`,async()=>{});
+}
+
 function seedAtt(){
  const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),mk=(d,h,mi)=>{const x=parse(d);x.setHours(h,mi,0,0);return x.toISOString()};
  for(let i=26;i>=0;i--){const d=ymd(addDays(new Date(),-i)),dw=parse(d).getDay();
@@ -7277,7 +7319,7 @@ document.addEventListener('click',async e=>{
   pickDone:()=>pickApply('done'),pickDel:()=>pickApply('del'),pickMove:()=>pickMoveDlg(),
   addSub:()=>openDlg(`<h2>세부 할 일 추가</h2><label class="f">세부 할 일<input name="t" required placeholder="예: 초안 작성"></label>${btns(false)}`,async()=>{const x=new FormData(body).get('t').trim();if(x)await upsert('tasks',{title:x,parent_id:id,sort:subsOf(id).length});render()}),
   punchIn:()=>punch('in'),punchOut:()=>punch('out'),editAtt:()=>editAtt(day||today()),
-  atPrev:()=>{S.atMonth=monAdd(S.atMonth,-1);render()},atNext:()=>{S.atMonth=monAdd(S.atMonth,1);render()},atCsv:()=>attExport(v==='all'),atPrint:()=>attReport(),
+  atPrev:()=>{S.atMonth=monAdd(S.atMonth,-1);render()},atNext:()=>{S.atMonth=monAdd(S.atMonth,1);render()},atCsv:()=>attExport(v==='all'),atPrint:()=>attReport(),atRepMake:()=>attRepMake(v),atRepOpen:()=>attRepOpen(id),atRepDel:async()=>{const reps={...attReports()};delete reps[id];await setPref('attReports',reps);render();toast('보고서를 지웠어요')},
   ftQuick:()=>{ftReset('focus',25);ftStart();go('focus')},focusTask:()=>{ftReset('focus',25);FT.taskId=id;saveFT();ftStart();go('focus')},ftStart:()=>{ftStart();render()},ftPause:()=>{ftPause();render()},ftReset:()=>{ftReset();render()},
   ftPreset:()=>{const[m,d]=v.split(':');ftReset(m,+d);render()},
   setStatus:async()=>{await rpc('admin_set_status',{target:id,new_status:v});render();toast(v==='approved'?'승인했어요':v==='rejected'?'거절했어요':'사용을 멈췄어요')},
@@ -7549,6 +7591,7 @@ async function start(){
  if(mode==='sb'){try{await ensureMoneyCats()}catch(e){}}
  try{await runRecurring()}catch(e){console.error(e)}
  try{await purgeTrash()}catch(e){console.error(e)}
+ try{await attRepAuto()}catch(e){console.error(e)}
  fetchWeather();
  if(mode==='sb')setTimeout(calLoad,800);
  if(mode==='sb'&&!DB.shift_types.length&&!DB.options.length){
@@ -7575,7 +7618,7 @@ async function start(){
  loginScreen();
 })();
 if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude\.(ai|site)|claudeusercontent/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__app={ST:()=>ST,snapBuild,wakeWant,APP_VER,CACHE_VER,nextShift,nxHero,backupData,backupCheck,toolsHTML,tbFavs,docPreview,docFileDl,docPages,prefs,setPref,expandFiles,pdfText,officeText,loadTess,upsert,seedPensionLoan2027Q1,inbOpen,docOpen,inboxPut,vInbox,vDocs,vMeeting,mtSend,mtRefresh,mtReqs,docPlanFor,selectedDocPlan,softDeleteMany,bulkDelete,ruleEdit,vSched,vWorkHome,SPACES,spGo,S,vDesk,isDesk,parseDocText,SAMPLE_DOC,nudges,localAssistant,vHome2,vAI,AI,docAI,toggleTask,payCalc,parseReceipt,editEvent,go,ymd,addDays,today,parse,FT,ctxMsg,widgetHTML,LSCENES,lottoScene,quickParse,periodKey,shiftOn,DB,ACC,SH,partners,sunTimes,textOn,contrast,spanHours,lotto,S};
+window.__app={ST:()=>ST,snapBuild,wakeWant,APP_VER,CACHE_VER,nextShift,nxHero,backupData,backupCheck,toolsHTML,tbFavs,docPreview,docFileDl,docPages,prefs,setPref,expandFiles,pdfText,officeText,loadTess,upsert,seedPensionLoan2027Q1,attRepMake,attRepAuto,attRepBuild,attReports,vAttend,inbOpen,docOpen,inboxPut,vInbox,vDocs,vMeeting,mtSend,mtRefresh,mtReqs,docPlanFor,selectedDocPlan,softDeleteMany,bulkDelete,ruleEdit,vSched,vWorkHome,SPACES,spGo,S,vDesk,isDesk,parseDocText,SAMPLE_DOC,nudges,localAssistant,vHome2,vAI,AI,docAI,toggleTask,payCalc,parseReceipt,editEvent,go,ymd,addDays,today,parse,FT,ctxMsg,widgetHTML,LSCENES,lottoScene,quickParse,periodKey,shiftOn,DB,ACC,SH,partners,sunTimes,textOn,contrast,spanHours,lotto,S};
 }
 </script>
 </body>
