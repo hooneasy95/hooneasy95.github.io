@@ -726,6 +726,9 @@ aside .brand-lotto svg{width:92%!important;height:92%!important;display:block;ma
 .dfmeta{display:flex;flex-direction:column;gap:.15rem;min-width:0;flex:1}.dfmeta b{word-break:break-all}.dfmeta small{color:var(--muted)}
 .dftxt{margin-top:.4rem}.dftxt summary{cursor:pointer;color:var(--muted);font-size:.9rem;padding:.3rem 0}
 .tag.hw{background:#1f6fd1;color:#fff}
+.ocrbar{position:sticky;bottom:0;z-index:9998;display:flex;gap:.6rem;align-items:center;justify-content:space-between;padding:.6rem .9rem;background:var(--cardsolid);color:var(--ink);border-top:1px solid var(--line);font-size:.85rem}body>.ocrbar{position:fixed;left:0;right:0;bottom:0}.ocrbar .btn{white-space:nowrap}
+.dupdlg{width:min(24rem,92vw);border:1px solid var(--line);border-radius:1rem;background:var(--cardsolid);color:var(--ink);padding:1.1rem}.dupdlg::backdrop{background:rgba(0,0,0,.5)}.dupdlg h2{margin:0 0 .4rem}.dupdlg p{margin:.3rem 0 .6rem;word-break:break-word}.dupdlg .btn{display:block;width:100%;margin-top:.45rem}
+.gnpg{background:#fff;color:#111;width:100%;max-width:794px;padding:clamp(1rem,5vw,3rem);box-sizing:border-box;line-height:1.6;overflow-x:auto}.gnpg h1{text-align:center;font-size:1.5rem;margin:.2rem 0 1rem;color:#111}.gnpg h2{display:flex;align-items:center;gap:.6rem;font-size:1.1rem;border-bottom:2px solid #1f3864;margin:1.2rem 0 .5rem;color:#111}.gnpg h2 i{font-style:normal;background:#1f3864;color:#fff;padding:.1rem .6rem}.gnpg p{margin:.2rem 0}.gnpg .g0{font-weight:700;margin-top:.6rem}.gnpg .g1{padding-left:1rem}.gnpg .g2{padding-left:2rem}.gnpg .g3{padding-left:3rem}.gnpg .g-n{padding-left:2.4rem;font-size:.85rem}.gnpg .g-r{text-align:right;font-size:.8rem}.gnpg .g-s{border-top:4px double #111;border-bottom:4px double #111;padding:.6rem}.gnpg table{border-collapse:collapse;width:100%;font-size:.82rem;margin:.5rem 0}.gnpg td,.gnpg th{border:1px solid #333;padding:.3rem;text-align:center}.gnpg th{background:#eef2f8}
 .pvdlg{width:min(860px,96vw);max-height:94vh;padding:0;border:0;border-radius:14px;background:#5b6270;color:#fff;display:flex;flex-direction:column}
 .pvdlg:not([open]){display:none}.pvdlg::backdrop{background:rgba(0,0,0,.55)}
 .pv-h{display:flex;align-items:center;gap:.5rem;padding:.6rem .8rem;background:#2f3440;position:sticky;top:0}.pv-h b{font-size:.85rem;word-break:break-all;flex:1;min-width:0;line-height:1.3}.pv-h .muted{color:#cfd3da;white-space:nowrap}.pv-h .btn{white-space:nowrap}.pv-h [data-pv=x]{background:#4a5160;color:#fff;border-color:#6b7280}
@@ -1798,6 +1801,9 @@ async function hwpText(blob){const buf=new Uint8Array(await blob.arrayBuffer()),
   while(tbl.length){const s=flush(tbl.pop());if(s)push(s)}}
  return out.join('\n')}
 
+/* v12.5: 엑셀 읽기 — 앱과 떨어진 곳(Worker)에서 시트별 표를 글자로 */
+async function sheetText(blob){const buf=await blob.arrayBuffer();return new Promise((ok,no)=>{const w=new Worker(new URL('vendor/xlsx-text.js',location.href));const end=()=>{clearTimeout(t);w.terminate()};const t=setTimeout(()=>{end();no(new Error('엑셀을 읽는 데 너무 오래 걸려 멈췄어요'))},60000);
+ w.onmessage=e=>{end();e.data.err?no(new Error(e.data.err)):ok(e.data)};w.onerror=()=>{end();no(new Error('엑셀 읽기 도구를 불러오지 못했어요'))};w.postMessage(buf,[buf])})}
 const extOf=n=>(n.split('.').pop()||'').toLowerCase();
 async function expandFiles(list){
  const items=[],notes=[];
@@ -1806,26 +1812,27 @@ async function expandFiles(list){
   if(ext==='alz'||ext==='egg'||ext==='7z'||ext==='rar'){notes.push(`${name}: 알집·반디집 전용 형식이라 못 열어요. ZIP으로 다시 압축해 주세요`);return}
   if(ext==='hwp'){try{const t=await hwpText(blob);items.push({name,kind:'text',text:t||'(글자 없음)'});if(!t)notes.push(`${name}: 글자가 거의 없어요. 그림으로 된 문서면 PDF로 넣어 주세요`)}catch(e){notes.push(`${name}: ${e.message||'읽지 못했어요'}`);items.push({name,kind:'skip'})}return}
   if(ext==='hwpx'||ext==='docx'){try{const t=await officeText(await blob.arrayBuffer(),ext);items.push({name,kind:'text',text:t||'(글자 없음)'})}catch(e){notes.push(`${name}: 글자를 읽지 못했어요`)}return}
+  if(/^(xlsx|xlsm|xlsb|xls)$/.test(ext)){try{const r=await sheetText(blob);items.push({name,kind:'text',text:r.text||'(글자 없음)',blob:new Blob([blob],{type:mimeOf(name)})});if(!r.text)notes.push(`${name}: 엑셀에 글자가 없어요`);if(r.cut)notes.push(`${name}: 내용이 아주 많아 앞부분만 읽었어요`)}catch(e){notes.push(`${name}: ${e.message}`);items.push({name,kind:'skip'})}return}
   if(ext==='txt'||ext==='csv'){items.push({name,kind:'text',text:await blob.text()});return}
   if(ext==='pdf'){items.push({name,kind:'pdf',blob});return}
   if(/^(jpe?g|png|webp|gif|heic|bmp)$/.test(ext)||/^image\//.test(blob.type||'')){items.push({name,kind:'img',blob});return}
-  notes.push(`${name}: 이 형식은 못 읽어요 (PDF·사진·HWP·HWPX·DOCX·ZIP만)`)};
+  notes.push(`${name}: 이 형식은 못 읽어요 (PDF·사진·HWP·HWPX·DOCX·엑셀·ZIP만)`)};
  for(const f of list)await add(f.name,f);
  return{items,notes};
 }
-const mimeOf=n=>({pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif'})[extOf(n)]||'application/octet-stream';
+const mimeOf=n=>({pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',xls:'application/vnd.ms-excel'})[extOf(n)]||'application/octet-stream';
 const isMain=n=>!/붙임|첨부|서식|양식|별지|붙\s*임/.test(n);
 function docAI(pre){
  DOCF=[...(pre||[])];DOCINB=null;
  openDlg(`<h2>📄 공문서 분석</h2><p class="small muted" style="margin-top:0">공문(갑지)과 붙임 파일을 넣으면 제목·마감·할 일을 뽑고, ${aiReady()?'<b>붙임의 회신 양식·제출 서식은 초안으로 채워 드려요.</b>':'<b>받은 공문함에 넣고 Claude 대화창에 「공문 처리해 줘」라고 하면</b> 붙임 서식 초안까지 추가 요금 없이 써 드려요.'}</p>
- <label class="dropz" id="docDrop"><input type="file" multiple hidden data-docin accept="image/*,application/pdf,.hwpx,.hwp,.docx,.zip,.txt,.alz,.egg"><b>여기로 파일을 끌어다 놓거나 눌러서 고르기</b><small>PDF · 사진 · HWPX · DOCX · ZIP(여러 파일 한 번에)</small></label>
+ <label class="dropz" id="docDrop"><input type="file" multiple hidden data-docin accept="image/*,application/pdf,.hwpx,.hwp,.docx,.xlsx,.xls,.xlsm,.zip,.txt,.csv,.alz,.egg"><b>여기로 파일을 끌어다 놓거나 눌러서 고르기</b><small>PDF · 사진 · HWP · HWPX · DOCX · 엑셀 · ZIP(여러 파일 한 번에)</small></label>
  <div class="docpick"><label class="btn">📷 사진 찍기<input type="file" accept="image/*" capture="environment" hidden data-docin></label><button type="button" class="btn ghost" id="docSample">예시 공문으로 해 보기</button></div>
  <div id="docFiles" class="docfiles"></div>
  <label class="f" style="margin-top:.6rem">윌리엄에게 요청·명령 (선택)<textarea id="docReq" rows="4" placeholder="예: 이 공문에서 내가 해야 할 일만 뽑아 줘 / 회신 초안까지 써 줘 / 회의실에서 찬반을 따져 줘 / 마감 기준으로 일정까지 넣어 줘"></textarea></label>
  <div class="mini" style="margin:.2rem 0 .4rem"><button type="button" data-docreq="해야 할 일과 마감만 뽑아 줘">할 일·마감만</button><button type="button" data-docreq="회신·제출 문서 초안까지 써 줘">초안까지</button><button type="button" data-docreq="회의실에서 장단점과 실행안을 따져 줘">회의로 따지기</button><button type="button" data-docreq="일정과 할 일에 넣을 항목을 정리해 줘">일정·할 일 정리</button></div>
  <div id="docOut"></div>
  <div class="row" style="margin-top:.6rem"><span class="small muted">${aiReady()?'파일은 분석할 때만 Anthropic(Claude)으로 보내지고 앱에는 저장되지 않아요':'받은 공문함은 앱 저장소에 보관돼요. 대외비·개인정보 문서는 넣지 마세요'}</span><span class="spacer"></span><button class="btn sm" value="cancel">닫기</button><button type="button" class="btn sm" id="docMeeting">🏢 회의실로 보내기</button><button type="button" class="btn ${aiReady()?'':'pri '}sm" id="docInb" disabled>받은 공문함에 넣기</button><button type="button" class="btn ${aiReady()?'pri ':''}sm" id="docGo" disabled>${aiReady()?'바로 분석':'간단 분석'}</button></div>`,async()=>false);
- const show=()=>{$('#docFiles').innerHTML=DOCF.map((f,i)=>`<span class="docf">${/zip$/i.test(f.name)?'🗜':/pdf$/i.test(f.name)?'📑':/hwpx?$/i.test(f.name)?'📝':'🖼'} ${esc(f.name.slice(0,24))}<button type="button" data-docrm="${i}" aria-label="빼기">✕</button></span>`).join('');$('#docGo').disabled=!DOCF.length;$('#docInb').disabled=!DOCF.length};DOCSHOW=show;
+ const show=()=>{$('#docFiles').innerHTML=DOCF.map((f,i)=>`<span class="docf">${/zip$/i.test(f.name)?'🗜':/pdf$/i.test(f.name)?'📑':/hwpx?$/i.test(f.name)?'📝':/(xls[xmb]?|csv)$/i.test(f.name)?'📊':'🖼'} ${esc(f.name.slice(0,24))}<button type="button" data-docrm="${i}" aria-label="빼기">✕</button></span>`).join('');$('#docGo').disabled=!DOCF.length;$('#docInb').disabled=!DOCF.length};DOCSHOW=show;
  body.querySelectorAll('[data-docin]').forEach(i=>i.onchange=()=>{DOCF.push(...[...i.files].slice(0,20-DOCF.length));i.value='';show()});
  const dz=body.querySelector('#docDrop');dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('on')});dz.addEventListener('dragleave',()=>dz.classList.remove('on'));dz.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();dz.classList.remove('on');DOCF.push(...[...e.dataTransfer.files].slice(0,20-DOCF.length));show()});
  body.querySelector('#docFiles').onclick=e=>{const b=e.target.closest('[data-docrm]');if(b){DOCF.splice(+b.dataset.docrm,1);show()}};
@@ -1921,24 +1928,66 @@ const INB_ST={waiting:['대기','Claude가 아직 안 읽었어요'],working:['�
 const INB_PHRASE='로또 플래너 받은 공문함 처리해 줘';
 let PDFJS=null;
 async function pdfText(blob,onPg){try{if(!PDFJS){const base=new URL('vendor/',location.href).href;try{PDFJS=await import(base+'pdf.min.mjs');PDFJS.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.mjs'}catch(e){PDFJS=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');PDFJS.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs'}}
- const doc=await PDFJS.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;let t='',real=0;const N=Math.min(doc.numPages,600);if(doc.numPages>600)t+=`[전체 ${doc.numPages}쪽 중 앞 600쪽만 읽었어요]\n`;for(let i=1;i<=N;i++){const pg=await doc.getPage(i);const c=await pg.getTextContent();const pt=c.items.map(x=>x.str+(x.hasEOL?'\n':'')).join('');real+=pt.replace(/\s/g,'').length;t+=`\n[${i}쪽]\n`+pt}
- if(real<25*N){/* 스캔한 PDF: 쪽을 그림으로 그려 글자 읽기 */let o='';try{await loadTess();if(!OCRW)OCRW=await Tesseract.createWorker('kor+eng',1,tessOpt());for(let i=1;i<=Math.min(N,15);i++){onPg&&onPg(i,Math.min(N,15));const pg=await doc.getPage(i),vp=pg.getViewport({scale:2});const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;const r=await OCRW.recognize(cv);o+=`\n[${i}쪽 · 사진 글자]\n`+(r.data.text||'')}}catch(e){}if(o.replace(/\s|\[[^\]]*\]/g,'').length>real)return o.trim()}
- return t.trim()}catch(e){return null}}
+ const doc=await PDFJS.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;const N=Math.min(doc.numPages,PDF_MAX),pgs=[],thin=[];
+ for(let i=1;i<=N;i++){const pg=await doc.getPage(i);const c=await pg.getTextContent();const pt=c.items.map(x=>x.str+(x.hasEOL?'\n':'')).join('');pgs.push({t:pt});if(pt.replace(/\s/g,'').length<25)thin.push(i);pg.cleanup()}
+ let left=0;if(thin.length)left=await ocrPages(doc,thin,pgs,onPg);
+ let t=doc.numPages>N?`[전체 ${doc.numPages}쪽 중 앞 ${N}쪽만 읽었어요]\n`:'';if(left)t+=`[스캔한 쪽 ${thin.length}쪽 중 ${left}쪽은 읽지 못했어요]\n`;
+ pgs.forEach((p,k)=>{t+=`\n[${k+1}쪽${p.o?' · 사진 글자':''}]\n`+p.t});doc.destroy?.();return t.trim()}catch(e){console.error(e);return null}}
+/* v12.5: 스캔한 쪽만 골라 여러 개를 함께 읽어요 (최대 1,000쪽, 중간에 멈춰도 읽은 데까지 남아요) */
+const PDF_MAX=1000;
+async function ocrPages(doc,list,pgs,onPg){
+ let stop=false,done=0,left=0,q=0,lock=null;const extra=[],t0=Date.now();const bar=document.createElement('div');bar.className='ocrbar';bar.innerHTML='<span></span><button type="button" class="btn sm">여기까지만 읽기</button>';bar.querySelector('button').onclick=()=>{stop=true;bar.querySelector('span').textContent='읽던 쪽까지 마치고 멈출게요'};
+ const tick=()=>{const host=dlg.open?dlg:document.body;if(bar.parentNode!==host)host.append(bar);if(!stop){const per=done?(Date.now()-t0)/done:0,m=Math.ceil(per*(list.length-done)/60000);bar.querySelector('span').textContent=`스캔한 쪽 읽는 중 ${done}/${list.length}${done>2?` · 약 ${m}분 남음`:''}${list.length>30?' · 화면을 켜 두세요':''}`}onPg&&onPg(done,list.length)};
+ const wake=async()=>{try{if(!document.hidden)lock=await navigator.wakeLock?.request('screen')}catch(e){}};document.addEventListener('visibilitychange',wake);
+ try{tick();if(list.length>5)wake();await loadTess();if(!OCRW)OCRW=await Tesseract.createWorker('kor+eng',1,tessOpt());
+  const cores=navigator.hardwareConcurrency||2,phone=matchMedia('(pointer:coarse)').matches,n=Math.min(Math.ceil(list.length/4),phone?(cores>=6?2:1):cores>=8?4:cores>=4?2:1);
+  for(let k=1;k<n;k++)try{extra.push(await Tesseract.createWorker('kor+eng',1,tessOpt()))}catch(e){break}
+  const run=async w=>{while(!stop&&q<list.length){const i=list[q++];try{const pg=await doc.getPage(i),v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:Math.min(3,1800/v1.width)});const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+    let tm;const r=await Promise.race([w.recognize(cv),new Promise((_,no)=>{tm=setTimeout(()=>no(new Error('time')),120000)})]).finally(()=>clearTimeout(tm));cv.width=cv.height=0;pg.cleanup();const o=r.data.text||'';if(o.replace(/\s/g,'').length>pgs[i-1].t.replace(/\s/g,'').length)pgs[i-1]={t:o,o:1}}catch(e){console.warn('ocr',i,e);left++}done++;tick()}};
+  await Promise.all([OCRW,...extra].map(run))}catch(e){console.error(e);left=list.length-done}
+ finally{bar.remove();document.removeEventListener('visibilitychange',wake);lock?.release?.().catch(()=>{});extra.forEach(w=>w.terminate().catch(()=>{}))}
+ return left+(stop?list.length-done:0)}
+/* v12.5: 같은 공문이 이미 있는지 보기 */
+const normT=t=>String(t||'').replace(/\[\d+쪽[^\]]*\]/g,'').replace(/\s/g,'');
+const splitDoc=t=>{const o={};String(t||'').split(/(?:^|\n)\[파일: (?=[^\n]+\]\n)/).slice(1).forEach(x=>{const k=x.indexOf(']\n');o[x.slice(0,k)]=x.slice(k+2).trim()});return o};
+const shaOf=async b=>{try{return[...new Uint8Array(await crypto.subtle.digest('SHA-256',typeof b==='string'?new TextEncoder().encode(b):await b.arrayBuffer()))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return null}};
+function dupFind(items){
+ for(const x of(DB.doc_inbox||[]).filter(x=>!x.deleted_at&&x.source!=='meeting').sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''))){
+  const parts=Object.values(splitDoc(x.text)).map(normT).filter(t=>t.length>=40),shas=(x.files||[]).map(f=>f.sha).filter(Boolean);
+  const hit=items.filter(it=>(it.sha&&shas.includes(it.sha))||(it.t&&normT(it.t).length>=40&&parts.includes(normT(it.t))));
+  if(hit.length&&hit.length*2>=items.length)return{row:x,added:items.filter(it=>!hit.includes(it))}}
+ return null}
+function dupAsk({row,added}){return new Promise(res=>{const w=document.createElement('dialog');w.className='dupdlg';const st=(INB_ST[row.status]||INB_ST.waiting)[0],busy=row.status==='working';
+ w.innerHTML=`<h2>이미 넣은 공문이에요</h2><p><b>${esc(row.title||'공문')}</b><br><small class="muted">${fmtDate((row.created_at||'').slice(0,10)||today())} · ${st}</small></p>${added.length?`<p class="small">새로 들어온 파일: ${added.map(a=>esc(a.name)).join(', ')}</p>`:''}
+ <button type="button" class="btn ${added.length&&!busy?'':'pri'}" data-r="open">기존 공문 열기</button><button type="button" class="btn ${added.length&&!busy?'pri':''}" data-r="merge" ${busy?'disabled':''}>${busy?'지금 처리 중이라 채울 수 없어요':'기존 공문에 채우고 다시 처리'}</button><button type="button" class="btn" data-r="new">따로 새로 넣기</button><button type="button" class="btn ghost" data-r="">취소</button>`;
+ document.body.append(w);const end=r=>{w.close();w.remove();res(r)};w.onclick=e=>{const b=e.target.closest('[data-r]');if(b)end(b.dataset.r)};w.addEventListener('cancel',e=>{e.preventDefault();end('')});w.showModal()})}
 async function inboxPut(list,opt={}){
  let auto=opt.auto;
  if(auto==null&&!opt.keepOpen)auto=confirm('이 문서를 윌리엄에게 자동으로 처리 맡길까요?\n\n확인: 바로 자동 처리 시작\n취소: 받은 공문함에 보관만 하기');
  const out=$('#docOut'),say=t=>{if(out)out.innerHTML=`<div class="aiwait">${chars()?`<span class="aw-pic">${lottoFace()}</span>`:''}<span>${esc(t)}</span><i class="dots"><b></b><b></b><b></b></i></div>`};
  say('파일을 열고 있어요');const ex=await expandFiles(list),items=ex.items.filter(x=>x.kind!=='skip').sort((a,b)=>(isMain(b.name)?1:0)-(isMain(a.name)?1:0)),notes=ex.notes;
  if(!items.length){if(!out)toast(notes[0]||'넣을 수 있는 파일이 없어요');if(out)out.innerHTML=`<p class="err">넣을 수 있는 파일이 없어요.</p>${notes.map(n=>`<p class="small muted">· ${esc(n)}</p>`).join('')}`;return}
- let text='';const files=[];const uid=user?.id||'demo',stamp=Date.now();
- for(const [k,it] of items.entries()){let t=null;
+ let text='';const files=[];const uid=user?.id||'demo',stamp=Date.now();let into=null,asked=false;
+ const dupStep=async()=>{const d=dupFind(items);if(!d)return true;if(opt.keepOpen){into=d.row;return true}asked=true;const r=await dupAsk(d);if(r==='new')return true;if(r==='merge'){into=d.row;return true}
+  if(out)out.innerHTML='';const b=$('#docInb');if(b)b.disabled=false;if(r==='open'){if(dlg.open)dlg.close();setTimeout(()=>inbOpen(d.row.id),80)}return false};
+ for(const it of items)it.sha=await shaOf(it.blob||it.text||'');
+ if(!await dupStep())return;
+ for(const it of items){let t=null;
   if(it.kind==='text')t=it.text;else if(it.kind==='pdf'){say(`PDF 글자를 꺼내고 있어요 · ${it.name}`);t=await pdfText(it.blob,(i,n)=>say(`스캔한 PDF라 글자를 읽고 있어요 · ${i}/${n}쪽`));if(!t||t.replace(/\s|\[[^\]]*\]/g,'').length<10)notes.push(`${it.name}: 글자를 거의 못 읽었어요. 대화창에 원본을 직접 올려 주세요`)}
   else if(it.kind==='img'){try{say(`사진 글자를 읽고 있어요 · ${it.name}`);await loadTess();if(!OCRW)OCRW=await Tesseract.createWorker('kor+eng',1,tessOpt());const r=await Promise.race([OCRW.recognize(await prepImage(it.blob)),new Promise((_,no)=>setTimeout(()=>no(new Error('time')),90000))]);t=r.data.text||''}catch(e){notes.push(`${it.name}: 사진 글자를 못 읽었어요`)}}
+  const miss=(t||'').match(/^\[스캔한 쪽[^\]]*\]/m);if(miss)notes.push(`${it.name}: ${miss[0].slice(1,-1)}`);it.t=t}
+ if(!asked&&!into&&!await dupStep())return;
+ if(into){let fresh=into;if(mode==='sb'){const{data}=await sb.from('doc_inbox').select('*').eq('id',into.id).maybeSingle();if(data)fresh=data}into=fresh;
+  if(into.status==='working'){const tx=items.map(it=>it.t?`\n\n[파일: ${it.name}]\n${it.t}`:'').join('');if(opt.keepOpen)return{...into,text:tx};toast('지금 처리 중인 공문이라 끝난 뒤 다시 넣어 주세요');const b=$('#docInb');if(b)b.disabled=false;if(out)out.innerHTML='';return}}
+ for(const [k,it] of items.entries()){const t=it.t;
   if(t)text+=`\n\n[파일: ${it.name}]\n${t}`;
   let path=null;if(mode==='sb'&&it.blob){say(`원본 보관 중 · ${it.name}`);const ext=(extOf(it.name)||'bin').replace(/[^a-z0-9]/g,'').slice(0,5);path=`${uid}/${stamp}/${k}.${ext}`;if(it.blob.size>50*1024*1024){path=null;notes.push(`${it.name}: 원본이 50MB를 넘어 보관하지 못했어요 (글자는 저장했어요)`)}else{const{error}=await sb.storage.from('docinbox').upload(path,it.blob,{contentType:it.blob.type||mimeOf(it.name),upsert:true});if(error){path=null;notes.push(`${it.name}: 원본을 보관하지 못했어요 (${error.message||error})`)}}}
-  files.push({name:it.name,kind:it.kind,path,chars:t?t.length:0,main:isMain(it.name)})}
+  files.push({name:it.name,kind:it.kind,path,chars:t?t.length:0,main:isMain(it.name),sha:it.sha||null})}
+ if(into){const have=new Set(files.map(f=>f.name)),old=splitDoc(into.text);const nsha=new Set(files.map(f=>f.sha).filter(Boolean)),ntx=new Set(items.map(it=>normT(it.t)).filter(t=>t.length>=40));for(const f of into.files||[])if(!have.has(f.name)){if((f.sha&&nsha.has(f.sha))||ntx.has(normT(old[f.name])))continue;files.push(f);if(old[f.name])text+=`\n\n[파일: ${f.name}]\n${old[f.name]}`}else{const n=files.find(z=>z.name===f.name);if(!n.path&&f.path)n.path=f.path}}
  const title=(text.match(/^\s*제\s*목\s*[:：]?\s*(.{4,})$/m)||[])[1]?.trim().slice(0,80)||items[0].name.replace(/\.[^.]+$/,'');
- const req=opt.request??docReqText();const fullText=(req?`[사용자 요청·명령]\n${req}\n\n`:'')+text;const row=await upsert('doc_inbox',{title,files,text:fullText.slice(0,3000000),status:'waiting',note:[req?`사용자 요청·명령: ${req}`:'',...notes].filter(Boolean).join('\n')||null,source:'app',answers:{doc_policy:'conditional-v1',request:req||null,auto_process:!!auto,auto_requested_at:auto?new Date().toISOString():null}});row.text=fullText;
+ const req=(opt.request??docReqText())||into?.answers?.request||'';const fullText=(req?`[사용자 요청·명령]\n${req}\n\n`:'')+text;
+ if(into&&opt.keepOpen){const r2=await upsert('doc_inbox',{...into,files,text:fullText.slice(0,3000000)});return{...r2,text:fullText}}
+ const row=await upsert('doc_inbox',{...(into||{}),title:into?.title||title,files,text:fullText.slice(0,3000000),status:'waiting',note:[req?`사용자 요청·명령: ${req}`:'',...notes].filter(Boolean).join('\n')||null,source:into?.source||'app',answers:{...(into?.answers||{}),doc_policy:'conditional-v1',request:req||null,auto_process:!!auto,auto_requested_at:auto?new Date().toISOString():null}});row.text=fullText;
  if(!opt.keepOpen){if(dlg.open)dlg.close();render();toast(auto?'자동 처리를 시작했어요. 끝나면 여기에 결과가 떠요':'받은 공문함에 보관했어요')}
  return row;
 }
@@ -2064,6 +2113,7 @@ function inbOpen(id){const x=(DB.doc_inbox||[]).find(z=>z.id===id);if(!x)return;
 }
 /* 작성 기준 (한 번 정해 두면 계속) */
 const RULE_DEFAULT=`· 문서 틀: 「250205_기준보고서_서식수정_최종」 양식 (제목 HY헤드라인M, 본문 휴먼명조 15pt, Ⅰ 장 상자, ● - · 글머리)
+· 본문 글 짜임: # 제목, ## 장 제목, □ 소제목, ● 본문, - 세부, · 더 세부, * 주석, ※ 참고, 표는 | 칸 | 칸 | (기준보고서 틀에 그대로 옮겨져요)
 · 참고 서식: 「명품보고서_각종서식모음」, 「문서작성 시 불필요한 시간을 줄이는 서식모음」
 · 파일 이름: YYMMDD 제목 V1 (예: 261219 제목 V1), 고칠 때마다 V2, V3
 · 문서 제작은 공문 조건에 맞춰 필요한 것만: 제출·회신 서식이 요구되면 그 서식만, 계획 수립이 요구되면 계획 문서만, 실적·결과 보고가 요구되면 보고 문서만, 알림·공지 전파가 요구되면 알림 문서만 만든다. 조건이 없으면 문서를 만들지 않고 할 일·일정만 정리한다. 여러 종류를 기본값으로 한꺼번에 만들지 않는다
@@ -2074,6 +2124,15 @@ function ruleCard(){return `<div class="card"><div class="row"><h2 style="margin
 function ruleEdit(){openDlg(`<h2>작성 기준</h2><p class="small muted" style="margin-top:0">초안을 쓸 때마다 이 기준을 먼저 봐요. 줄마다 하나씩 적으면 돼요.</p><label class="f"><textarea name="r" rows="11">${esc(writeRule())}</textarea></label><div class="row"><button type="button" class="btn ghost sm" id="ruleReset">처음 기준으로</button><span class="spacer"></span><button class="btn sm" value="cancel">취소</button><button class="btn pri sm" value="ok">저장</button></div>`,async k=>{if(k!=='ok')return;await setPref('writeRule',body.querySelector('[name=r]').value.trim()||RULE_DEFAULT);toast('작성 기준을 저장했어요')});
  body.querySelector('#ruleReset').onclick=()=>{body.querySelector('[name=r]').value=RULE_DEFAULT}}
 /* 문서함: Claude가 만든 문서를 공문별로 묶고 종류별로 */
+/* v12.5: 문서함 글을 경남 기준보고서 양식 한글 파일로 (회신·제출 서식은 받은 양식을 써야 해서 제외) */
+const gnOK=d=>!d._meeting&&!['회신 서식','제출 서식','회의실 자료'].includes(d.kind)&&!!String(d.content||'').trim();
+const gnLoad=()=>window.GN?Promise.resolve():loadScript(new URL('vendor/gn-report.js',location.href).href);
+const gnName=d=>{let t=String(d.title||'문서').replace(/\.hwpx?$/i,'').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim();if(!/^\d{6}\s/.test(t))t=ymd(new Date(d.created_at||Date.now())).slice(2).replace(/-/g,'')+' '+t;if(!/\sV\d+$/i.test(t))t+=` V${d.version||1}`;return t+'.hwpx'};
+async function gnDown(d,text){try{toast('기준보고서 양식으로 만들고 있어요');await gnLoad();const b=await GN.make(text??d.content,d.title,unzip,new URL('vendor/',location.href).href);const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=gnName(d);document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('기준보고서 양식 한글 파일을 받았어요')}catch(e){console.error(e);toast('한글 파일을 만들지 못했어요: '+(e.message||e))}}
+async function gnView(d,text){try{await gnLoad()}catch(e){toast('미리 보기를 열지 못했어요');return}
+ const w=document.createElement('dialog');w.className='pvdlg';w.innerHTML=`<div class="pv-h"><b>${esc(gnName(d))}</b><button type="button" class="btn pri sm" data-pv="dl">한글 파일 받기</button><button type="button" class="btn sm" data-pv="x">닫기</button></div><div class="pv-b"><div class="gnpg">${GN.html(text??d.content,d.title)}</div></div><p class="small muted pv-f">내용과 순서를 보는 화면이에요. 글꼴·쪽 나눔은 한글 파일에서 확인해 주세요.</p>`;
+ document.body.appendChild(w);const end=()=>{w.close();w.remove()};w.querySelector('[data-pv=x]').onclick=end;w.querySelector('[data-pv=dl]').onclick=()=>gnDown(d,text);w.addEventListener('cancel',e=>{e.preventDefault();end()});w.showModal()}
+async function gnIsStd(d){try{const e=(await unzip(b64bytes(d.file_b64).buffer)).find(x=>/header\.xml$/.test(x.path));const t=new TextDecoder().decode(await e.get());return/HY헤드라인M/.test(t)&&/휴먼명조/.test(t)}catch(e){return false}}
 const DOC_KINDS=['계획 문서','1장 보고서','세부 계획서','알림 문서','회신 서식','제출 서식','회의실 자료','기타'];
 let DOCK='all';
 function meetingVirtualDocs(){
@@ -2090,22 +2149,26 @@ function vDocs(){
  const groups={};for(const d of L2){const k=d.inbox_id||('g:'+(d.group_title||'따로 만든 문서'));(groups[k]=groups[k]||[]).push(d)}
  const gs=Object.entries(groups).sort((a,b)=>Math.max(...b[1].map(x=>+new Date(x.created_at||0)))-Math.max(...a[1].map(x=>+new Date(x.created_at||0))));
  return `<div class="docs"><div class="row"><h1 style="margin:0">문서함</h1><span class="spacer"></span><button class="btn sm" data-act="docPick">${DOC_PICK?'선택 취소':'선택 삭제'}</button><button class="btn pri sm" data-act="mtDocNew">+ 회의실 자료 넣기</button></div>
- ${DOC_PICK?pickBarHTML('doc',L2.length,DOC_SEL.size):''}<p class="small muted" style="margin:.4rem 0 .6rem">Claude가 만든 문서가 공문별로 묶여 들어와요. AI 회의실 결과는 「회의실 자료」로 따로 저장돼요. 문서를 꾹 누르면 여러 개 선택해서 지울 수 있어요. 「한글」 표시가 있는 건 한글 파일로 미리 보고 받을 수 있어요.</p>
+ ${DOC_PICK?pickBarHTML('doc',L2.length,DOC_SEL.size):''}<p class="small muted" style="margin:.4rem 0 .6rem">Claude가 만든 문서가 공문별로 묶여 들어와요. AI 회의실 결과는 「회의실 자료」로 따로 저장돼요. 문서를 꾹 누르면 여러 개 선택해서 지울 수 있어요. 「한글」 표시가 있는 건 경남 기준보고서 양식 한글 파일로 받을 수 있어요.</p>
  <div class="chips">${['all',...DOC_KINDS].map(k=>`<button class="chip ${DOCK===k?'on':''}" data-act="docK" data-v="${k}">${k==='all'?'전체':k}</button>`).join('')}</div>
  ${gs.map(([k,ds])=>{const ib=inb[k];const allSel=ds.every(d=>DOC_SEL.has(d.id));return `<div class="card dgrp"><div class="dg-h">${DOC_PICK?`<input class="pickchk" type="checkbox" data-docgroup="${esc(k)}" ${allSel?'checked':''} aria-label="묶음 전체 선택">`:''}<button type="button" class="btn ghost sm" data-act="docGroupToggle" data-id="${esc(k)}" aria-expanded="${!DG_CLOSED.has(k)}"><b>📁 ${esc(ib?.title||ds[0].group_title||'따로 만든 문서')}</b> ${DG_CLOSED.has(k)?'펼치기 ▾':'접기 ▴'}</button>${ib?`<button class="btn ghost sm" data-act="inbOpen" data-id="${ib.id}">공문 보기</button>`:''}</div>
-  ${DG_CLOSED.has(k)?'':ds.sort((a,b)=>DOC_KINDS.indexOf(a.kind)-DOC_KINDS.indexOf(b.kind)).map(d=>{const inner=`<span class="tag">${esc(d.kind)}</span><span class="df-t">${esc(d.title)}</span>${d.file_b64?'<span class="tag hw">한글</span>':''}<small>V${d.version||1}</small>`;return DOC_PICK?`<div class="dfile pick"><input class="pickchk" type="checkbox" data-docpick="${d.id}" ${DOC_SEL.has(d.id)?'checked':''} aria-label="선택"><button class="open" data-act="docOpen" data-id="${d.id}">${inner}</button></div>`:`<button class="dfile" data-act="docOpen" data-id="${d.id}">${inner}</button>`}).join('')}}</div>`}).join('')||`<div class="card"><p class="small muted" style="margin:.4rem 0">아직 만든 문서가 없어요. 받은 공문함에 공문을 넣고 Claude 대화창에서 「공문 처리해 줘」라고 해 보세요.</p></div>`}</div>`}
+  ${DG_CLOSED.has(k)?'':ds.sort((a,b)=>DOC_KINDS.indexOf(a.kind)-DOC_KINDS.indexOf(b.kind)).map(d=>{const inner=`<span class="tag">${esc(d.kind)}</span><span class="df-t">${esc(d.title)}</span>${d.file_b64||gnOK(d)?'<span class="tag hw">한글</span>':''}<small>V${d.version||1}</small>`;return DOC_PICK?`<div class="dfile pick"><input class="pickchk" type="checkbox" data-docpick="${d.id}" ${DOC_SEL.has(d.id)?'checked':''} aria-label="선택"><button class="open" data-act="docOpen" data-id="${d.id}">${inner}</button></div>`:`<button class="dfile" data-act="docOpen" data-id="${d.id}">${inner}</button>`}).join('')}}</div>`}).join('')||`<div class="card"><p class="small muted" style="margin:.4rem 0">아직 만든 문서가 없어요. 받은 공문함에 공문을 넣고 Claude 대화창에서 「공문 처리해 줘」라고 해 보세요.</p></div>`}</div>`}
 function docOpen(id){const d=allDocFiles().find(x=>x.id===id);if(!d)return;
  const fn=d.file_name||(d.title+'.hwpx');const hasF=!!d.file_b64;
  openDlg(`<h2>${esc(d.title)}</h2><p class="small muted" style="margin-top:0">${esc(d.kind)} · V${d.version||1} · ${fmtDate((d.created_at||'').slice(0,10)||today())}</p>
- ${hasF?`<div class="dfbox"><span class="dficon">한</span><div class="dfmeta"><b>${esc(fn)}</b><small>한글 문서 · ${Math.max(1,Math.round(d.file_b64.length*0.75/1024))}KB · 경남 기준보고서 서식</small></div></div>
+ ${gnOK(d)?`<div class="dfbox"><span class="dficon">한</span><div class="dfmeta"><b>${esc(gnName(d))}</b><small>경남 기준보고서(250205) 양식 · 아래 글 내용으로 만들어요</small></div></div>
+ <div class="row" style="margin:.5rem 0"><button type="button" class="btn sm" id="gnPv">미리 보기</button>${hasF?'<button type="button" class="btn ghost sm" id="dfHw">처음 만든 파일 받기</button>':''}<span class="spacer"></span><button type="button" class="btn pri sm" id="gnDl">기준보고서로 받기</button></div>`
+ :hasF?`<div class="dfbox"><span class="dficon">한</span><div class="dfmeta"><b>${esc(fn)}</b><small>한글 문서 · ${Math.max(1,Math.round(d.file_b64.length*0.75/1024))}KB</small></div></div>
  <div class="row" style="margin:.5rem 0"><button type="button" class="btn sm" id="dfPv">미리 보기</button><span class="spacer"></span><button type="button" class="btn pri sm" id="dfHw">한글 파일 받기</button></div>`
  :d.kind==='회의실 자료'?`<div class="dfbox none"><div class="dfmeta"><b>회의실 자료</b><small>아래에서 바로 보고 고칠 수 있어요.</small></div></div>`
  :`<div class="dfbox none"><div class="dfmeta"><b>아직 한글 파일이 없어요</b><small>Claude 대화창에서 「문서함 한글 파일로 만들어 줘」라고 하면 기준보고서 서식으로 만들어 넣어 드려요.</small></div><button type="button" class="btn sm" id="dfAsk">말 복사</button></div>`}
  <details class="dftxt"${hasF?'':' open'}><summary>글자로 보기·고치기</summary><textarea class="att-d" rows="14" id="dfTxt">${esc(d.content||'')}</textarea>
- <div class="row" style="margin-top:.4rem"><span class="small muted">${hasF?'여기서 고친 글자는 한글 파일에 들어가지 않아요':''}</span><span class="spacer"></span><button type="button" class="btn sm" id="dfCp">복사</button><button class="btn sm" value="ok">고친 내용 저장</button></div></details>
- <div class="row" style="margin-top:.5rem">${d._meeting?`<button type="button" class="btn pri sm" id="dfMeeting">회의방에서 실시간 보기</button>`:`<button type="button" class="btn ghost sm danger" id="dfDel">지우기</button>`}<button type="button" class="btn sm" id="dfToMeeting">🏢 회의실로 보내기</button><span class="spacer"></span><button class="btn sm" value="cancel">닫기</button></div>`,async k=>{if(k!=='ok')return;if(d._meeting){toast('회의 자료는 회의방에서 실시간으로 갱신돼요');return}await upsert('doc_files',{...d,content:body.querySelector('#dfTxt').value});toast(hasF?'글자를 저장했어요. 한글 파일은 그대로예요':'저장했어요')});
+ <div class="row" style="margin-top:.4rem"><span class="small muted">${gnOK(d)?'고친 글은 「기준보고서로 받기」에 바로 들어가요':hasF?'여기서 고친 글자는 한글 파일에 들어가지 않아요':''}</span><span class="spacer"></span><button type="button" class="btn sm" id="dfCp">복사</button><button class="btn sm" value="ok">고친 내용 저장</button></div></details>
+ <div class="row" style="margin-top:.5rem">${d._meeting?`<button type="button" class="btn pri sm" id="dfMeeting">회의방에서 실시간 보기</button>`:`<button type="button" class="btn ghost sm danger" id="dfDel">지우기</button>`}<button type="button" class="btn sm" id="dfToMeeting">🏢 회의실로 보내기</button><span class="spacer"></span><button class="btn sm" value="cancel">닫기</button></div>`,async k=>{if(k!=='ok')return;if(d._meeting){toast('회의 자료는 회의방에서 실시간으로 갱신돼요');return}await upsert('doc_files',{...d,content:body.querySelector('#dfTxt').value});toast(hasF&&!gnOK(d)?'글자를 저장했어요. 한글 파일은 그대로예요':'저장했어요')});
  body.querySelector('#dfCp').onclick=async()=>{try{await navigator.clipboard.writeText(body.querySelector('#dfTxt').value);toast('복사했어요')}catch(e){toast('복사하지 못했어요')}};
- if(hasF){body.querySelector('#dfHw').onclick=()=>docFileDl(d);body.querySelector('#dfPv').onclick=()=>docPreview(d)}
+ if(gnOK(d)){const tx=()=>body.querySelector('#dfTxt').value;body.querySelector('#gnDl').onclick=()=>gnDown(d,tx());body.querySelector('#gnPv').onclick=()=>gnView(d,tx());
+  if(hasF){const h=body.querySelector('#dfHw');h.onclick=()=>docFileDl(d);if(d.preview_gz)gnIsStd(d).then(ok=>{if(ok&&h.isConnected){h.textContent='처음 만든 파일 보기';h.onclick=()=>docPreview(d)}})}}
+ else if(hasF){body.querySelector('#dfHw').onclick=()=>docFileDl(d);body.querySelector('#dfPv').onclick=()=>docPreview(d)}
  else if(body.querySelector('#dfAsk'))body.querySelector('#dfAsk').onclick=async()=>{try{await navigator.clipboard.writeText('문서함 한글 파일로 만들어 줘');toast('복사했어요. Claude 대화창에 붙여 넣으세요')}catch(e){toast('문서함 한글 파일로 만들어 줘')}};
  body.querySelector('#dfMeeting')?.addEventListener('click',()=>{MT_SEL=d.inbox_id;dlg.close();go('meeting');setTimeout(()=>document.querySelector('#mtLive')?.scrollIntoView({behavior:'smooth',block:'start'}),80)});
  body.querySelector('#dfToMeeting')?.addEventListener('click',async()=>{dlg.close();await docToMeetingIds([d.id])});
@@ -2397,7 +2460,7 @@ function vMeeting(){
  <div class="card"><h2 style="margin:0 0 .5rem">회의 주제 보내기</h2>
  <label class="f"><input id="mtTopic" placeholder="예: 편도 수술 당일입원 vs 1박2일" autocomplete="off"></label>
  <label class="f">추가 설명 (선택)<textarea id="mtDetail" rows="3" placeholder="조건, 예산, 마감, 꼭 따져야 할 점을 적어 주세요"></textarea></label>
- <label class="dropz sm" style="margin-top:.4rem"><input type="file" multiple hidden id="mtFiles" accept="image/*,application/pdf,.hwpx,.hwp,.docx,.zip,.txt"><b>📎 회의 자료 파일 첨부</b><small>PDF · 사진 · HWPX · HWP · DOCX · ZIP — 첨부한 파일 내용을 놓고 회의해요</small></label>
+ <label class="dropz sm" style="margin-top:.4rem"><input type="file" multiple hidden id="mtFiles" accept="image/*,application/pdf,.hwpx,.hwp,.docx,.xlsx,.xls,.xlsm,.zip,.txt,.csv"><b>📎 회의 자료 파일 첨부</b><small>PDF · 사진 · HWPX · HWP · DOCX · 엑셀 · ZIP — 첨부한 파일 내용을 놓고 회의해요</small></label>
  <div id="mtFileList" class="docfiles"></div>
  <div class="row" style="margin-top:.5rem"><button type="button" class="btn pri" data-act="mtAsk">회의 시작하기</button><span class="spacer"></span><button type="button" class="btn sm" data-act="mtSave">문서함에 저장</button></div>
  <p class="small muted" style="margin:.5rem 0 0">보내면 바로 아래 회의방에 등록되고, 발언이 실시간 채팅으로 쌓여요. 가족 계정도 각자 로그인해 쓸 수 있고, 회의 주제와 내용은 본인 계정에만 보여요.</p></div>
@@ -2747,7 +2810,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='12.4.3',CACHE_VER='lotto-planner-v12-4-3';
+const APP_VER='12.5.0',CACHE_VER='lotto-planner-v12-5-0';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -3162,7 +3225,7 @@ function expRows(k,from,to){const inR=d=>d&&d>=from&&d<=to,q=[];
  if(k==='habits')return[['날짜','항목'],...DB.habit_logs.filter(l=>inR(l.date)).sort((a,b)=>a.date.localeCompare(b.date)).map(l=>[l.date,DB.habits.find(h=>h.id===l.habit_id)?.name||''])];
  if(k==='focus')return[['날짜','분'],...DB.focus_logs.filter(l=>inR(l.date)).map(l=>[l.date,l.minutes])];
  return[]}
-async function loadXLSX(){if(window.XLSX)return;await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.append(s)})}
+async function loadXLSX(){if(window.XLSX)return;await loadScript(new URL('vendor/xlsx.full.min.js',location.href).href)}
 function exportDlg(){
  const m0=today().slice(0,7)+'-01';
  openDlg(`<h2>내보내기</h2><p class="small muted" style="margin:0">고른 기록을 내 기기에 파일로 받아요. 엑셀은 항목마다 시트가 하나씩 생겨요.</p>
@@ -4023,7 +4086,7 @@ function editMCat(id,kind){
 /* 가져오기: 살림노트 '가계부' 시트(날짜·누구·구분·대분류·소분류·금액·내용·결제수단·메모), 은행·카드 CSV·엑셀 */
 function csvRows(txt){const rows=[];let row=[],f='',q=false;for(let i=0;i<txt.length;i++){const ch=txt[i];if(q){if(ch==='"'){if(txt[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}else if(ch==='"')q=true;else if(ch===','){row.push(f);f=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&txt[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=ch}if(f||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>String(x).trim()))}
 async function readSheet(file){
- if(/\.xlsx?$/i.test(file.name)){if(!window.XLSX)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});const ws=wb.Sheets[wb.SheetNames.includes('가계부')?'가계부':wb.SheetNames[0]];return XLSX.utils.sheet_to_json(ws,{header:1,raw:false,dateNF:'yyyy-mm-dd hh:mm'})}
+ if(/\.xlsx?$/i.test(file.name)){await loadXLSX();const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});const ws=wb.Sheets[wb.SheetNames.includes('가계부')?'가계부':wb.SheetNames[0]];return XLSX.utils.sheet_to_json(ws,{header:1,raw:false,dateNF:'yyyy-mm-dd hh:mm'})}
  let buf=await file.arrayBuffer(),txt=new TextDecoder('utf-8').decode(buf);if(txt.includes('\uFFFD'))try{txt=new TextDecoder('euc-kr').decode(buf)}catch(e){}
  return csvRows(txt.replace(/^\uFEFF/,''));
 }
