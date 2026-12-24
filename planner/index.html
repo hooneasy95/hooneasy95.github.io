@@ -941,6 +941,35 @@ main{padding-top:1rem}
 .st-h{display:flex;align-items:center;gap:.4rem}.st-h svg{width:1.500rem;height:1.500rem;flex:none}
 .st-subs i{position:relative;width:2.900rem!important;height:2.900rem!important;background:color-mix(in srgb,var(--c) 34%,#fff)!important;border-radius:1rem!important}.st-subs i>svg{width:2.200rem!important;height:2.200rem}.st-subs i em{position:absolute;right:-.3rem;bottom:-.3rem;width:1.350rem;height:1.350rem;border-radius:50%;display:grid;place-items:center;background:var(--acc)}.st-subs i em svg{width:.85rem;fill:var(--cardsolid)}.st-subs .on i>svg{animation:scBob 1.200s ease-in-out infinite}
 .rail{position:relative;height:3.200rem;margin:.2rem 2.200rem .1rem .2rem}.rail-t{position:absolute;left:0;right:-1rem;bottom:.5rem;height:.55rem;border-block:3px solid color-mix(in srgb,var(--ink) 22%,transparent);background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--ink) 18%,transparent) 0 4px,transparent 4px 16px)}.rail-d{position:absolute;left:0;bottom:.5rem;height:.55rem;border-block:3px solid var(--acc);background:repeating-linear-gradient(90deg,var(--acc) 0 4px,transparent 4px 16px)}.rail-g{position:absolute;bottom:.75rem;width:2.300rem;height:2.300rem;transform:translateX(-50%);z-index:1;transition:left .6s}.rail-g svg{animation:scBob 1.400s ease-in-out infinite}.rail-e{position:absolute;right:-2.300rem;bottom:.3rem;width:2.700rem;height:2.700rem}.rail svg{width:100%;height:100%;display:block}
+/* v13.12.18 공부 탭 귀여운 응원·배지 */
+.st-cute{position:relative;overflow:hidden;padding:1rem;border-radius:1.4rem;border:1.5px dashed color-mix(in srgb,var(--acc) 45%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 13%,var(--cardsolid)),color-mix(in srgb,#ffd6e7 35%,var(--cardsolid)))}
+.st-cute .fl{position:absolute;width:1.9rem;height:1.9rem;opacity:.85;pointer-events:none;animation:stFloat 3.6s ease-in-out infinite}
+.st-cute .fl svg{width:100%;height:100%}
+.st-cute .fl.f1{top:.5rem;right:3.2rem}.st-cute .fl.f2{top:2.6rem;right:.7rem;width:1.4rem;animation-delay:.8s}.st-cute .fl.f3{bottom:.6rem;right:1.4rem;width:1.5rem;animation-delay:1.6s}.st-cute .fl.f4{top:.6rem;left:.6rem;width:1.3rem;animation-delay:2.2s}
+@keyframes stFloat{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-7px) rotate(7deg)}}
+.st-cute-h{display:flex;align-items:center;gap:.8rem;position:relative}
+.st-cute-lt{width:4.6rem;height:4.6rem;flex:none;animation:bob 2.8s ease-in-out infinite}
+.st-cute-lt svg{width:100%;height:100%}
+.st-cute-bub{position:relative;flex:1;min-width:0;padding:.65rem .8rem;border-radius:1rem;background:var(--cardsolid);border:1px solid var(--line);font-weight:750;line-height:1.45}
+.st-cute-bub:before{content:"";position:absolute;left:-.45rem;top:1.1rem;width:.8rem;height:.8rem;background:var(--cardsolid);border-left:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+.st-cute-bub small{display:block;color:var(--sub);font-weight:700;margin-top:.2rem}
+.st-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.6rem,1fr));gap:.5rem;margin-top:.85rem;position:relative}
+.st-badge{display:grid;justify-items:center;gap:.15rem;padding:.55rem .25rem;border-radius:1rem;background:color-mix(in srgb,var(--cardsolid) 82%,transparent);border:1px solid var(--line);text-align:center}
+.st-badge i{width:2.3rem;height:2.3rem;display:block}.st-badge i svg{width:100%;height:100%}
+.st-badge b{font-size:.78rem;line-height:1.2}.st-badge small{font-size:.68rem;color:var(--sub);font-weight:700;line-height:1.2}
+.st-badge.lock{opacity:.45;filter:grayscale(.85)}
+.st-badge.new{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 30%,transparent)}
+.st-cute-next{margin:.7rem 0 0;font-size:.86rem;font-weight:750;color:var(--sub);position:relative}
+.st-cele{position:fixed;inset:0;z-index:96;pointer-events:none;display:grid;place-items:center}
+.st-cele .box{text-align:center;animation:pop 2.4s ease forwards}
+.st-cele .box .lt{width:9rem;height:9rem;margin:0 auto}.st-cele .box .lt svg{width:100%;height:100%}
+.st-cele .box b{display:inline-block;padding:.45rem 1rem;border-radius:99px;background:var(--cardsolid);border:1.5px dashed var(--acc);font-size:1.05rem}
+.st-cele .rain{position:absolute;top:-3rem;width:2rem;height:2rem;animation:stRain 2.3s ease-in forwards}
+.st-cele .rain svg{width:100%;height:100%}
+@keyframes stRain{to{transform:translateY(108vh) rotate(320deg);opacity:.15}}
+.st-full .fl{position:absolute;width:2.2rem;height:2.2rem;opacity:.8;pointer-events:none;animation:stFloat 4s ease-in-out infinite}
+.st-full .fl svg{width:100%;height:100%}
+@media(prefers-reduced-motion:reduce){.st-cute .fl,.st-cute-lt,.st-full .fl,.st-cele .rain{animation:none!important}}
 .grdn{margin-top:.6rem;display:grid;gap:.15rem}.grdn>div{display:flex;flex-wrap:wrap;gap:.1rem;align-items:flex-end;min-height:2.300rem;padding:.25rem .5rem 0;border-radius:1rem 1rem .5rem .5rem;border-bottom:.55rem solid #a9dcae;background:color-mix(in srgb,#a9dcae 22%,var(--cardsolid))}.grdn span{width:1.700rem;height:1.700rem;margin-bottom:var(--h,0);animation:scPop .5s var(--d) backwards}.grdn svg{width:100%;height:100%}.grdn small{color:var(--sub);font-weight:700}.grdn .seed{opacity:.55}
 .st-heat button{position:relative}.st-heat button i{position:absolute;right:-2px;bottom:-2px;width:1.250rem;height:1.250rem;filter:drop-shadow(0 0 1px #fff)}.st-heat i svg{width:100%;height:100%;display:block}.st-se select{width:7.200rem;flex:none}.st-se input:not([type=color]){min-width:0;flex:1}
 .chr{margin:1.200rem 0 0!important;text-align:center;font-size:.8rem;color:var(--sub);letter-spacing:.01em}
@@ -3498,7 +3527,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.12.17',CACHE_VER='lotto-planner-v13-9-1';
+const APP_VER='13.12.18',CACHE_VER='lotto-planner-v13-9-1';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -5111,7 +5140,7 @@ async function stLog(sub,from,to){let a=new Date(from);const z=new Date(to);whil
 async function stStop(quiet){if(!stRun())return 0;const s=ST.sub,at=ST.at,sec=stSec();ST={sub:null,at:0};stSave();S.stFull=false;
  if(sec>6*3600){openDlg(`<h2>${sM(sec/60)} 동안 켜져 있었어요</h2><p style="margin:0">깜빡 켜 둔 거라면 실제로 공부한 시간만 남길 수 있어요.</p><label class="f">남길 시간(분)<input name="m" type="number" min="0" max="${Math.floor(sec/60)}" value="${Math.floor(sec/60)}" required></label>${btns(false)}`,async()=>{const m=Math.max(0,Math.min(Math.floor(sec/60),+new FormData(body).get('m')||0));if(m)await stLog(s,at,at+m*6e4)});return 0}
  if(sec<60){if(!quiet)toast('1분이 안 돼서 기록하지 않았어요');return 0}
- await stLog(s,at,Date.now());if(!quiet)toast(`${stSub(s).n} ${sM(sec/60)} 기록했어요`);return sec}
+ await stLog(s,at,Date.now());if(!quiet){toast(`${stSub(s).n} ${sM(sec/60)} 기록했어요`);stCuteCelebrate(sec)}return sec}
 setInterval(()=>{if(!mode||!stRun())return;const t=hms(stSec()),T=hms(stTodaySec());document.querySelectorAll('[data-stt]').forEach(e=>e.textContent=t);document.querySelectorAll('[data-stT]').forEach(e=>e.textContent=T)},1000);
 const stDue=()=>{const t=today();return stRows('plan').filter(x=>x.data.rvn&&x.data.rvn<=t).sort((a,b)=>a.data.rvn.localeCompare(b.data.rvn))};
 const stWrongDue=()=>{const t=today();return stRows('wrong').filter(x=>(x.data.box||0)<5&&(x.data.nx||t)<=t)};
@@ -5145,13 +5174,13 @@ function stNow(){
   <div class="st-big"><small>오늘 순공 시간</small><b data-stT>${hms(Math.floor(m*60))}</b>${railBar(m/g*100)}<span>${m>=g?'오늘 목표역에 도착했어요':`목표 ${sM(g)} 중 ${pct}%`}${sk>1?` · ${sk}일째 이어 가는 중`:''}</span></div>${stGarden()}
   ${more.length?`<div class="st-more">${more.map(x=>`<button data-act="stExamEd" data-id="${x.id}">${dN(x.date)} ${esc(x.data.n)}</button>`).join('')}</div>`:''}${stkLayer('study')}</section>
  ${run&&!(FT.endAt&&FT.sub===ST.sub)?`<section class="st-run" style="--c:${stSub(ST.sub).c}"><div><small>${esc(stSub(ST.sub).n)} 공부 중</small><b data-stt>${hms(stSec())}</b></div><button class="btn sm" data-act="stFullOn">크게</button><button class="btn pri" data-act="stStop">멈추기</button></section>`:''}
- ${pmCard()}
+ ${pmCard()}${stCuteCard()}
  <section class="card"><div class="row"><h2 class="st-h">${stk('berry')}과목</h2><span class="spacer"></span><button class="btn ghost sm" data-act="stSubs">과목 고치기</button></div><div class="st-subs">${stSubs().map(x=>{const on=ST.sub===x.id&&run;return `<button class="${on?'on':''}" style="--c:${esc(x.data.c)}" data-act="stGo" data-id="${x.id}" aria-label="${esc(x.data.n)} ${on?'멈추기':'시작'}"><i>${stk(subK(x))}<em>${on?'<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg>'}</em></i><b>${esc(x.data.n)}</b><span>${by[x.id]?sM(by[x.id]):'0분'}</span></button>`}).join('')}</div><div class="row st-b"><button class="btn sm" data-act="stLogEd">시간 직접 적기</button></div></section></div>
  <div><section class="card"><div class="row"><h2 class="st-h">${stk('star')}오늘 계획</h2><span class="spacer"></span><span class="small muted">${pl.filter(x=>x.data.done).length}/${pl.length}</span></div>${rv?`<button class="st-rv" data-act="stTab" data-v="review">복습할 것 ${rv}개</button>`:''}${pl.map(stPlanRow).join('')||'<p class="small muted">오늘 할 공부를 적어 보세요</p>'}${old.length?`<button class="td-m" data-act="stPull">지난 계획 ${old.length}개 오늘로 가져오기</button>`:''}
   <form class="st-add" id="stPlanAdd">${stSel(S.stLast||'')}<input name="t" placeholder="예) 기출 2회 풀기" aria-label="계획" autocomplete="off" required><button class="btn pri" aria-label="추가">+</button></form></section>
  <section class="card"><h2 class="st-h">${stk('cloud')}10분 시간표</h2>${stGrid(t)}</section>
  <section class="card"><h2 class="st-h">${stk('letter')}오늘 한 줄</h2><div class="st-mood" role="group" aria-label="오늘 기분">${[['heart','좋아요'],['sun','뿌듯'],['cloud','그럭저럭'],['moon','피곤'],['clover','내일 더']].map(([k,l])=>`<button data-act="stMood" data-v="${k}" aria-pressed="${day?.data.mood===k}">${stk(k)}<small>${l}</small></button>`).join('')}</div><form class="st-add" id="stMemo"><input name="memo" value="${esc(day?.data.memo||'')}" placeholder="오늘 공부를 한 줄로" aria-label="한 줄 일기" autocomplete="off"><button class="btn">저장</button></form></section></div></div>`}
-function stFull(){const s=stSub(ST.sub);return `<div class="st-full" role="dialog" aria-label="집중 화면" style="--c:${s.c}">${chars()?`<div class="st-fl">${stk('lottoC')}</div>`:''}<p>${esc(s.n)}</p><b data-stt>${hms(stSec())}</b><span>오늘 <i data-stT>${hms(stTodaySec())}</i></span><div class="row"><button class="btn" data-act="stFullOff">작게</button><button class="btn pri" data-act="stStop">멈추기</button></div><small>이 화면에서는 화면이 꺼지지 않아요</small></div>`}
+function stFull(){const s=stSub(ST.sub);return `<div class="st-full" role="dialog" aria-label="집중 화면" style="--c:${s.c}">${stCuteOn()?`<span class="fl" style="top:8%;left:7%">${stk('heart')}</span><span class="fl" style="top:14%;right:8%;animation-delay:.7s">${stk('star')}</span><span class="fl" style="bottom:16%;left:10%;animation-delay:1.3s">${stk('flower')}</span><span class="fl" style="bottom:10%;right:11%;animation-delay:1.9s">${stk('ribbon')}</span>`:''}${chars()?`<div class="st-fl">${stk('lottoC')}</div>`:''}<p>${esc(s.n)}</p><b data-stt>${hms(stSec())}</b><span>오늘 <i data-stT>${hms(stTodaySec())}</i></span><div class="row"><button class="btn" data-act="stFullOff">작게</button><button class="btn pri" data-act="stStop">멈추기</button></div><small>이 화면에서는 화면이 꺼지지 않아요</small></div>`}
 function stPlan(){
  const w=S.stW||0,w0=addDays(weekStartOf(new Date()),w*7),t=today(),all=stRows('plan'),bk=stRows('book').filter(x=>!x.data.end);
  return `<div class="st-2"><div><section class="card"><div class="row"><button class="ib" data-act="stWk" data-v="-1" aria-label="지난주">${icon('back')}</button><h2 style="margin:0">${w0.getMonth()+1}월 ${w0.getDate()}일 주</h2><button class="ib" data-act="stWk" data-v="1" aria-label="다음 주"><span style="display:inline-block;transform:scaleX(-1)">${icon('back')}</span></button><span class="spacer"></span>${w?'<button class="btn sm" data-act="stWk" data-v="0">이번 주</button>':''}</div>
@@ -5297,7 +5326,7 @@ function vDeco(){const d=deco(),pk=dPack(),k0=PACKS[pk]||{},seg=(a,L,v)=>`<div c
  <section class="card"><h2>로또 꾸미기</h2><div class="dc-h">${DHATS.map(([k,l])=>{const o=LK;LK={...LSTY.cute,fill:'#fff'};const h=`<svg viewBox="-54 -70 108 114" aria-hidden="true">${head(0,0,'happy',{hat:k||'none'})}</svg>`;LK=o;return `<button data-act="decoHat" data-v="${k}" aria-pressed="${(d.hat||'')===k}">${h}<small>${l}</small></button>`}).join('')}</div></section>
  <section class="card"><h2>글씨체</h2><p class="small muted" style="margin-top:0">누르면 바로 바뀌어요. 공부 화면에만 적용돼요.</p><div class="fnt">${DFONTS.map(f=>`<button data-act="decoFont" data-v="${f[0]}" aria-pressed="${(d.font??k0.font??'')===f[0]}" style='font-family:${dfFam(f[2])}'><b style='font-family:${dfFam(f[3]||f[2])}!important'>${f[1]}</b><span>오늘도 한 걸음 123</span></button>`).join('')}</div></section>
  <section class="card"><h2>배경 무늬</h2>${seg('decoPat',PATS,d.pat??k0.pat??'')}<h2 style="margin-top:1.1rem">카드 테두리</h2>${seg('decoFrame',FRAMES,d.frame??k0.frame??'')}</section>
- <section class="card"><h2>대표 사진 · 한마디</h2><p class="small muted" style="margin-top:0">좋아하는 사진을 공부방 맨 위에 걸어요</p>${coverHTML()}<div class="row"><label class="btn">${c?'사진 바꾸기':'사진 고르기'}<input type="file" accept="image/*" id="covIn" hidden></label>${c?'<button class="btn danger sm" data-act="covDel">빼기</button>':''}</div><div class="row" style="margin-top:.7rem"><span style="flex:1">맨 아래 응원 한마디</span><button class="btn sm" data-act="cheerSw" aria-pressed="${!prefs().cheerOff}">${prefs().cheerOff?'켜기':'끄기'}</button></div></section></div>`}
+ <section class="card"><h2>대표 사진 · 한마디</h2><p class="small muted" style="margin-top:0">좋아하는 사진을 공부방 맨 위에 걸어요</p>${coverHTML()}<div class="row"><label class="btn">${c?'사진 바꾸기':'사진 고르기'}<input type="file" accept="image/*" id="covIn" hidden></label>${c?'<button class="btn danger sm" data-act="covDel">빼기</button>':''}</div><div class="row" style="margin-top:.7rem"><span style="flex:1">맨 아래 응원 한마디</span><button class="btn sm" data-act="cheerSw" aria-pressed="${!prefs().cheerOff}">${prefs().cheerOff?'켜기':'끄기'}</button></div><div class="row" style="margin-top:.7rem"><span style="flex:1">귀여운 응원·배지 효과</span><button class="btn sm" data-act="stCuteSw" aria-pressed="${!prefs().stCuteOff}">${prefs().stCuteOff?'켜기':'끄기'}</button></div></section></div>`}
 document.addEventListener('change',async e=>{if(e.target.id!=='covIn')return;const f=e.target.files[0];if(!f)return;toast('사진을 넣는 중이에요');try{const img=await stImg(f,1400);await stPut('cover',null,{img},coverRow());render();toast('넣었어요')}catch(x){toast('사진을 넣지 못했어요: '+x.message)}});
 const ACT_DC=(id,v)=>({packSet:()=>packSet(v),decoHat:()=>decoSet({hat:v}),decoPat:()=>decoSet({pat:v}),decoFrame:()=>decoSet({frame:v}),decoFont:()=>decoSet({font:v}),covDel:async()=>{await stDel(coverRow(),'사진을 뺐어요')},
  stkEdit:()=>{S.stkEd=true;S.stkSel=null;S.stTab='now';go('study')},stkDone:()=>{S.stkEd=false;S.stkSel=null;render()},
@@ -5355,7 +5384,22 @@ function cheer(){if(prefs().cheerOff)return'';if(S.chr==null||S.chrV!==S.chrN){l
 /* 체크하면 톡 터지는 스티커 */
 function burst(n=9){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const p=S.tapXY||[innerWidth/2,innerHeight/2],K=['heart','star','flower','train','ticket','heart'];const d=document.createElement('div');d.className='bst';d.style.left=p[0]+'px';d.style.top=p[1]+'px';d.innerHTML=[...Array(n)].map((_,i)=>{const a=-Math.PI/2+(i-(n-1)/2)*.36,r=70+Math.random()*50;return `<span style="--x:${Math.round(Math.cos(a)*r)}px;--y:${Math.round(Math.sin(a)*r)}px;--r:${Math.round(Math.random()*120-60)}deg">${stk(K[i%K.length])}</span>`}).join('');document.body.append(d);setTimeout(()=>d.remove(),1100)}
 document.addEventListener('pointerdown',e=>{S.tapXY=[e.clientX,e.clientY]},{passive:true});
-const ACT_RL=(id,v)=>({scnNext:()=>{S.scn=((S.scn??new Date().getDate())+1)%4;render()},cheerSw:async()=>{await setPref('cheerOff',!prefs().cheerOff);render()}});
+
+/* v13.12.18 공부 탭 귀여운 응원·성취 배지 (계정별 끄기: prefs.stCuteOff) */
+const stCuteOn=()=>!prefs().stCuteOff;
+function stBadges(){const tot=stRows('log').reduce((a,x)=>a+(+x.data.m||0),0),sk=stStreak(),dn=stRows('plan').filter(x=>x.data.done).length,tm=stTodaySec()/60,g=stGoal();
+ const B=[['clover','첫 걸음','총 30분',tot>=30,Math.min(30,tot)+'/30분'],['star','반짝 집중','총 5시간',tot>=300,Math.floor(tot/60)+'/5시간'],['ribbon','리본 약속','3일 연속',sk>=3,sk+'/3일'],['flower','꽃길만','7일 연속',sk>=7,sk+'/7일'],['heart','하트 수집','계획 10개 완료',dn>=10,dn+'/10개'],['rainbow','무지개','총 30시간',tot>=1800,Math.floor(tot/60)+'/30시간'],['cake','목표 케이크','오늘 목표 달성',tm>=g,Math.floor(tm)+'/'+g+'분'],['bunny','토끼 로또','총 100시간',tot>=6000,Math.floor(tot/60)+'/100시간']];
+ return B.map(([k,n,d,ok,prog])=>({k,n,d,ok,prog}))}
+function stCuteCard(){if(!stCuteOn())return'';const B=stBadges(),got=B.filter(x=>x.ok).length,nx=B.find(x=>!x.ok),run=stRun(),tm=stTodaySec()/60,g=stGoal();
+ const msg=run?'집중하는 모습, 로또가 옆에서 응원 중이에요':tm>=g?'오늘 목표 달성! 케이크 배지를 받았어요':tm>0?'조금씩 쌓이는 중이에요. 꽃이 피고 있어요':'책상에 앉으면 로또가 응원을 시작해요';
+ return `<section class="st-cute" aria-label="로또 응원과 성취 배지"><span class="fl f1">${stk('heart')}</span><span class="fl f2">${stk('star')}</span><span class="fl f3">${stk('flower')}</span><span class="fl f4">${stk('ribbon')}</span>
+ <div class="st-cute-h"><div class="st-cute-lt">${stk(run?'lotto2':tm>=g?'lotto3':'lotto1')}</div><div class="st-cute-bub">${msg}<small>성취 배지 ${got}/${B.length}개 모았어요</small></div></div>
+ <div class="st-badges">${B.map(x=>`<div class="st-badge ${x.ok?'':'lock'}" title="${esc(x.d)}"><i>${stk(x.k)}</i><b>${esc(x.n)}</b><small>${x.ok?esc(x.d):esc(x.prog)}</small></div>`).join('')}</div>
+ ${nx?`<p class="st-cute-next">다음 배지 「${esc(nx.n)}」까지 ${esc(nx.prog)} · ${esc(nx.d)}</p>`:'<p class="st-cute-next">배지를 전부 모았어요. 로또가 왕관을 씌워 드려요</p>'}</section>`}
+function stCuteCelebrate(sec){if(!stCuteOn()||!chars()||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const K=['heart','star','flower','ribbon','clover','rainbow','butterfly','tulip'];
+ const d=document.createElement('div');d.className='st-cele';d.innerHTML=[...Array(18)].map((_,i)=>`<span class="rain" style="left:${Math.round(Math.random()*94)}vw;animation-delay:${(Math.random()*.7).toFixed(2)}s">${stk(K[i%K.length])}</span>`).join('')+`<div class="box"><div class="lt">${stk('lotto2')}</div><b>${sM(sec/60)} 공부 완료! 로또가 축하해요</b></div>`;
+ document.body.append(d);setTimeout(()=>d.remove(),2500)}
+const ACT_RL=(id,v)=>({scnNext:()=>{S.scn=((S.scn??new Date().getDate())+1)%4;render()},cheerSw:async()=>{await setPref('cheerOff',!prefs().cheerOff);render()},stCuteSw:async()=>{await setPref('stCuteOff',!prefs().stCuteOff);render()}});
 
 /* ================= v13.2 묶음 · 서로 잇기 · 화면 켜 두기 · 위젯 ================= */
 const TAB2={work:['whome','work','업무'],study:['study','study','공부'],money:['money','money','살림'],habits:['habits','habits','운동'],pet:['pet','pet','로또']};
