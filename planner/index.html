@@ -1118,29 +1118,31 @@ dialog.nc{width:min(30rem,100vw);height:100dvh;max-height:100dvh;max-width:100vw
 .vz-chip.on{background:var(--acc);border-color:var(--acc);color:#fff;transform:scale(1.05)}
 .vz-nav{border:1px solid var(--line);background:var(--soft);border-radius:999px;width:1.7rem;height:1.7rem;cursor:pointer;color:var(--ink);font:inherit;transition:transform .2s}
 .vz-nav:active{transform:scale(.88)}
-.wg-head{display:grid;grid-template-columns:2rem repeat(7,1fr);gap:2px;text-align:center;font-size:.75rem;color:var(--sub);margin-bottom:2px}
-.wg-head b{display:block;font-size:.95rem;color:var(--ink);width:1.7rem;height:1.7rem;line-height:1.7rem;margin:0 auto;border-radius:50%;transition:all .3s}
-.wg-head .td b{background:var(--acc);color:#fff;box-shadow:0 3px 10px rgba(194,37,92,.4)}
-.wg-head .sun{color:var(--sun)}.wg-head .sat{color:var(--sat)}
-.wg-all{display:grid;grid-template-columns:2rem repeat(7,1fr);gap:2px;margin-bottom:4px}
-.wg-all .lb{font-size:.65rem;color:var(--sub);text-align:right;padding-right:.3rem}
-.wg-ad{background:var(--accsoft);color:var(--accink);border-radius:.45rem;font-size:.62rem;font-weight:700;padding:.12rem .25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border:0;font-family:inherit;text-align:left;animation:vzPop .4s both}
-.wg{position:relative;display:grid;grid-template-columns:2rem repeat(7,1fr);gap:2px}
-.wg-hr{font-size:.62rem;color:var(--sub);text-align:right;padding-right:.3rem;transform:translateY(-.45em)}
-.wg-col{position:relative;border-left:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,var(--line) 27px,var(--line) 28px);border-radius:.3rem}
-.wg-col.td{background-color:var(--accsoft)}
-.wg-ev{position:absolute;left:2px;right:2px;border:0;border-radius:.5rem;color:#fff;font-family:inherit;font-size:.62rem;font-weight:700;line-height:1.15;padding:.18rem .3rem;text-align:left;overflow:hidden;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.15);animation:vzPop .45s cubic-bezier(.2,.9,.3,1.3) both;transition:transform .2s,filter .2s}
-.wg-ev:hover{filter:brightness(1.08);transform:scale(1.03);z-index:3}
-.wg-ev small{display:block;font-weight:600;opacity:.85}
+.wkg-head{display:grid;grid-template-columns:2rem repeat(7,1fr);gap:2px;text-align:center;font-size:.75rem;color:var(--sub);margin-bottom:2px}
+.wkg-head b{display:block;font-size:.95rem;color:var(--ink);width:1.7rem;height:1.7rem;line-height:1.7rem;margin:0 auto;border-radius:50%;transition:all .3s}
+.wkg-head .td b{background:var(--acc);color:#fff;box-shadow:0 3px 10px rgba(194,37,92,.4)}
+.wkg-head .sun{color:var(--sun)}.wkg-head .sat{color:var(--sat)}
+.wkg-all{display:grid;grid-template-columns:2rem repeat(7,1fr);gap:2px;margin-bottom:4px}
+.wkg-all .lb{font-size:.65rem;color:var(--sub);text-align:right;padding-right:.3rem}
+.wkg-ad{background:var(--accsoft);color:var(--accink);border-radius:.45rem;font-size:.62rem;font-weight:700;padding:.12rem .25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border:0;font-family:inherit;text-align:left;animation:vzPop .4s both}
+.wkg{position:relative;display:grid;grid-template-columns:2rem repeat(7,minmax(0,1fr));gap:2px}
+.wkg-hr{font-size:.62rem;color:var(--sub);text-align:right;padding-right:.3rem;transform:translateY(-.45em)}
+.wkg-col{position:relative;border-left:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0,transparent 21px,var(--line) 21px,var(--line) 22px);border-radius:.3rem}
+.wkg-col.td{background-color:var(--accsoft)}
+.wkg-ev{position:absolute;left:2px;right:2px;border:0;border-radius:.5rem;color:#fff;font-family:inherit;font-size:.62rem;font-weight:700;line-height:1.15;padding:.18rem .3rem;text-align:left;overflow:hidden;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.15);animation:vzPop .45s cubic-bezier(.2,.9,.3,1.3) both;transition:transform .2s,filter .2s}
+.wkg-ev:hover{filter:brightness(1.08);transform:scale(1.03);z-index:3}
+.wkg-ev small{display:block;font-weight:600;opacity:.85}
 @keyframes vzPop{from{opacity:0;transform:translateY(8px) scale(.92)}to{opacity:1;transform:none}}
-.wg-now{position:absolute;left:0;right:0;height:2px;background:var(--bad);z-index:2;pointer-events:none}
-.wg-now::before{content:'';position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--bad);animation:vzPulse 1.6s infinite}
+.wkg-now{position:absolute;left:0;right:0;height:2px;background:var(--bad);z-index:2;pointer-events:none}
+.wkg-now::before{content:'';position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--bad);animation:vzPulse 1.6s infinite}
 @keyframes vzPulse{0%{box-shadow:0 0 0 0 rgba(201,42,42,.45)}70%{box-shadow:0 0 0 7px rgba(201,42,42,0)}100%{box-shadow:0 0 0 0 rgba(201,42,42,0)}}
-.slp-g{position:relative;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.slp-g{position:relative;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none;-webkit-user-select:none}
+.slp-g.drag{cursor:grabbing}.slp-g.drag .slp-needle,.slp-g.drag .slp-arc{transition:none}
+.slp-presets{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.6rem}.slp-presets .vz-chip{flex:1;padding:.45rem .2rem;font-size:.85rem}
 .slp-g:active{transform:scale(.985)}
 .slp-needle{transition:transform 1s cubic-bezier(.3,1.4,.4,1);transform-origin:100px 100px}
 .slp-arc{transition:stroke-dashoffset 1s cubic-bezier(.3,1,.4,1)}
-.slp-big{font-size:1.9rem;font-weight:850;letter-spacing:-.02em;margin-top:-2.6rem}
+.slp-big{font-size:1.9rem;font-weight:850;letter-spacing:-.02em;margin-top:-1.15rem;position:relative}
 .slp-sub{color:var(--sub);font-size:.8rem}
 .slp-row{display:flex;align-items:center;gap:.5rem;margin-top:.7rem}
 .slp-chk{display:flex;align-items:center;gap:.45rem;font-size:.85rem;padding:.35rem 0;cursor:pointer;background:none;border:0;font:inherit;color:var(--ink);text-align:left;width:100%}
@@ -1162,7 +1164,7 @@ dialog.nc{width:min(30rem,100vw);height:100dvh;max-height:100dvh;max-width:100vw
 .hb-dots i.on{background:#e8590c;box-shadow:0 2px 6px rgba(232,89,12,.4)}
 .hb-dots i.td{outline:2px solid var(--acc);outline-offset:1px}
 @media(max-width:640px){.vz{grid-template-columns:1fr}.vz-card{animation-duration:.45s}}
-@media(prefers-reduced-motion:reduce){.vz-card,.wg-ev,.wg-ad,.vz-bars .b i{animation:none}.slp-needle,.slp-arc,.ring-fg{transition:none}}
+@media(prefers-reduced-motion:reduce){.vz-card,.wkg-ev,.wkg-ad,.vz-bars .b i{animation:none}.slp-needle,.slp-arc,.ring-fg{transition:none}}
 
 /* v13.12 마이크로 인터랙션 */
 @keyframes lp-pop{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
@@ -1189,6 +1191,16 @@ progress{transition:width .5s ease}
 .pm-q button[aria-pressed="true"]{transform:scale(1.06)}
 [data-pma]{transition:d .3s ease}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* v13.12.2 레이아웃 깨짐 방지 */
+.vz-h{flex-wrap:wrap;row-gap:.35rem}.vz-chip{white-space:nowrap;flex:none}.vz-nav{flex:none}
+.ring-wrap{flex-wrap:wrap}.hb-row span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board .wg{word-break:keep-all;overflow-wrap:anywhere}.wg-emp,.wg-sub{word-break:keep-all}
+.ds-x>b,.ds-n{overflow-wrap:anywhere}.ds-n{flex-wrap:wrap}
+.wkg-col{min-width:0}.wkg-ev{word-break:keep-all}
+.pm-q button{white-space:nowrap}
+img,svg{max-width:100%}
+@media(max-width:400px){.ds-c{gap:.55rem}.ds-x{padding:.8rem}.ds-x>b{font-size:1.35rem}.vz-card{padding:.85rem}}
 </style>
 </head>
 <body>
@@ -1704,7 +1716,7 @@ const termHTML=h=>{h=String(h);return isGov()?h:h.replace(/<[^>]*>|[^<]+/g,x=>x[
 {const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');Object.defineProperty(Element.prototype,'innerHTML',{...d,set(v){d.set.call(this,typeof v==='string'&&mode?termHTML(v):v)}});const c=window.confirm.bind(window);window.confirm=m=>c(mode?termText(String(m)):m)}
 async function savePrefs(p){await upsert('settings',{user_id:user?.id||'demo',prefs:p})}
 async function setPref(k,v){const p=prefs();p[k]=v;await savePrefs(p)}
-/* v13.12.0 기기 간 동기화: 알림 읽음·타이머·스톱워치·공지 닫음을 settings.prefs에 함께 저장 */
+/* v13.12.2 기기 간 동기화: 알림 읽음·타이머·스톱워치·공지 닫음을 settings.prefs에 함께 저장 */
 let SYNC_APPLY=false,SYNC_T=null,SYNC_Q={},SYNC_BUSY=false;
 function syncQueue(part){if(mode!=='sb'||!user||SYNC_APPLY)return;Object.assign(SYNC_Q,part);clearTimeout(SYNC_T);SYNC_T=setTimeout(syncFlush,600)}
 async function syncFlush(){if(SYNC_BUSY||!Object.keys(SYNC_Q).length)return;SYNC_BUSY=true;const part=SYNC_Q;SYNC_Q={};
@@ -1903,7 +1915,7 @@ const M_WORK=['whome','inbox','docs','meeting','tasks','attend','work'];
 const mArea=()=>{const v=S.view;return v==='home'||v==='personal'||v==='gather'?'home':M_WORK.includes(v)?(tab2()==='work'?'tab2':'more'):v===TAB2[tab2()][0]||(v==='focus'&&tab2()==='study')?'tab2':v==='calendar'?'calendar':'more'};
 const tbTitle=()=>{const a=mArea();if(narrow()&&a!=='more')return{home:'오늘',tab2:esc(mName('app',tab2())),calendar:'달력'}[a];return S.view==='more'||S.view==='all'?'전체':esc(['chat','family','focus','trash','deco','study','pet'].includes(S.view)?({chat:'채팅',family:'메시지',focus:'집중',trash:'휴지통',deco:'꾸미기',study:'공부',pet:'로또 돌봄'})[S.view]:mName('app',curSp()))};
 const SVG_ALL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.6"/><rect x="14" y="4" width="6" height="6" rx="1.6"/><rect x="4" y="14" width="6" height="6" rx="1.6"/><rect x="14" y="14" width="6" height="6" rx="1.6"/></svg>';
-/* v13.12.0 하단 탭바 커스터마이징: settings.prefs에 계정 단위 저장(같은 계정 폰·PC 연동, 다른 계정과 분리) */
+/* v13.12.2 하단 탭바 커스터마이징: settings.prefs에 계정 단위 저장(같은 계정 폰·PC 연동, 다른 계정과 분리) */
 const TB_VIEWS=['home','whome','calendar','more','money','study','meeting','docs','work','pet','tasks','dash','ai','inbox','attend','habits','focus','family','personal','settings'];
 const TB_ICON={meeting:'chat',study:'tasks',pet:'home',family:'chat',gather:'dash',deco:'ai'};
 const tbDefault=()=>['home',TAB2[tab2()][0],'calendar','more'];
@@ -3428,7 +3440,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.12.0',CACHE_VER='lotto-planner-v13-9-1';
+const APP_VER='13.12.2',CACHE_VER='lotto-planner-v13-9-1';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -4716,7 +4728,7 @@ function vMoney(){
  <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-act="mTab" data-v="${k}" aria-selected="${MS.tab===k}">${l}</button>`).join('')}</div>${body}`;
 }
 const monNav=()=>`<div class="row" style="margin-bottom:.7rem"><button class="ib" data-act="mPrev" aria-label="이전 달">‹</button><b style="font-size:1.1rem">${monLabel(MS.mon)}</b><button class="ib" data-act="mNext" aria-label="다음 달">›</button><span class="spacer"></span>${MS.mon!==today().slice(0,7)?'<button class="btn sm" data-act="mThis">이번 달</button>':''}</div>`;
-function famMoneyCard(list){const ids=[['me','나'],...mpartners().map(id=>[id,nameOf(id)])];const rows=ids.map(([id,label])=>{const ts=list.filter(t=>id==='me'?(t.user_id===user?.id||!t.user_id||t.user_id==='demo'):t.user_id===id);return{label,inc:sumK(ts,1),exp:sumK(ts,0),n:ts.length}});const ti=rows.reduce((a,r)=>a+r.inc,0),te=rows.reduce((a,r)=>a+r.exp,0);return `<div class="card" style="margin-bottom:1rem"><h2 style="margin-top:0">가족 합산</h2><div class="stats" style="margin-bottom:.6rem"><div class="stat"><b>${wonS(ti)}</b><span>가족 수입</span></div><div class="stat"><b>${wonS(te)}</b><span>가족 지출</span></div><div class="stat"><b>${wonS(ti-te)}</b><span>가족 남은 돈</span></div></div><div class="list">${rows.map(r=>`<div class="item"><div class="t"><span class="tt">${esc(r.label)}</span><div class="meta"><span>${r.n}건</span></div></div><span class="small muted">수입 ${won(r.inc)} · 지출 ${won(r.exp)}</span><b class="amt ${r.inc-r.exp>=0?'inc':''}">${won(r.inc-r.exp)}</b></div>`).join('')}</div><p class="small muted" style="margin:.5rem 0 0">분류별 합산은 아래 「분류별」 카드에 두 사람 기록을 합쳐 보여요.</p></div>`}
+function famMoneyCard(list){const ids=[['me','나'],...mpartners().map(id=>[id,nameOf(id)])];const rows=ids.map(([id,label])=>{const ts=list.filter(t=>id==='me'?(t.user_id===user?.id||!t.user_id||t.user_id==='demo'):t.user_id===id);return{label,inc:sumK(ts,1),exp:sumK(ts,0),n:ts.length}});const ti=rows.reduce((a,r)=>a+r.inc,0),te=rows.reduce((a,r)=>a+r.exp,0);return `<div class="card" style="margin-bottom:1rem"><h2 style="margin-top:0">가족 합산</h2><div class="stats" style="margin-bottom:.6rem;grid-template-columns:repeat(3,minmax(0,1fr))"><div class="stat"><b>${wonS(ti)}</b><span>가족 수입</span></div><div class="stat"><b>${wonS(te)}</b><span>가족 지출</span></div><div class="stat"><b>${wonS(ti-te)}</b><span>가족 남은 돈</span></div></div><div class="list">${rows.map(r=>`<div class="item"><div class="t"><span class="tt">${esc(r.label)}</span><div class="meta"><span>${r.n}건</span></div></div><span class="small muted">수입 ${won(r.inc)} · 지출 ${won(r.exp)}</span><b class="amt ${r.inc-r.exp>=0?'inc':''}">${won(r.inc-r.exp)}</b></div>`).join('')}</div><p class="small muted" style="margin:.5rem 0 0">분류별 합산은 아래 「분류별」 카드에 두 사람 기록을 합쳐 보여요.</p></div>`}
 function mHome(){
  const all=mtx(),m=MS.mon,list=all.filter(t=>inMon(t,m)),prev=all.filter(t=>inMon(t,monAdd(m,-1)));
  const exp=sumK(list,0),inc=sumK(list,1),pexp=sumK(prev,0);
@@ -5890,11 +5902,16 @@ function dashParts(){const t=today(),ago30=ymd(addDays(new Date(),-30)),ago90=ym
  return P}
 
 /* ================= v13.11 한눈에 보기 시각화: 주간 타임그리드·수면 게이지·완료 링·지출 막대·습관 ================= */
-const VZ={wk:0,fil:'all'};
+const VZ={wk:0,fil:'all',full:false};
 const VZ_AREA={work:['업무','#1c7ed6'],personal:['개인','#c2255c']};
 function vizWeek(){
- const base=weekStartOf(addDays(new Date(),VZ.wk*7)),days=[...Array(7)].map((_,i)=>ymd(addDays(base,i))),t=today(),H0=6,H1=23,RH=28;
- const evs=days.map(d=>eventsOn(d).filter(e=>VZ.fil==='all'||e.area===VZ.fil||(VZ.fil==='personal'&&e.area!=='work')));
+ const base=weekStartOf(addDays(new Date(),VZ.wk*7)),days=[...Array(7)].map((_,i)=>ymd(addDays(base,i))),t=today(),RH=22;
+ const _evs0=days.map(d=>eventsOn(d).filter(e=>VZ.fil==='all'||e.area===VZ.fil||(VZ.fil==='personal'&&e.area!=='work')));
+ const _hrs=_evs0.flat().filter(e=>!e.all_day).map(e=>{const[h,m]=timeOf(e.start_at).split(':').map(Number);const en=e.end_at?new Date(e.end_at):null,sn=new Date(e.start_at);const dur=en&&en>sn?Math.min(600,(en-sn)/6e4):60;return[h,h+dur/60]});
+ let H0=8,H1=20;
+ if(_hrs.length){H0=Math.max(0,Math.floor(Math.min(..._hrs.map(x=>x[0])))-1);H1=Math.min(24,Math.ceil(Math.max(..._hrs.map(x=>x[1])))+1);if(H1-H0<6){H1=Math.min(24,H0+6);H0=Math.max(0,H1-6)}}
+ if(VZ.full){H0=6;H1=23}
+ const evs=_evs0;
  const allday=evs.map(l=>l.filter(e=>e.all_day)),timed=evs.map(l=>l.filter(e=>!e.all_day));
  let n=0;
  const cols=days.map((d,di)=>{
@@ -5905,17 +5922,17 @@ function vizWeek(){
    const top=Math.max(0,(h+m/60-H0)*RH),ht=Math.max(22,dur/60*RH-3);
    if(h>=H1)return'';
    const c=(VZ_AREA[e.area]||VZ_AREA.personal)[1];
-   return `<button class="wg-ev" style="top:${top}px;height:${ht}px;background:linear-gradient(160deg,${c},${c}cc);animation-delay:${(n++)*45}ms" data-act="editEvent" data-id="${e.id}" data-day="${d}" title="${esc(e.title)} ${st}">${esc(e.title)}<small>${st}</small></button>`}).join('');
+   return `<button class="wkg-ev" style="top:${top}px;height:${ht}px;background:linear-gradient(160deg,${c},${c}cc);animation-delay:${(n++)*45}ms" data-act="editEvent" data-id="${e.id}" data-day="${d}" title="${esc(e.title)} ${st}">${esc(e.title)}<small>${st}</small></button>`}).join('');
   const now=new Date(),nh=now.getHours()+now.getMinutes()/60;
-  const nowLine=d===t&&nh>=H0&&nh<H1?`<div class="wg-now" style="top:${(nh-H0)*RH}px"></div>`:'';
-  return `<div class="wg-col ${d===t?'td':''}" style="height:${(H1-H0)*RH}px">${nowLine}${blocks}</div>`}).join('');
- const hrs=[...Array(H1-H0)].map((_,i)=>`<div class="wg-hr" style="height:${RH}px">${H0+i}</div>`).join('');
+  const nowLine=d===t&&nh>=H0&&nh<H1?`<div class="wkg-now" style="top:${(nh-H0)*RH}px"></div>`:'';
+  return `<div class="wkg-col ${d===t?'td':''}" style="height:${(H1-H0)*RH}px">${nowLine}${blocks}</div>`}).join('');
+ const hrs=[...Array(H1-H0)].map((_,i)=>`<div class="wkg-hr" style="height:${RH}px">${H0+i}</div>`).join('');
  const head=days.map(d=>{const x=parse(d);return `<div class="${d===t?'td':''} ${x.getDay()===0?'sun':x.getDay()===6?'sat':''}">${DOW[x.getDay()]}<b>${x.getDate()}</b></div>`}).join('');
- const ad=allday.some(l=>l.length)?`<div class="wg-all"><span class="lb">종일</span>${allday.map((l,di)=>`<div>${l.map(e=>`<button class="wg-ad" data-act="editEvent" data-id="${e.id}" data-day="${days[di]}">${esc(e.title)}</button>`).join('')}</div>`).join('')}</div>`:'';
+ const ad=allday.some(l=>l.length)?`<div class="wkg-all"><span class="lb">종일</span>${allday.map((l,di)=>`<div>${l.map(e=>`<button class="wkg-ad" data-act="editEvent" data-id="${e.id}" data-day="${days[di]}">${esc(e.title)}</button>`).join('')}</div>`).join('')}</div>`:'';
  const rng=`${+days[0].slice(5,7)}.${+days[0].slice(8)} – ${+days[6].slice(5,7)}.${+days[6].slice(8)}`;
  const chips=[['all','전체'],['work','업무'],['personal','개인']].map(([k,l])=>`<button class="vz-chip ${VZ.fil===k?'on':''}" data-act="vizFil" data-v="${k}">${l}</button>`).join('');
- return `<section class="vz-card w"><div class="vz-h">🗓 주간 일정<span class="sp"></span>${chips}<button class="vz-nav" data-act="vizWk" data-v="-1" aria-label="지난주">‹</button><span class="small muted">${rng}</span><button class="vz-nav" data-act="vizWk" data-v="1" aria-label="다음주">›</button>${VZ.wk?`<button class="vz-chip" data-act="vizWk" data-v="0">이번 주</button>`:''}</div>
- <div class="wg-head"><span></span>${head}</div>${ad}<div class="wg"><div>${hrs}</div>${cols}</div></section>`;
+ return `<section class="vz-card w"><div class="vz-h">🗓 주간 일정<span class="sp"></span>${chips}<button class="vz-nav" data-act="vizWk" data-v="-1" aria-label="지난주">‹</button><span class="small muted">${rng}</span><button class="vz-nav" data-act="vizWk" data-v="1" aria-label="다음주">›</button>${VZ.wk?`<button class="vz-chip" data-act="vizWk" data-v="0">이번 주</button>`:''}<button class="vz-chip" data-act="vizFull">${VZ.full?'접기':'시간 펼치기'}</button></div>
+ <div class="wkg-head"><span></span>${head}</div>${ad}<div class="wkg"><div>${hrs}</div>${cols}</div></section>`;
 }
 function vizSleep(){
  const t=today(),log=prefs().sleepLog||{},rec=log[t]||{min:0,chk:{}};
@@ -5926,15 +5943,16 @@ function vizSleep(){
  const chk=(k,l)=>`<button class="slp-chk ${rec.chk?.[k]?'on':''}" data-act="slpChk" data-v="${k}"><i>${rec.chk?.[k]?'✓':''}</i><span>${l}</span></button>`;
  return `<section class="vz-card"><div class="vz-h">🌙 수면<span class="sp"></span><span class="small" style="color:${grade[1]};font-weight:800">${grade[0]}</span></div>
  <div class="slp-g" data-act="slpAdd" role="button" aria-label="수면 30분 더하기" title="누르면 30분씩 채워져요">
- <svg viewBox="0 0 200 112" width="100%" style="max-width:240px">
+ <svg viewBox="0 0 200 116" width="100%" style="max-width:230px;display:block;margin:0 auto">
   <path d="M16 100 A84 84 0 0 1 184 100" fill="none" stroke="var(--line)" stroke-width="13" stroke-linecap="round"/>
   <path class="slp-arc" d="M16 100 A84 84 0 0 1 184 100" fill="none" stroke="url(#slpGrad)" stroke-width="13" stroke-linecap="round" stroke-dasharray="${arcLen}" stroke-dashoffset="${off}"/>
   <defs><linearGradient id="slpGrad" x1="0" x2="1"><stop offset="0" stop-color="#748ffc"/><stop offset=".55" stop-color="#9775fa"/><stop offset="1" stop-color="#c2255c"/></linearGradient></defs>
-  <g class="slp-needle" style="transform:rotate(${ang}deg)"><line x1="100" y1="100" x2="100" y2="34" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="var(--ink)"/></g>
+  <g class="slp-needle" style="transform:rotate(${ang}deg)"><line x1="100" y1="100" x2="100" y2="52" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="var(--ink)"/></g>
   <text x="14" y="112" font-size="9" fill="var(--sub)">부족</text><text x="88" y="14" font-size="9" fill="var(--sub)">좋음</text><text x="168" y="112" font-size="9" fill="var(--sub)">최고</text>
  </svg>
  <div class="slp-big">${h}:${String(m).padStart(2,'0')}h</div>
- <div class="slp-sub">목표 7~9시간 · 카드를 누르면 30분씩 채워져요</div></div>
+ <div class="slp-sub">목표 7~9시간 · 게이지를 끌면 5분 단위, 누르면 30분씩</div></div>
+ <div class="slp-presets">${[5,6,7,8].map(hh=>`<button class="vz-chip ${min===hh*60?'on':''}" data-act="slpSet" data-v="${hh*60}">${hh}시간</button>`).join('')}</div>
  <div class="slp-row"><button class="vz-chip" data-act="slpSub">−30분</button><button class="vz-chip" data-act="slpAdd">+30분</button><span class="sp" style="flex:1"></span><span class="small muted">어젯밤 수면</span></div>
  ${chk('coffee','오후 2시 이후 커피 X')}${chk('wake','같은 시간에 일어나기')}</section>`;
 }
@@ -5973,11 +5991,33 @@ function vizCards(){try{return `<div class="vz">${vizWeek()}${vizSleep()}${vizRi
 async function slpSave(fn){const log={...(prefs().sleepLog||{})},t=today(),rec={min:0,chk:{},...(log[t]||{})};fn(rec);log[t]=rec;
  const keys=Object.keys(log).sort();while(keys.length>60)delete log[keys.shift()];
  await setPref('sleepLog',log);render()}
+let SLP_SUPPRESS=0;
+document.addEventListener('click',e=>{if(Date.now()<SLP_SUPPRESS&&e.target.closest?.('.slp-g')){e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener('pointerdown',e=>{
+ const g=e.target.closest?.('.slp-g');if(!g||e.button>0)return;
+ const svg=g.querySelector('svg');if(!svg)return;
+ const x0=e.clientX,y0=e.clientY;let drag=false,cur=null;
+ const calc=ev=>{const r=svg.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height*(100/116);
+  let deg=Math.atan2(cy-ev.clientY,ev.clientX-cx)*180/Math.PI;deg=Math.max(0,Math.min(180,deg));
+  return Math.round((180-deg)/180*600/5)*5};
+ const show=min=>{const frac=Math.min(1,min/600),arc=g.querySelector('.slp-arc'),nd=g.querySelector('.slp-needle'),big=g.querySelector('.slp-big');
+  if(arc)arc.style.strokeDashoffset=Math.PI*84*(1-frac);
+  if(nd)nd.style.transform=`rotate(${-90+frac*180}deg)`;
+  if(big)big.textContent=`${Math.floor(min/60)}:${String(min%60).padStart(2,'0')}h`};
+ const mv=ev=>{if(!drag&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<6)return;
+  if(!drag){drag=true;g.classList.add('drag');if(navigator.vibrate)navigator.vibrate(15)}
+  ev.preventDefault();cur=calc(ev);show(cur)};
+ const up=()=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
+  g.classList.remove('drag');
+  if(drag&&cur!=null){SLP_SUPPRESS=Date.now()+700;const v=cur;slpSave(r=>r.min=v)}};
+ document.addEventListener('pointermove',mv,{passive:false});
+ document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+});
 
 function vDash(){const P=dashParts(),p=prefs(),t=today(),wx=p.showWeather&&WX&&WX.key===`${p.lat},${p.lon}`&&WX.t!=null?WX:null,late=openTasks().filter(x=>x.due_date&&x.due_date<t).length;
  return `<div class="ds"><header class="ds-h">${chars()?`<span class="ds-l">${lottoFace()}</span>`:''}<div><h1>한눈에 보기</h1><p>${fmtDate(t)}${wx?` · ${WCODE(wx.code)[1]} ${Math.round(wx.t)}°`:''}${late?` · <b>기한 지난 일 ${late}개</b>`:''}</p></div><button class="btn sm" data-act="dashFree">직접 배치</button></header>
  ${vizCards()}${P.length?`<div class="ds-c">${P.map(x=>`<button class="ds-x ${x.html?'':'sm'} ${x.w?'w':''}" data-go="${x.go}" style="--c:${x.c}"><span class="ds-n"><i>${icon(x.ic)}</i>${esc(x.n)}</span><b>${x.big}</b><small class="ds-u">${x.sub}</small>${x.html}</button>`).join('')}</div><p class="small muted ds-e">기록이 있는 것만 보여요. 새로 쓰기 시작하면 자동으로 나타나요.</p>`:`<div class="card td-e"><b>아직 보여 드릴 기록이 없어요</b><span>할 일이나 일정을 하나만 적어도 여기에 정리돼요</span><button class="btn pri" data-act="addSheet">새로 기록</button></div>`}</div>`}
-const ACT_DS=(id,v)=>({vizWk:()=>{VZ.wk=+v===0?0:VZ.wk+ +v;render()},vizFil:()=>{VZ.fil=v;render()},slpAdd:()=>slpSave(r=>r.min=Math.min(14*60,(r.min||0)+30)),slpSub:()=>slpSave(r=>r.min=Math.max(0,(r.min||0)-30)),slpChk:()=>slpSave(r=>{r.chk=r.chk||{};r.chk[v]=!r.chk[v]}),dashFree:()=>setPref('boardFree',true).then(()=>render()),dashAuto:()=>{S.bEdit=false;setPref('boardFree',false).then(()=>render())}});
+const ACT_DS=(id,v)=>({vizWk:()=>{VZ.wk=+v===0?0:VZ.wk+ +v;render()},vizFil:()=>{VZ.fil=v;render()},vizFull:()=>{VZ.full=!VZ.full;render()},slpAdd:()=>slpSave(r=>r.min=Math.min(14*60,(r.min||0)+30)),slpSub:()=>slpSave(r=>r.min=Math.max(0,(r.min||0)-30)),slpSet:()=>slpSave(r=>r.min=+v),slpChk:()=>slpSave(r=>{r.chk=r.chk||{};r.chk[v]=!r.chk[v]}),dashFree:()=>setPref('boardFree',true).then(()=>render()),dashAuto:()=>{S.bEdit=false;setPref('boardFree',false).then(()=>render())}});
 
 /* ================= v13.4 말로 시키면 바로 적용: 일정·할 일·살림·로또·출퇴근·공부·메시지·화면 이동 ================= */
 const CMD=(()=>{
