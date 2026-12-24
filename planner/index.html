@@ -1224,7 +1224,7 @@ const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 
 /* ================= 도구 ================= */
 const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>keepTxt(String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parse=s=>{const[y,m,d]=s.slice(0,10).split('-').map(Number);return new Date(y,m-1,d)};
@@ -1362,23 +1362,23 @@ async function remove(t,id){
  const{error}=await sb.from(t).delete().eq('id',id);if(error)toast('지우지 못했어요: '+error.message);
 }
 const prefs=()=>({...DEFAULT_PREFS,...(DB.settings[0]?.prefs||{})});
-const L=k=>{if(k==='inbox'&&!isOwnerAccount())return'받은 업무함';return prefs().labels?.[k]||DEFAULT_LABELS[k]};
+const L=k=>prefs().labels?.[k]||termText(DEFAULT_LABELS[k]);
 const isOwnerAccount=()=>mode!=='sb'||!ACC.me||!!ACC.me.is_admin;
-function termText(t){if(isOwnerAccount()||typeof t!=='string')return t;return t
- .replaceAll('받은 공문함','받은 업무함').replaceAll('공문함','업무함')
- .replaceAll('공문서 분석','업무 문서 분석').replaceAll('공문 분석','업무 문서 분석')
- .replaceAll('공문서 사진','업무 문서 사진').replaceAll('공문서','업무 문서')
- .replaceAll('공문 찍기','업무 문서 찍기').replaceAll('공문 넣기','업무 자료 넣기')
- .replaceAll('공문 보기','원본 보기').replaceAll('공문 처리해 줘','업무 문서 처리해 줘')
- .replaceAll('공문 조건','업무 문서 조건').replaceAll('공문 요구','업무 요구')
- .replaceAll('공문별로','업무별로').replaceAll('공문·업무 마감','업무 마감')
- .replaceAll('공문 대기','업무 대기').replaceAll('협조 공문 회신','업무 회신')
- .replaceAll('금요일 공문 회신','금요일 업무 회신').replaceAll('예시 공문','예시 업무 문서')
- .replaceAll('[공문]','[업무 문서]').replaceAll('📄 공문','📄 업무 문서')
- .replaceAll('공문을','업무 문서를').replaceAll('공문이','업무 문서가')
- .replaceAll('공문은','업무 문서는').replaceAll('공문과','업무 문서와')
- .replaceAll('공문','업무 문서')}
-const termHTML=html=>termText(String(html));
+/* 직업 기준: 마스터(와 예전 마스터 계정)만 공무원 말, 나머지는 회사원 말 */
+const isGov=()=>isOwnerAccount()||!!prefs().pensionLoan2027Q1Seeded;
+const TERMS=[['받은 공문함','받은 업무함'],['공문함','업무함'],['공문서 분석','업무 문서 분석'],['공문서 사진','업무 문서 사진'],['공문서','업무 문서'],['공문 넣기','업무 자료 넣기'],['공문 보기','원본 보기'],['공문 요구','업무 요구'],['공문별로','업무별로'],['공문·업무 마감','업무 마감'],['공문 대기','업무 대기'],['협조 공문 회신','업무 회신'],['금요일 공문 회신','금요일 업무 회신'],
+ ['공문으로','업무 문서로'],['공문을','업무 문서를'],['공문이','업무 문서가'],['공문은','업무 문서는'],['공문과','업무 문서와'],['공문','업무 문서'],
+ ['총 초과근무수당','총 연장근로수당'],['시간외근무수당','연장근로수당'],['초과근무수당','연장근로수당'],['초과근무 수당','연장근로 수당'],['초과근무','연장근무'],['시간외수당','연장수당'],['시간외 근무시간','연장 근무시간'],['시간외','연장'],
+ ['복무규정시간','소정근로시간'],['복무시간','소정근로시간'],['일근(비현업)','주간 근무'],['교대(현업)','교대 근무'],['일근 ','주간 '],['일근:','주간:'],['비번·휴무','휴무'],['비번, 휴무','휴무'],['비번 휴식','휴무 휴식'],['비번','휴무'],
+ ['연가·병가','연차·병가'],['소속 기관 지침','회사 취업규칙'],['본부 회의','팀 회의'],['본부 회신용','거래처 회신용'],['일선 부서','관련 부서'],['경남 기준보고서','보고서'],['기준보고서','보고서'],['행정사항','협조사항'],['추진 근거','추진 배경'],['관내 여건','현장 여건'],['고성소방서 → 경남도청 → 복귀','본사 → 거래처 → 복귀'],['소방관 로또','안전모 로또']];
+const TERM_RE=new RegExp(TERMS.map(x=>x[0].replace(/[()]/g,'\\$&')).join('|'),'g'),TERM_MAP=Object.fromEntries(TERMS);
+const termText=t=>typeof t!=='string'||isGov()?t:t.replace(TERM_RE,m=>TERM_MAP[m]);
+/* 사용자가 쓴 글(esc)은 첫 글자를 문자 참조로 적어 바뀌지 않게 지킨다. 화면에는 똑같이 보인다 */
+let KEEP_ON=false;function keepTxt(t){return KEEP_ON&&!isGov()?t.replace(TERM_RE,m=>`&#${m.charCodeAt(0)};`+m.slice(1)):t}
+KEEP_ON=true;
+const termHTML=h=>{h=String(h);return isGov()?h:h.replace(/<[^>]*>|[^<]+/g,x=>x[0]==='<'?x.replace(/\b(placeholder|title|aria-label|alt)="([^"]*)"/g,(m,k,v)=>`${k}="${termText(v)}"`):termText(x))};
+/* 창·알림처럼 따로 그리는 곳도 같은 말로 */
+{const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');Object.defineProperty(Element.prototype,'innerHTML',{...d,set(v){d.set.call(this,typeof v==='string'&&mode?termHTML(v):v)}});const c=window.confirm.bind(window);window.confirm=m=>c(mode?termText(String(m)):m)}
 async function savePrefs(p){await upsert('settings',{user_id:user?.id||'demo',prefs:p})}
 async function setPref(k,v){const p=prefs();p[k]=v;await savePrefs(p)}
 const opt=id=>DB.options.find(o=>o.id===id);
@@ -1672,6 +1672,16 @@ const SAMPLE_DOC=`경상남도소방본부
       2. 직무교육 과정 목록 1부.  끝.
 경상남도소방본부장
 시행  교육훈련과-4371 (2026. 12. 22.)`;
+const SAMPLE_CO=`(주)한빛유통 구매팀
+수신  협력사 담당자
+제목  2027년 상반기 납품 계획서 제출 요청
+1. 2027년 상반기 발주 계획을 세우기 위하여 붙임 양식에 따라 납품 계획서를 2026. 12. 30.(수) 18:00까지 제출하여 주시기 바랍니다.
+2. 협력사 간담회를 아래와 같이 개최하오니 참석하여 주시기 바랍니다.
+  가. 일시: 2027. 1. 7.(목) 14:00
+  나. 장소: 한빛유통 본사 3층 회의실
+붙임  1. 납품 계획서 양식 1부.
+      2. 품목 목록 1부.  끝.`;
+const sampleDoc=()=>isGov()?SAMPLE_DOC:SAMPLE_CO;
 function docDates(s){const out=[],Y=+today().slice(0,4),now=today();
  const re=/(?:(\d{4})\s*[.년]\s*)?(\d{1,2})\s*[.월]\s*(\d{1,2})\s*[.일]?\s*(?:\(\s*[월화수목금토일]\s*\))?\s*(?:(\d{1,2})\s*[:시]\s*(\d{2})?)?/g;let m;
  while((m=re.exec(s))){const mo=+m[2],d=+m[3];if(mo<1||mo>12||d<1||d>31)continue;let y=m[1]?+m[1]:Y;let ds=`${y}-${pad(mo)}-${pad(d)}`;if(!m[1]&&ds<now)ds=`${y+1}-${pad(mo)}-${pad(d)}`;
@@ -1854,7 +1864,7 @@ function docAI(pre){
  body.querySelectorAll('[data-docin]').forEach(i=>i.onchange=()=>{DOCF.push(...[...i.files].slice(0,20-DOCF.length));i.value='';show()});
  const dz=body.querySelector('#docDrop');dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('on')});dz.addEventListener('dragleave',()=>dz.classList.remove('on'));dz.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();dz.classList.remove('on');DOCF.push(...[...e.dataTransfer.files].slice(0,20-DOCF.length));show()});
  body.querySelector('#docFiles').onclick=e=>{const b=e.target.closest('[data-docrm]');if(b){DOCF.splice(+b.dataset.docrm,1);show()}};
- body.querySelector('#docSample').onclick=()=>docShow(parseDocText(SAMPLE_DOC),'예시 공문 · 기본 분석',SAMPLE_DOC);
+ body.querySelector('#docSample').onclick=()=>docShow(parseDocText(sampleDoc()),termText('예시 공문 · 기본 분석'),sampleDoc());
  body.querySelectorAll('[data-docreq]').forEach(b=>b.onclick=()=>{const t=body.querySelector('#docReq');t.value=b.dataset.docreq;t.focus()});
  body.querySelector('#docGo').onclick=()=>docRun();body.querySelector('#docInb').onclick=()=>{$('#docInb').disabled=true;inboxPut(DOCF)};body.querySelector('#docMeeting').onclick=()=>docToMeeting();show();
 }
@@ -2148,10 +2158,18 @@ const RULE_DEFAULT=`· 문서 틀: 「250205_기준보고서_서식수정_최종
 · 문서 제작은 공문 조건에 맞춰 필요한 것만: 제출·회신 서식이 요구되면 그 서식만, 계획 수립이 요구되면 계획 문서만, 실적·결과 보고가 요구되면 보고 문서만, 알림·공지 전파가 요구되면 알림 문서만 만든다. 조건이 없으면 문서를 만들지 않고 할 일·일정만 정리한다. 여러 종류를 기본값으로 한꺼번에 만들지 않는다
 · 회신·제출 서식: 받은 양식 그대로 채우고, 모르는 칸은 [  ]로 비워 두기
 · 애매한 것만 물어보고, 나머지는 이 기준대로 쓰기`;
-const writeRule=()=>prefs().writeRule||RULE_DEFAULT;
-function ruleCard(){return `<div class="card"><div class="row"><h2 style="margin:0">✍️ 작성 기준</h2><span class="spacer"></span><button class="btn sm" data-act="ruleEdit">고치기</button></div><p class="small muted" style="margin:.3rem 0 .5rem">한 번 정해 두면 모든 초안이 이 기준을 따라요. 매번 말하지 않아도 돼요.</p><pre class="rule">${esc(writeRule())}</pre></div>`}
-function ruleEdit(){openDlg(`<h2>작성 기준</h2><p class="small muted" style="margin-top:0">초안을 쓸 때마다 이 기준을 먼저 봐요. 줄마다 하나씩 적으면 돼요.</p><label class="f"><textarea name="r" rows="11">${esc(writeRule())}</textarea></label><div class="row"><button type="button" class="btn ghost sm" id="ruleReset">처음 기준으로</button><span class="spacer"></span><button class="btn sm" value="cancel">취소</button><button class="btn pri sm" value="ok">저장</button></div>`,async k=>{if(k!=='ok')return;await setPref('writeRule',body.querySelector('[name=r]').value.trim()||RULE_DEFAULT);toast('작성 기준을 저장했어요')});
- body.querySelector('#ruleReset').onclick=()=>{body.querySelector('[name=r]').value=RULE_DEFAULT}}
+const RULE_CO=`· 문서 틀: 회사 보고서 형식 (제목 → 요약 → Ⅰ·Ⅱ 장 → □ 소제목 → ● 본문)
+· 본문 글 짜임: # 제목, ## 장 제목, □ 소제목, ● 본문, - 세부, · 더 세부, * 주석, ※ 참고, 표는 | 칸 | 칸 |
+· 말투: 공무원식 표현(시행, 기관, 만전 등)을 쓰지 않고 회사 실무에서 쓰는 말로 짧고 분명하게
+· 완성도: 결론부터, 근거 숫자는 표와 출처로, 실행 항목마다 담당·일정·방법, 날짜·숫자는 원문과 다시 대조
+· 파일 이름: YYMMDD 제목 V1 (예: 261219 제목 V1), 고칠 때마다 V2, V3
+· 받은 자료가 요구하는 문서만 만들고, 요구가 없으면 할 일·일정만 정리한다
+· 회신·제출 서식: 받은 양식 그대로 채우고, 모르는 칸은 [  ]로 비워 두기
+· 애매한 것만 물어보고, 나머지는 이 기준대로 쓰기`;
+const ruleBase=()=>isGov()?RULE_DEFAULT:RULE_CO;
+const writeRule=()=>prefs().writeRule||ruleBase();
+function ruleEdit(){openDlg(`<h2>작성 기준</h2><p class="small muted" style="margin-top:0">초안을 쓸 때마다 이 기준을 먼저 봐요. 줄마다 하나씩 적으면 돼요.</p><label class="f"><textarea name="r" rows="11">${esc(writeRule())}</textarea></label><div class="row"><button type="button" class="btn ghost sm" id="ruleReset">처음 기준으로</button><span class="spacer"></span><button class="btn sm" value="cancel">취소</button><button class="btn pri sm" value="ok">저장</button></div>`,async k=>{if(k!=='ok')return;await setPref('writeRule',body.querySelector('[name=r]').value.trim()||ruleBase());toast('작성 기준을 저장했어요')});
+ body.querySelector('#ruleReset').onclick=()=>{body.querySelector('[name=r]').value=ruleBase()}}
 /* 문서함: Claude가 만든 문서를 공문별로 묶고 종류별로 */
 /* v12.5: 문서함 글을 경남 기준보고서 양식 한글 파일로 (회신·제출 서식은 받은 양식을 써야 해서 제외) */
 const gnOK=d=>!d._meeting&&!['회신 서식','제출 서식','회의실 자료'].includes(d.kind)&&!!String(d.content||'').trim();
@@ -2159,7 +2177,7 @@ const gnLoad=()=>window.GN?Promise.resolve():loadScript(new URL('vendor/gn-repor
 const gnName=d=>{let t=String(d.title||'문서').replace(/\.hwpx?$/i,'').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim();if(!/^\d{6}\s/.test(t))t=ymd(new Date(d.created_at||Date.now())).slice(2).replace(/-/g,'')+' '+t;if(!/\sV\d+$/i.test(t))t+=` V${d.version||1}`;return t+'.hwpx'};
 async function gnDown(d,text){try{toast('기준보고서 양식으로 만들고 있어요');await gnLoad();const b=await GN.make(text??d.content,d.title,unzip,new URL('vendor/',location.href).href);const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=gnName(d);document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('기준보고서 양식 한글 파일을 받았어요')}catch(e){console.error(e);toast('한글 파일을 만들지 못했어요: '+(e.message||e))}}
 async function gnView(d,text){try{await gnLoad()}catch(e){toast('미리 보기를 열지 못했어요');return}
- const w=document.createElement('dialog');w.className='pvdlg';w.innerHTML=`<div class="pv-h"><b>${esc(gnName(d))}</b><button type="button" class="btn pri sm" data-pv="dl">한글 파일 받기</button><button type="button" class="btn sm" data-pv="x">닫기</button></div><div class="pv-b"><div class="gnpg">${GN.html(text??d.content,d.title)}</div></div><p class="small muted pv-f">내용과 순서를 보는 화면이에요. 글꼴·쪽 나눔은 한글 파일에서 확인해 주세요.</p>`;
+ const w=document.createElement('dialog');w.className='pvdlg';w.innerHTML=`<div class="pv-h"><b>${esc(gnName(d))}</b><button type="button" class="btn pri sm" data-pv="dl">한글 파일 받기</button><button type="button" class="btn sm" data-pv="x">닫기</button></div><div class="pv-b"><div class="gnpg">${keepTxt(GN.html(text??d.content,d.title))}</div></div><p class="small muted pv-f">내용과 순서를 보는 화면이에요. 글꼴·쪽 나눔은 한글 파일에서 확인해 주세요.</p>`;
  document.body.appendChild(w);const end=()=>{w.close();w.remove()};w.querySelector('[data-pv=x]').onclick=end;w.querySelector('[data-pv=dl]').onclick=()=>gnDown(d,text);w.addEventListener('cancel',e=>{e.preventDefault();end()});w.showModal()}
 async function gnIsStd(d){try{const e=(await unzip(b64bytes(d.file_b64).buffer)).find(x=>/header\.xml$/.test(x.path));const t=new TextDecoder().decode(await e.get());return/HY헤드라인M/.test(t)&&/휴먼명조/.test(t)}catch(e){return false}}
 /* v12.6: 문서 종류마다 정해진 짜임으로 하나씩 만들기 */
@@ -2180,7 +2198,7 @@ const QUALITY=`[완성도 기준]
 - "만전을 기함", "철저", "적극 추진" 같은 빈말은 쓰지 않고 구체적인 조치로 바꾼다.
 - 다 쓴 뒤 날짜·요일·숫자·문서번호를 원문과 다시 대조하고, 겹치는 내용과 자동 처리 과정 이야기는 뺀다.`;
 const kindsCmd=(ks,again)=>`${again?'이미 있는 문서는 그대로 두고, ':''}아래 문서를 종류마다 따로 1건씩 만들어 문서함(doc_files)에 넣어 줘. kind 값은 종류 이름 그대로 쓴다: ${ks.join(', ')}`;
-const kindsSpec=ks=>`[문서 종류별 짜임]\n${ks.map(k=>`- ${k}: ${KIND_SPEC[k]||''}`).join('\n')}\n[글 쓰는 법]\n# 제목, > 요약, ## 장 제목, □ 소제목, ● 본문, - 세부, · 더 세부, * 주석, ※ 참고, 표는 | 칸 | 칸 |. 공문에 없는 사실·숫자는 지어내지 말고 [  ]로 비운다.\n${QUALITY}`;
+const kindsSpec=ks=>termText(`[문서 종류별 짜임]\n${ks.map(k=>`- ${k}: ${KIND_SPEC[k]||''}`).join('\n')}\n[글 쓰는 법]\n# 제목, > 요약, ## 장 제목, □ 소제목, ● 본문, - 세부, · 더 세부, * 주석, ※ 참고, 표는 | 칸 | 칸 |. 공문에 없는 사실·숫자는 지어내지 말고 [  ]로 비운다.\n${QUALITY}`)+(isGov()?'':'\n- 일반 회사 문서다. 공무원식 표현(시행, 기관, 행정사항 등)을 쓰지 않고 회사 실무에서 쓰는 말로 쓴다.');
 const stripCmd=t=>String(t||'').replace(/^\[사용자 요청·명령\][\s\S]*?(?=\n\[파일: |$)/,'').trim();
 /* 이미 있는 공문에 빠진 문서를 만들어 달라고 맡기기 */
 async function docMake(id,ks,quiet){
@@ -2231,12 +2249,12 @@ const mdHTML=t=>{let o='',tb=0;const inl=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>
   if(tb){o+='</table></div>';tb=0}if(!s||/^-{3,}$/.test(s))continue;let m;
   if(m=s.match(/^#{1,2}\s+(.+)/))o+=`<h2>${inl(m[1])}</h2>`;else if(m=s.match(/^#{3,}\s+(.+)/))o+=`<h3>${inl(m[1])}</h3>`;else if(m=s.match(/^\[([^\]\[]{2,40})\]\s*(.*)$/))o+=`<h3 class="who">${inl(m[1])}${m[2]?` <small>${inl(m[2])}</small>`:''}</h3>`;else if(m=s.match(/^[-*•]\s+(.+)/))o+=`<p class="li" style="margin-left:${Math.min(3,(ln.length-ln.trimStart().length)/2)*.8}rem">• ${inl(m[1])}</p>`;else o+=`<p>${inl(s)}</p>`}
  return o+(tb?'</table></div>':'')};
-const paperHTML=(d,t)=>(gnOK({...d,content:t})&&window.GN?GN.html(t,d.title).replace(/<table>/g,'<div class="tw"><table>').replace(/<\/table>/g,'</table></div>'):`<h1>${esc(d.title)}</h1>`+mdHTML(t)).replace(/\[\s+\]/g,'<mark>[　]</mark>');
+const paperHTML=(d,t)=>(gnOK({...d,content:t})&&window.GN?keepTxt(GN.html(t,d.title)).replace(/<table>/g,'<div class="tw"><table>').replace(/<\/table>/g,'</table></div>'):`<h1>${esc(d.title)}</h1>`+mdHTML(t)).replace(/\[\s+\]/g,'<mark>[　]</mark>');
 /* v12.8: 완성 문서 공유 — 카카오톡·다른 앱으로 보내기, PDF·한글 파일 받기 */
 const saveFile=f=>{const u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=f.name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),8000)};
 const fBase=d=>gnName(d).replace(/\.hwpx$/,'');
 async function docPDF(d,txt,onPg){if(gnOK({...d,content:txt}))await gnLoad();if(!window.html2canvas)await loadScript(new URL('vendor/html2canvas-pro.min.js',location.href).href);if(!window.DocPDF)await loadScript(new URL('vendor/doc-pdf.js',location.href).href);
- const g=gnOK({...d,content:txt}),html=(g?GN.html(txt,d.title):`<h1>${esc(d.title)}</h1>`+mdHTML(txt));return new File([await DocPDF.make(html,new URL('fonts/PretendardVariable.woff2',location.href).href,!g,onPg)],fBase(d)+'.pdf',{type:'application/pdf'})}
+ const g=gnOK({...d,content:txt}),html=(g?keepTxt(GN.html(txt,d.title)):`<h1>${esc(d.title)}</h1>`+mdHTML(txt));return new File([await DocPDF.make(html,new URL('fonts/PretendardVariable.woff2',location.href).href,!g,onPg)],fBase(d)+'.pdf',{type:'application/pdf'})}
 async function docHWPX(d,txt){if(gnOK({...d,content:txt})){await gnLoad();return new File([await GN.make(txt,d.title,unzip,new URL('vendor/',location.href).href)],gnName(d),{type:'application/hwp+zip'})}
  if(d.file_b64)return new File([b64bytes(d.file_b64)],d.file_name||fBase(d)+'.hwpx',{type:'application/hwp+zip'});return null}
 function docShare(d,txt){
@@ -2614,11 +2632,10 @@ function vAI(){
 
  ${briefCard()}
  ${timerCard()}
- ${ruleCard()}
  ${styleCard()}
  <div class="card chat"><div class="row"><h2 style="margin:0">대화</h2><span class="spacer"></span>${AI.chat.length?`<button class="btn ghost sm" data-act="aiClear">대화 지우기</button>`:''}</div>
  <div id="aiLog" class="ailog">${log||`<p class="small muted" style="text-align:center;margin:1.2rem 0">무엇이든 물어보세요. 아래 예시를 눌러도 돼요.</p>`}${AI.busy?`<div class="msg bot"><div class="aiwait"><span>생각하는 중</span><i class="dots"><b></b><b></b><b></b></i></div></div>`:''}</div>
- <div class="mini aichips">${chips.map(c=>`<button data-act="aiChip" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+ <div class="mini aichips">${chips.map(c=>`<button data-act="aiChip" data-v="${esc(termText(c))}">${esc(termText(c))}</button>`).join('')}</div>
  <form id="aiForm" class="quick qx" style="margin:.5rem 0 0"><input id="aiIn" placeholder="예: 금요일까지 교육 결과 보고 할 일 넣어 줘" autocomplete="off" ${AI.busy?'disabled':''}><button type="button" class="ib" data-act="voice" aria-label="말로 입력">${icon('mic')}</button><button class="btn pri" ${AI.busy?'disabled':''}>보내기</button></form></div></div>`;
 }
 function aiSettingsCard(){
@@ -2632,6 +2649,7 @@ function aiSettingsCard(){
  <div class="row" style="margin-top:.5rem"><span class="spacer"></span><button class="btn pri sm" data-act="aiKeySave">${on?'저장':'연결하기'}</button></div>
  <details class="small" style="margin-top:.4rem"><summary style="cursor:pointer;font-weight:750">키 만드는 법</summary><ol style="margin:.4rem 0;padding-left:1.2rem"><li>컴퓨터에서 platform.claude.com(Claude Console)에 가입·로그인</li><li>Billing에서 크레딧 충전(5달러부터)</li><li>API Keys → Create Key → 만들어진 키를 복사</li><li>여기 칸에 붙여 넣고 「연결하기」</li></ol>키는 서버의 잠긴 칸에만 저장돼요. 앱 화면이나 다른 계정에서는 볼 수 없고, 저도 볼 수 없어요.</details>`}
  <p class="small" style="margin:.7rem 0 0;padding:.6rem;border-radius:.6rem;background:var(--warnsoft)">⚠️ Claude를 쓰면 분석하는 공문서 사진과 대화 내용, 할 일·일정 목록이 Anthropic(Claude) 서버로 보내져요. 대외비·개인정보가 담긴 문서는 올리지 마세요. Anthropic이 정책에 따라 최대 30일 보관할 수 있어요.</p>
+ <div class="row" style="margin-top:.9rem"><span class="small" style="flex:1"><b>문서 작성 기준</b><br><span class="muted">초안을 쓸 때 따르는 규칙이에요. 평소엔 그대로 두면 돼요.</span></span><button class="btn ghost sm" data-act="ruleEdit">고치기</button></div>
  <h2 style="margin-top:1rem">비서 알림</h2>${['aiPop'].map(()=>`<label class="toggle"><span><b>화면에 알림 띄우기</b><br><span class="small muted">일정 1시간 전, 오늘 마감, 출퇴근 기록 등을 팝업으로 알려 줘요</span></span><input type="checkbox" class="sw" data-pref="aiPop" ${p.aiPop!==false?'checked':''}></label>`).join('')}
  <label class="toggle"><span><b>휴대폰 알림도 받기</b><br><span class="small muted">앱이 열려 있을 때 다른 화면에 있어도 알려 줘요</span></span><input type="checkbox" class="sw" data-pref="notify" ${p.notify?'checked':''}></label></div>`;
 }
@@ -2843,7 +2861,7 @@ function vAll(){const p=prefs(),off=k=>(k==='cycle'&&!p.showCycle)||HIDDEN().inc
 const MGRP={app:{keys:()=>Object.keys(SPACES).filter(spOn),def:k=>SPACES[k]?.name,lock:['all']},more:{keys:()=>MORE_ITEMS.map(x=>x[0]),def:k=>(MORE_ITEMS.find(x=>x[0]===k)||[])[1],lock:[]}};
 const mOrd=g=>{const p=prefs(),ks=MGRP[g].keys(),o=(p.menuOrder||{})[g]||[];return[...o.filter(k=>ks.includes(k)),...ks.filter(k=>!o.includes(k))]};
 const mHid=g=>((prefs().menuHide||{})[g]||[]);
-const mName=(g,k)=>((prefs().menuNames||{})[g+':'+k])||MGRP[g].def(k)||k;
+const mName=(g,k)=>((prefs().menuNames||{})[g+':'+k])||termText(MGRP[g].def(k))||k;
 async function mSave(g,{order,hide,name}){const p=prefs();if(order){p.menuOrder={...(p.menuOrder||{}),[g]:order}}if(hide){p.menuHide={...(p.menuHide||{}),[g]:hide}}if(name){p.menuNames={...(p.menuNames||{}),...name}}await savePrefs(p);render()}
 function mHiddenBar(g){const h=mHid(g).filter(k=>MGRP[g].keys().includes(k));return h.length?`<div class="mhid"><span class="small muted">숨긴 메뉴</span>${h.map(k=>`<button class="chip" data-act="mShow" data-v="${g}" data-id="${k}">＋ ${esc(mName(g,k))}</button>`).join('')}</div>`:''}
 function mMenu(g,k){const ord=mOrd(g),i=ord.indexOf(k),lock=MGRP[g].lock.includes(k);
@@ -2943,7 +2961,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='12.8.0',CACHE_VER='lotto-planner-v12-8-0';
+const APP_VER='12.9.0',CACHE_VER='lotto-planner-v12-9-0';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -2980,7 +2998,7 @@ const TB_DEF_FAV=['docAI','search','exportDlg'];
 const tbFavs=()=>{const f=prefs().toolFavs;return Array.isArray(f)?f:TB_DEF_FAV};
 function toolTile([a,l,d,i]){
  const fav=tbFavs().includes(a);
- return `<div class="tltile" data-tb-name="${esc(l+' '+d)}"><button type="button" class="tb-fav ${fav?'on':''}" data-act="tbFav" data-v="${a}" aria-label="${esc(l)} 즐겨찾기 ${fav?'빼기':'넣기'}">${fav?'★':'☆'}</button><button type="button" data-act="${a}" style="display:contents;text-align:left">${icon(i)}<span><b>${l}</b><small>${d}</small></span></button></div>`}
+ return `<div class="tltile" data-tb-name="${esc(l+' '+d)}"><button type="button" class="tb-fav ${fav?'on':''}" data-act="tbFav" data-v="${a}" aria-label="${l} 즐겨찾기 ${fav?'빼기':'넣기'}">${fav?'★':'☆'}</button><button type="button" data-act="${a}" style="display:contents;text-align:left">${icon(i)}<span><b>${l}</b><small>${d}</small></span></button></div>`}
 function toolsHTML(){
  const favs=TOOLS.filter(t=>tbFavs().includes(t[0])),rest=TOOLS.filter(t=>!tbFavs().includes(t[0]));
  return `<input class="tb-search" id="tbSearch" type="search" placeholder="도구 찾기 · 예: 내보내기, 집중, 검색" aria-label="도구 찾기">
@@ -3497,7 +3515,7 @@ function sampleClear(){
   for(const t of ['events','tasks','routines','routine_checks','shift_patterns','shift_overrides','habit_logs','overtime','focus_logs','money_txns','money_budgets','money_assets','money_recurring','money_rules','attendance','cycle_periods','cycle_days'])DB[t]=[];
   try{localStorage.setItem(LS+'-clean','1')}catch(e){}saveLocal();toast('예시 기록을 지웠어요. 이제 깨끗하게 시작해요');});
 }
-function galleryDlg(){openDlg(`<h2>로또 도감 · ${LSCENES.length}가지</h2><p class="small muted" style="margin:0">상황에 따라 앱 곳곳에서 이 모습들이 번갈아 나와요. 스타일을 바꾸면 그림체도 바뀌어요.</p><div class="gal">${LSCENES.map(s=>`<div>${lottoScene(s.slice(2,6),STYLE())}${esc(s[1])}</div>`).join('')}</div><div class="row"><span class="spacer"></span><button class="btn sm" value="cancel">닫기</button></div>`,async()=>{})}
+function galleryDlg(){openDlg(`<h2>로또 도감 · ${LSCENES.length}가지</h2><p class="small muted" style="margin:0">상황에 따라 앱 곳곳에서 이 모습들이 번갈아 나와요. 스타일을 바꾸면 그림체도 바뀌어요.</p><div class="gal">${LSCENES.map(s=>`<div>${lottoScene(s.slice(2,6),STYLE())}${esc(termText(s[1]))}</div>`).join('')}</div><div class="row"><span class="spacer"></span><button class="btn sm" value="cancel">닫기</button></div>`,async()=>{})}
 function addHere(){const el=document.getElementById('routeIn');if(!navigator.geolocation){toast('이 기기에서는 위치를 쓸 수 없어요');return}
  navigator.geolocation.getCurrentPosition(async x=>{let n=nearestPlace(x.coords.latitude,x.coords.longitude);try{const c=new AbortController();setTimeout(()=>c.abort(),4000);const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${x.coords.latitude}&longitude=${x.coords.longitude}&localityLanguage=ko`,{signal:c.signal}).then(r=>r.json());n=[r.city,r.locality].filter(Boolean).join(' ')||n}catch(e){}
   if(el)el.value=(el.value?el.value+' → ':'')+`${n}(${hm(new Date())})`},()=>toast('위치 권한을 허용해 주세요'),{timeout:9000})}
@@ -3597,7 +3615,7 @@ document.addEventListener('pointerdown',e=>{LP_X=e.clientX;LP_Y=e.clientY;
  const it=e.target.closest('#root [data-pick]');if(!it||e.target.closest('button,input,select,a')||S.pick)return;clearTimeout(lpPickT);lpPickT=setTimeout(()=>{lpPick='fired';if(navigator.vibrate)try{navigator.vibrate(30)}catch(x){}S.pick=new Set([it.dataset.pick]);render();setTimeout(()=>{if(lpPick==='fired')lpPick=null},700)},550)});
 ['pointerup','pointercancel','pointermove'].forEach(t=>document.addEventListener(t,e=>{if(t==='pointermove'&&Math.hypot(e.clientX-LP_X,e.clientY-LP_Y)<10)return;clearTimeout(lpPickT)}));
 /* ================= 출퇴근 기록 ================= */
-const AKINDS=['근무','출장','교육','재택','연가','병가','공가','기타'];
+const AK_GOV=['근무','출장','교육','재택','연가','병가','공가','기타'],AK_CO=['근무','외근','출장','교육','재택','연차','반차','병가','기타'];const akinds=k=>{const a=isGov()?AK_GOV:AK_CO;return k&&!a.includes(k)?[k,...a]:a};
 const attOn=d=>DB.attendance.find(a=>a.date===d);
 const atD=(d,tm)=>new Date(`${d}T${tm||'00:00'}:00`);
 const mmT=m=>m==null?'-':`${pad(Math.floor(m/60)%24)}:${pad(m%60)}`;
@@ -3631,7 +3649,7 @@ function punchCard(compact){
 function editAtt(day,pre={}){
  const a=attOn(day)||{date:day,kind:'근무'},i=a.in_at?new Date(a.in_at):null,o=a.out_at?new Date(a.out_at):null;
  openDlg(`<h2>${a.id?'출퇴근 고치기':'출퇴근 입력'}</h2>
- <div class="two"><label class="f">날짜<input type="date" name="d" required value="${a.date}"></label><label class="f">구분<select name="k">${AKINDS.map(k=>`<option ${a.kind===k?'selected':''}>${k}</option>`).join('')}</select></label>
+ <div class="two"><label class="f">날짜<input type="date" name="d" required value="${a.date}"></label><label class="f">구분<select name="k">${akinds(a.kind).map(k=>`<option ${a.kind===k?'selected':''}>${esc(k)}</option>`).join('')}</select></label>
  <label class="f">출근 시각<input type="time" name="in" value="${i?hm(i):(pre.in||'')}"></label><label class="f">퇴근 시각<input type="time" name="out" value="${o?hm(o):(pre.out||'')}"></label></div>
  <label class="chip" style="align-self:flex-start"><input type="checkbox" name="nd" ${i&&o&&ymd(o)!==a.date?'checked':''}>퇴근이 다음 날(자정 넘음)</label>
  <label class="f">메모<input name="memo" value="${esc(a.memo||'')}" placeholder="예: 보고서 마감, 교육 참석"></label>
@@ -3712,6 +3730,8 @@ const RANKS=['소방사','소방교','소방장','소방위','소방경','소방
 const DEF_RATES={소방령:[16960,5653,136331],소방경:[15082,5027,121237],소방위:[13779,4593,110763],소방장:[12934,4311,103969],소방교:[12184,4061,97944],소방사:[11175,3725,89830]};
 const DEF_PAY={useAttend:true,attendEarly:false,rank:'소방장',mode:'day',rates:DEF_RATES,nightFrom:'22:00',nightTo:'06:00',dayDeduct:0,dayCap:0,monCap:0,round:10,holAsDay:true,dailyStd:8};
 const payCfg=()=>{const p=prefs().pay||{};return{...DEF_PAY,...p,rates:{...DEF_RATES,...(p.rates||{})}}};
+/* 회사원: 통상시급의 연장 1.5배, 야간 가산 0.5배, 휴일 1일(8시간) 1.5배 */
+const coRate=w=>{w=+w||0;return[Math.round(w*1.5),Math.round(w*.5),Math.round(w*12)]};
 const isHoliday=d=>{const w=parse(d).getDay();return w===0||w===6||!!HOLI[d]};
 function nightMin(date,s,e){ // 근무 구간 중 야간 시간대(분)
  if(!s||!e)return 0;const c=payCfg(),a=toM(s),b0=toM(e),b=b0<=a?b0+1440:b0,nf=toM(c.nightFrom),nt=toM(c.nightTo);
@@ -3741,7 +3761,7 @@ function payCalc(ym){
  if(+c.monCap)otMin=Math.min(otMin,c.monCap*60);
  return mk({totalMin:ots.reduce((a,o)=>a+Math.round((+o.hours||0)*60),0)+attMin,baseStd,otMin,nMin,holDays:holDays.size,attDays});
  function mk(r){
-  const R=c.rates[c.rank]||[0,0,0],otH=ov.otH!=null&&ov.otH!==''?+ov.otH:Math.floor(r.otMin/60),nH=ov.nH!=null&&ov.nH!==''?+ov.nH:Math.floor(r.nMin/60),hd=ov.hd!=null&&ov.hd!==''?+ov.hd:r.holDays,extra=+ov.extraH||0;
+  const R=isGov()?c.rates[c.rank]||[0,0,0]:coRate(c.wage),otH=ov.otH!=null&&ov.otH!==''?+ov.otH:Math.floor(r.otMin/60),nH=ov.nH!=null&&ov.nH!==''?+ov.nH:Math.floor(r.nMin/60),hd=ov.hd!=null&&ov.hd!==''?+ov.hd:r.holDays,extra=+ov.extraH||0;
   const fl=v=>Math.floor(v/(c.round||1))*(c.round||1);
   const otPay=fl((otH+extra)*R[0]),nPay=fl(nH*R[1]),hPay=fl(hd*R[2]);
   return{...r,c,R,otH,nH,hd,extra,otPay,nPay,hPay,total:otPay+nPay+hPay,ov}
@@ -3751,7 +3771,7 @@ const hmTxt=m=>`${Math.floor(m/60)}시간${m%60?` ${m%60}분`:''}`;
 function payCard(){
  const ym=S.otMonth,r=payCalc(ym),c=r.c,[y,m]=ym.split('-').map(Number),shift=c.mode==='shift';
  const tile=(l,v,k)=>`<div class="stat"><span style="margin:0 0 .2rem">${l}</span>${k?`<div class="row" style="flex-wrap:nowrap;gap:.3rem"><input type="text" inputmode="decimal" data-payov="${k}" value="${v}" style="padding:.35rem .5rem!important;font-weight:800;font-size:1.05rem!important;width:100%;min-width:3rem"><span class="small muted" style="white-space:nowrap">${k==='hd'?'일':'시간'}</span></div>`:`<b style="font-size:1.2rem">${v}</b>`}</div>`;
- return `<div class="card" style="grid-column:1/-1"><div class="row"><h2 style="margin:0">초과근무수당 계산</h2><span class="spacer"></span><b class="small">${y}년 ${m}월 · ${esc(c.rank)}</b><button class="btn sm" data-act="paySet">단가·규칙</button></div>
+ return `<div class="card" style="grid-column:1/-1"><div class="row"><h2 style="margin:0">초과근무수당 계산</h2><span class="spacer"></span><b class="small">${y}년 ${m}월${isGov()?` · ${esc(c.rank)}`:''}</b><button class="btn sm" data-act="paySet">${isGov()?'단가·규칙':'시급·규칙'}</button></div>${!isGov()&&!+c.wage?'<p class="small" style="margin:.6rem 0 0;padding:.6rem;border-radius:.6rem;background:var(--hover)">「시급·규칙」에서 통상시급을 넣으면 예상 수당이 나와요.</p>':''}
  <div class="row" style="margin:.6rem 0"><div class="seg"><button data-act="payMode" data-v="day" aria-pressed="${!shift}">일근(비현업)</button><button data-act="payMode" data-v="shift" aria-pressed="${shift}">교대(현업)</button></div><span class="small muted" style="flex:1;min-width:12rem">${shift?'내 근무 패턴의 근무시간과 초과근무 기록으로 계산해요.':'출퇴근 기록(정시 이후 남은 시간)과 「나」 초과근무 기록으로 계산해요. 같은 날은 직접 적은 초과근무 기록이 먼저예요. 주말·공휴일 근무는 휴일근무로 셈해요.'}</span></div>
  <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(8rem,1fr))">
   ${shift?tile('총 근무시간',hmTxt(r.totalMin))+tile('기본 복무규정시간',r.baseStd+'시간')+tile('근무상황 반영시간',r.statusH,'statusH')+tile('최종 복무규정시간',r.finalStd+'시간'):tile('초과근무 합계',hmTxt(r.totalMin))+tile('출퇴근 기록 반영',(r.attDays||0)+'일')+tile('이번 달 평일',(r.baseStd/c.dailyStd)+'일')}
@@ -3760,13 +3780,13 @@ function payCard(){
  <div class="stats paym" style="grid-template-columns:repeat(auto-fit,minmax(7.2rem,1fr));margin:.2rem 0 .7rem">
   <div class="stat" style="background:color-mix(in srgb,var(--ok) 12%,var(--cardsolid))"><span>시간외수당</span><b style="font-size:1.05rem">${won(r.otPay)}</b></div><div class="stat" style="background:color-mix(in srgb,var(--sat) 12%,var(--cardsolid))"><span>야간수당</span><b style="font-size:1.05rem">${won(r.nPay)}</b></div><div class="stat" style="background:color-mix(in srgb,var(--pink) 12%,var(--cardsolid))"><span>휴일수당</span><b style="font-size:1.05rem">${won(r.hPay)}</b></div></div>
  <div class="paytotal"><div><span>총 초과근무수당 (예상)</span><b>${won(r.total)}</b><small>단가 ${won(r.R[0])} · 야간 ${won(r.R[1])} · 휴일 ${won(r.R[2])} · ${c.round}원 아래 버림</small></div>${chars()?`<div class="pic" style="width:6.5rem">${lotto('wink','coin')}</div>`:''}</div>
- <p class="small muted" style="margin:.5rem 0 0">숫자 칸은 눌러서 고칠 수 있어요(이번 달에만 적용). 단가와 계산 규칙은 실제 규정·급여명세서와 맞는지 꼭 확인해 주세요.</p></div>`;
+ <p class="small muted" style="margin:.5rem 0 0">숫자 칸은 눌러서 고칠 수 있어요(이번 달에만 적용). ${isGov()?'단가와 계산 규칙은 실제 규정·급여명세서와 맞는지 꼭 확인해 주세요.':'통상시급의 연장 1.5배, 야간 0.5배 가산, 휴일 8시간 1.5배로 어림한 값이에요. 휴일 8시간 초과분과 5인 미만 사업장은 다를 수 있으니 근로계약서·급여명세서와 비교해 주세요.'}</p></div>`;
 }
 function paySetDlg(){
  const c=payCfg();
  openDlg(`<h2>초과근무수당 단가·규칙</h2>
- <label class="f">내 계급<select name="rank">${RANKS.map(r=>`<option ${c.rank===r?'selected':''}>${r}</option>`).join('')}</select></label>
- <div class="f">계급별 단가 (원)<div><table class="ptable"><thead><tr><th>계급</th><th>시간외<br>1시간</th><th>야간<br>1시간</th><th>휴일<br>1일</th></tr></thead><tbody>${[...RANKS].reverse().map(r=>`<tr><td>${r}</td>${[0,1,2].map(i=>`<td><input name="r_${r}_${i}" inputmode="numeric" value="${c.rates[r]?.[i]??''}"></td>`).join('')}</tr>`).join('')}</tbody></table></div><span class="small muted">처음 값은 보내 주신 다른 앱 화면에서 옮긴 거예요. 올해 단가와 다르면 고쳐 주세요.</span></div>
+ ${isGov()?`<label class="f">내 계급<select name="rank">${RANKS.map(r=>`<option ${c.rank===r?'selected':''}>${r}</option>`).join('')}</select></label>
+ <div class="f">계급별 단가 (원)<div><table class="ptable"><thead><tr><th>계급</th><th>시간외<br>1시간</th><th>야간<br>1시간</th><th>휴일<br>1일</th></tr></thead><tbody>${[...RANKS].reverse().map(r=>`<tr><td>${r}</td>${[0,1,2].map(i=>`<td><input name="r_${r}_${i}" inputmode="numeric" value="${c.rates[r]?.[i]??''}"></td>`).join('')}</tr>`).join('')}</tbody></table></div><span class="small muted">처음 값은 보내 주신 다른 앱 화면에서 옮긴 거예요. 올해 단가와 다르면 고쳐 주세요.</span></div>`:`<label class="f">통상시급 (원)<input name="wage" inputmode="numeric" value="${+c.wage||''}" placeholder="예: 12000"></label><p class="small muted" style="margin:0">월급제라면 (기본급 + 매달 고정으로 받는 수당) ÷ 209시간으로 어림할 수 있어요(주 40시간 기준).</p>`}
  <div class="two"><label class="f">야간 시작<input type="time" name="nightFrom" value="${c.nightFrom}"></label><label class="f">야간 끝<input type="time" name="nightTo" value="${c.nightTo}"></label>
  <label class="f">일근: 하루에서 빼는 시간<input name="dayDeduct" type="number" step="0.5" value="${c.dayDeduct}"></label><label class="f">일근: 하루 최대 인정(0=없음)<input name="dayCap" type="number" step="0.5" value="${c.dayCap}"></label>
  <label class="f">한 달 최대 인정(0=없음)<input name="monCap" type="number" value="${c.monCap}"></label><label class="f">원 단위 버림<select name="round">${[1,10,100].map(v=>`<option value="${v}" ${c.round==v?'selected':''}>${v}원</option>`).join('')}</select></label></div>
@@ -3775,8 +3795,8 @@ function paySetDlg(){
  <label class="toggle" style="border:0;padding:.2rem 0"><span><b>정시 전 일찍 출근한 시간도 시간외로 셈</b></span><input type="checkbox" class="sw" name="attendEarly" ${c.attendEarly?'checked':''}></label>
  <details><summary class="small" style="cursor:pointer;font-weight:750">고급 설정 (보통은 그대로 두세요)</summary><label class="f" style="margin-top:.5rem">하루 복무시간 (기본 8시간, 교대 계산용)<input name="dailyStd" type="number" value="${c.dailyStd}" inputmode="numeric"></label><p class="small muted" style="margin:.3rem 0 0">정시 출근·퇴근 시각은 설정 → 근무 시간에서 바꿔요.</p></details>
  <p class="small muted" style="margin:0">하루 공제·상한 같은 규칙은 소속 기관 지침마다 달라서 기본값은 비워 뒀어요.</p>${btns(false)}`,async()=>{
-  const f=new FormData(body),rates={};RANKS.forEach(r=>rates[r]=[0,1,2].map(i=>Math.round(+String(f.get(`r_${r}_${i}`)).replace(/[^\d]/g,'')||0)));
-  const p=prefs();p.pay={...(p.pay||{}),rank:f.get('rank'),dailyStd:+f.get('dailyStd')||8,rates,nightFrom:f.get('nightFrom')||'22:00',nightTo:f.get('nightTo')||'06:00',dayDeduct:+f.get('dayDeduct')||0,dayCap:+f.get('dayCap')||0,monCap:+f.get('monCap')||0,round:+f.get('round')||10,holAsDay:!!f.get('holAsDay'),useAttend:!!f.get('useAttend'),attendEarly:!!f.get('attendEarly')};
+  const f=new FormData(body),rates={},gov=isGov();if(gov)RANKS.forEach(r=>rates[r]=[0,1,2].map(i=>Math.round(+String(f.get(`r_${r}_${i}`)).replace(/[^\d]/g,'')||0)));
+  const p=prefs();p.pay={...(p.pay||{}),...(gov?{rank:f.get('rank'),rates}:{wage:+String(f.get('wage')).replace(/[^\d]/g,'')||0}),dailyStd:+f.get('dailyStd')||8,nightFrom:f.get('nightFrom')||'22:00',nightTo:f.get('nightTo')||'06:00',dayDeduct:+f.get('dayDeduct')||0,dayCap:+f.get('dayCap')||0,monCap:+f.get('monCap')||0,round:+f.get('round')||10,holAsDay:!!f.get('holAsDay'),useAttend:!!f.get('useAttend'),attendEarly:!!f.get('attendEarly')};
   await savePrefs(p);toast('단가와 규칙을 저장했어요');
  });
 }
@@ -3873,7 +3893,7 @@ function vSettings(){
   <h2 style="margin-top:1rem">첫 화면 카드</h2><p class="small muted">켜고 끄면 첫 화면에 바로 반영돼요. 아내 근무는 일 시작하면 켜세요.</p>${tg('homeMe','내 근무 카드')}${tg('homeWife','아내 근무 카드','일 시작 전에는 꺼 두세요')}${tg('homeTasks','오늘 할 일')}${tg('homeMoney','이번 달 지출')}${tg('homeOt','이번 달 초과근무')}${tg('homeTools','도구함 입구')}<h2 style="margin-top:1rem">첫 화면</h2>${tg('dashStats','숫자 요약')}${tg('dashToday','오늘 할 일·일정')}${tg('dashWork','근무 미리보기')}${tg('dashHabits','운동 체크')}${tg('dashRoutines',esc(L('routines'))+' 요약')}${tg('dashFocus','집중 타이머')}${tg('dashAttend','출퇴근 버튼')}${tg('dashMatrix','중요·급함 나눠 보기')}
   ${tg('notify','알림','앱이 열려 있을 때만 (휴대폰 앱 버전에서 꺼져 있어도 오게 할 예정)')}</div>
  <div class="card"><h2>메뉴 이름</h2><p class="small muted">원하는 이름으로 바꿀 수 있어요. 비우면 기본 이름으로 돌아가요.</p>
-  <div class="two">${Object.keys(DEFAULT_LABELS).map(k=>`<label class="f">${k==='app'?'앱 이름':DEFAULT_LABELS[k]}<input data-label="${k}" value="${esc(p.labels?.[k]||'')}" placeholder="${esc(DEFAULT_LABELS[k])}"></label>`).join('')}</div></div>
+  <div class="two">${Object.keys(DEFAULT_LABELS).map(k=>`<label class="f">${k==='app'?'앱 이름':DEFAULT_LABELS[k]}<input data-label="${k}" value="${esc(p.labels?.[k]||'')}" placeholder="${esc(termText(DEFAULT_LABELS[k]))}"></label>`).join('')}</div></div>
  <div class="card"><h2>선택 목록</h2><p class="small muted">입력할 때 고르는 분류·장소예요. 입력 칸에 새로 쓰면 자동으로 추가돼요.</p>
   ${['category','place'].map(f=>`<p style="margin:.8rem 0 .4rem;font-weight:750">${f==='category'?'분류':'장소'}</p><div class="chips">${optsOf(f).map(o=>`<button class="chip" data-act="editOption" data-id="${o.id}">${o.color?`<span style="width:.6rem;height:.6rem;border-radius:50%;background:${esc(o.color)}"></span>`:''}${esc(o.label)}</button>`).join('')}<button class="chip" data-act="editOption" data-field="${f}">+ 추가</button></div>`).join('')}
   <p class="small muted" style="margin-top:.8rem">근무 항목과 패턴은 「${esc(L('work'))}」 화면에서 관리해요.</p></div>
@@ -3903,6 +3923,16 @@ function acctDlg(){
 async function adminGive(id){const p=ACC.profiles.find(x=>x.id===id);if(!p)return;
  if(!confirm(`${p.display_name} (${idOf(p.email)}) 계정에 마스터를 넘길까요?\n\n· 가입 승인과 계정 관리는 그 계정만 할 수 있게 돼요\n· 지금 계정은 일반 계정이 되고, 되돌리려면 그 계정에서 다시 넘겨야 해요\n· 일정·공문·문서는 옮겨지지 않고 지금 계정에 남아요`))return;
  await rpc('admin_transfer',{target:id});render();toast('마스터를 넘겼어요')}
+async function adminDel(id){const p=ACC.profiles.find(x=>x.id===id);if(!p||!ACC.me?.is_admin)return;const aid=idOf(p.email);let n;
+ try{const{data}=await sb.auth.getSession();n=(await accountApi({action:'admin_count',target:id},data.session?.access_token)).count}catch(e){toast(e.message);return}
+ const has=Object.entries(n).filter(x=>x[1]).map(([k,v])=>`${k} ${v}건`).join(' · ');
+ openDlg(`<h2>계정 완전 삭제</h2><p style="margin:0"><b>${esc(p.display_name||'')}</b> <span class="small muted">${esc(aid)}</span></p>
+ <p class="small" style="margin:.2rem 0;padding:.7rem;border-radius:.6rem;background:var(--warnsoft)"><b>${has?'지워지는 기록: '+esc(has):'저장된 기록이 없는 계정이에요.'}</b><br>아이디와 그 계정의 일정·업무·문서·살림·근무 기록, 올린 파일, 연결 계정과의 채팅까지 모두 지워져요. 휴지통에 남지 않고 <b>되돌릴 수 없어요.</b></p>
+ <label class="f"><span>확인을 위해 아이디 <b>${esc(aid)}</b> 를 그대로 적어 주세요</span><input id="delId" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+ <div class="err" id="delErr" role="alert"></div><div class="row"><span class="spacer"></span><button class="btn" value="cancel" formnovalidate>취소</button><button class="btn danger" value="save">완전히 삭제</button></div>`,async()=>{
+  const er=$('#delErr');if($('#delId').value.trim().toLowerCase()!==aid.toLowerCase()){er.textContent='아이디가 달라요. 다시 확인해 주세요';return false}
+  er.textContent='지우는 중이에요…';try{const{data}=await sb.auth.getSession();await accountApi({action:'admin_delete',target:id,confirm:p.email},data.session?.access_token)}catch(e){er.textContent=e.message;return false}
+  await loadAll();toast('계정과 기록을 모두 지웠어요')})}
 function accountCard(){
  if(mode==='sb'&&!ACC_READY)return `<div class="card"><h2>계정 · 연결 계정</h2><p class="small muted">계정 승인·공유 기능은 서버 준비가 끝나면 열려요.</p><div class="row acc-out" style="margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--line)"><span class="small muted" style="flex:1">${mode==='demo'?'체험 모드 · 이 기기에만 저장돼요':'이 기기에서 로그아웃해요. 기록은 서버에 그대로 남아요.'}</span><button class="btn sm danger" data-act="logout">${mode==='demo'?'로그인 화면으로':'로그아웃'}</button></div></div>`;
  const me=ACC.me;if(!me)return'';
@@ -3918,7 +3948,7 @@ function accountCard(){
  if(me.is_admin){const ps=ACC.profiles.slice().sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1));
   h+=`<p style="margin:1rem 0 .3rem;font-weight:750">가입 승인 <span class="small muted">사용 중 ${ACC.profiles.filter(p=>p.status==='approved').length}/10개</span></p><p class="small muted" style="margin:0 0 .4rem">새로 가입한 계정은 여기서 승인해야 쓸 수 있어요.</p>
   <div class="list">${ps.map(p=>`<div class="item" style="flex-wrap:wrap"><div class="t" style="cursor:default"><span class="tt">${esc(p.display_name||'')} <span class="small muted">${esc(idOf(p.email))}</span></span><div class="meta"><b style="color:${st[p.status][1]}">${st[p.status][0]}</b>${p.is_admin?'<span>· 관리자</span>':''}</div></div>
-   ${p.id===me.id?'':p.status==='approved'?`<button class="btn sm" data-act="setStatus" data-id="${p.id}" data-v="pending">사용 멈춤</button><button class="btn sm" data-act="adminGive" data-id="${p.id}">마스터 넘기기</button>`:`<button class="btn sm pri" data-act="setStatus" data-id="${p.id}" data-v="approved">승인</button>${p.status==='pending'?`<button class="btn sm" data-act="setStatus" data-id="${p.id}" data-v="rejected">거절</button>`:''}`}</div>`).join('')}</div>`}
+   ${p.id===me.id?'':p.status==='approved'?`<button class="btn sm" data-act="setStatus" data-id="${p.id}" data-v="pending">사용 멈춤</button><button class="btn sm" data-act="adminGive" data-id="${p.id}">마스터 넘기기</button>`:`<button class="btn sm pri" data-act="setStatus" data-id="${p.id}" data-v="approved">승인</button>${p.status==='pending'?`<button class="btn sm" data-act="setStatus" data-id="${p.id}" data-v="rejected">거절</button>`:''}`}${p.id===me.id||p.is_admin||mode!=='sb'?'':`<button class="btn sm danger" data-act="adminDel" data-id="${p.id}">삭제</button>`}</div>`).join('')}</div>`}
  return h+`<div class="row acc-out" style="margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--line)"><span class="small muted" style="flex:1">${mode==='demo'?'체험 모드 · 이 기기에만 저장돼요':'이 기기에서 로그아웃해요. 기록은 서버에 그대로 남아요.'}</span><button class="btn sm danger" data-act="logout">${mode==='demo'?'로그인 화면으로':'로그아웃'}</button></div></div>`;
 }
 /* ---------- 집중 타이머 ---------- */
@@ -4072,7 +4102,15 @@ async function upsertMany(t,rows){
  if(mode==='demo'){saveLocal();return}
  for(let i=0;i<rows.length;i+=400){const{error}=await sb.from(t).insert(rows.slice(i,i+400));if(error){toast('저장하지 못했어요: '+error.message);return}}
 }
-async function ensureMoneyCats(){if(DB.money_cats.length)return;await upsertMany('money_cats',MDEF.map(([kind,main,color,subs],i)=>({kind,main,color,subs,sort:i})))}
+const PAY_CO=['월급','연장근로수당','상여금','성과급','명절상여','연차수당','기타수당'],PAY_GOV=['월급','시간외근무수당','정근수당','성과상여금','명절휴가비','연가보상비','기타수당'];
+/* 회사원 계정: 처음 넣어 둔 기본 항목만, 아직 쓰지 않았을 때 한 번 바꾼다 */
+async function toCompany(){if(isGov()||prefs().coTerms)return;const put=(t,o,k,v)=>upsert(t,{...o,[k]:v});
+ const used=id=>DB.events.some(e=>e.category_id===id)||DB.tasks.some(e=>e.category_id===id)||DB.routines.some(e=>e.category_id===id);
+ const s=DB.shift_types.find(x=>x.label==='비번');if(s&&!DB.shift_patterns.some(p=>(p.cycle||[]).includes(s.id))&&!DB.shift_overrides.some(o=>o.shift_type_id===s.id))await put('shift_types',s,'label','연차');
+ for(const[a,b]of[['행정','회의'],['강의','거래처']]){const o=DB.options.find(x=>x.field==='category'&&x.label===a);if(o&&!used(o.id)&&!DB.options.some(x=>x.field==='category'&&x.label===b))await put('options',o,'label',b)}
+ const c=DB.money_cats.find(x=>x.main==='급여');if(c&&JSON.stringify(c.subs)===JSON.stringify(PAY_GOV)&&!DB.money_txns.some(t=>t.main==='급여'||t.category_id===c.id))await put('money_cats',c,'subs',PAY_CO);
+ await setPref('coTerms',true)}
+async function ensureMoneyCats(){if(DB.money_cats.length)return;await upsertMany('money_cats',MDEF.map(([kind,main,color,subs],i)=>({kind,main,color,subs:main==='급여'&&!isGov()?PAY_CO:subs,sort:i})))}
 async function runRecurring(){
  const now=new Date(),cm=ymd(now).slice(0,7);
  for(const r of DB.money_recurring.filter(r=>r.active!==false)){
@@ -4540,7 +4578,7 @@ function editOT(id,day){
 }
 function editShiftType(id){
  const s=DB.shift_types.find(x=>x.id===id)||{label:'',color:PALETTE[8+DB.shift_types.length%4]};
- openDlg(`<h2>${id?'근무 항목 고치기':'새 근무 항목'}</h2><label class="f">이름<input name="label" required maxlength="6" value="${esc(s.label)}" placeholder="예: 주간, 야간, 비번, 휴무" list="dl-st" autocomplete="off"><datalist id="dl-st">${['주간','야간','비번','휴무','당번','일근','교육','연가'].map(v=>`<option value="${v}">`).join('')}</datalist></label>
+ openDlg(`<h2>${id?'근무 항목 고치기':'새 근무 항목'}</h2><label class="f">이름<input name="label" required maxlength="6" value="${esc(s.label)}" placeholder="예: 주간, 야간, 비번, 휴무" list="dl-st" autocomplete="off"><datalist id="dl-st">${(isGov()?['주간','야간','비번','휴무','당번','일근','교육','연가']:['주간','오전','오후','야간','휴무','연차','교육']).map(v=>`<option value="${v}">`).join('')}</datalist></label>
  <div class="two"><label class="f">시작 시간<input type="time" name="st" value="${s.start_time?.slice(0,5)||''}"></label><label class="f">끝 시간<input type="time" name="et" value="${s.end_time?.slice(0,5)||''}"></label></div><p class="small muted" style="margin:0">끝 시간이 시작보다 이르면 다음 날까지 근무로 봐요. 비번·휴무는 비워 두세요.</p>
  <div class="f">색${colorPick(s.color)}</div>${btns(!!id)}`,async act=>{
   if(act==='del'){if(DB.shift_patterns.some(p=>p.cycle.includes(s.id))){toast('패턴에서 쓰는 항목이라 지울 수 없어요');return false}await remove('shift_types',s.id);return}
@@ -4715,7 +4753,7 @@ document.addEventListener('click',async e=>{
   linkDecline:async()=>{await rpc('link_respond',{conn:id,accept:false});render()},
   linkRemove:async()=>{await rpc('link_remove',{conn:id});render();toast('연결을 끊었어요')},
   editName:()=>{openDlg(`<h2>내 이름</h2><label class="f">연결된 사람에게 보이는 이름<input name="n" maxlength="20" required value="${esc(ACC.me?.display_name||'')}"></label>${btns(false)}`,async()=>{await rpc('set_display_name',{name:new FormData(body).get('n')})})},
-  back:goBack,search:searchDlg,logout:()=>logOut(),calLinks:()=>calLinksDlg(),acctEdit:()=>acctDlg(),adminGive:()=>adminGive(id),
+  back:goBack,search:searchDlg,logout:()=>logOut(),calLinks:()=>calLinksDlg(),acctEdit:()=>acctDlg(),adminGive:()=>adminGive(id),adminDel:()=>adminDel(id),
   icsOut:icsExport,backupOut:backupExport,tbFav:async()=>{const f=tbFavs().slice(),i=f.indexOf(v);if(i>=0)f.splice(i,1);else f.push(v);await setPref('toolFavs',f);render()}};
  if(A[act])A[act]();else toast('이 버튼은 아직 연결되지 않았어요. 윌리엄에게 알려 주세요');
 });
@@ -4882,7 +4920,7 @@ const toEmail=v=>{v=String(v||'').trim().toLowerCase();return v.includes('@')?v:
 const idOf=e=>String(e||'').replace(ID_DOM,'');
 /* 가입 전에는 누구나 볼 수 있는 공개 키로 부르고, 승인은 서버가 따로 지켜요 */
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmbHp3b2JnZHJzYmJ3dm1oeW1uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NDk4MzMsImV4cCI6MjExMzMyNTgzM30.Y_6qRBWw-Bjhj7DU8DFDMYBnQxKdZ4c-pAx00RtU3Dg';
-async function accountApi(b,tok){let r,j;try{r=await fetch(`${SB_URL}/functions/v1/account`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(tok||SB_ANON),apikey:SB_KEY},body:JSON.stringify(b)});j=await r.json()}catch(e){throw new Error('서버에 연결하지 못했어요. 인터넷을 확인해 주세요')}if(!r.ok||!j.ok)throw new Error(j.error||'처리하지 못했어요. 잠시 뒤 다시 해 주세요')}
+async function accountApi(b,tok){let r,j;try{r=await fetch(`${SB_URL}/functions/v1/account`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(tok||SB_ANON),apikey:SB_KEY},body:JSON.stringify(b)});j=await r.json()}catch(e){throw new Error('서버에 연결하지 못했어요. 인터넷을 확인해 주세요')}if(!r.ok||!j.ok)throw new Error(j.error||'처리하지 못했어요. 잠시 뒤 다시 해 주세요');return j}
 async function logOut(ask=true){
  if(mode!=='sb'){mode='';user=null;loginScreen();return}
  if(ask){openDlg(`<h2>로그아웃할까요?</h2><p class="small muted" style="margin:0">이 기기에서만 로그아웃해요. 기록은 서버에 그대로 남아요.</p><div class="row" style="margin-top:1rem"><span class="spacer"></span><button class="btn" value="cancel" formnovalidate>취소</button><button class="btn pri" value="save">로그아웃</button></div>`,async()=>{const b=body.querySelector('[value=save]');if(b){b.disabled=true;b.textContent='로그아웃하는 중…'}await logOut(false);return false});return}
@@ -4978,10 +5016,11 @@ async function start(){
  fetchWeather();
  if(mode==='sb')setTimeout(calLoad,800);
  if(mode==='sb'&&!DB.shift_types.length&&!DB.options.length){
-  for(const[i,[label,color,s,e]]of[['주간','#ffe066','09:00','18:00'],['야간','#b197fc','18:00','09:00'],['비번','#bac8ff',null,null],['휴무','#b2f2bb',null,null]].entries())await upsert('shift_types',{label,color,start_time:s,end_time:e,sort:i});
-  for(const[i,[label,color]]of[['업무','#748ffc'],['행정','#38d9a9'],['강의','#f783ac'],['개인','#ffa94d']].entries())await upsert('options',{field:'category',label,color,sort:i});
+  for(const[i,[label,color,s,e]]of[['주간','#ffe066','09:00','18:00'],['야간','#b197fc','18:00','09:00'],[isGov()?'비번':'연차','#bac8ff',null,null],['휴무','#b2f2bb',null,null]].entries())await upsert('shift_types',{label,color,start_time:s,end_time:e,sort:i});
+  for(const[i,[label,color]]of[['업무','#748ffc'],[isGov()?'행정':'회의','#38d9a9'],[isGov()?'강의':'거래처','#f783ac'],['개인','#ffa94d']].entries())await upsert('options',{field:'category',label,color,sort:i});
   await upsert('habits',{name:'헬스',color:'#38d9a9',goal_per_week:4,sort:0,active:true});
  }
+ if(mode==='sb')try{await toCompany()}catch(e){console.error(e)}
  if(migrateLayout&&(prefs().layoutVer||0)<5){const p0=prefs();if((p0.layoutVer||0)>=3){if(JSON.stringify(p0.tabs||[])===JSON.stringify(['home','calendar','tasks','money']))p0.tabs=['home','calendar','tasks','personal'];p0.layoutVer=5;await savePrefs(p0)}}
  {const p6=prefs();if((p6.layoutVer||0)===5){if(JSON.stringify(p6.tabs||[])===JSON.stringify(['home','calendar','tasks','personal']))p6.tabs=['home','calendar','tasks','money'];p6.layoutVer=6;await savePrefs(p6)}}
  await areaMigrate();
