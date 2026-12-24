@@ -3456,7 +3456,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.12.9',CACHE_VER='lotto-planner-v13-9-1';
+const APP_VER='13.12.10',CACHE_VER='lotto-planner-v13-9-1';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -3727,8 +3727,10 @@ function evColorDlg(){const persons=evColorPersons();const pal=['#2563eb','#1c7e
  openDlg(`<h2>🎨 일정 색상</h2><p class="small muted" style="margin-top:0">색은 등록한 사람 기준으로 고정돼요. 기본값은 이지훈 일정 파랑, 아내 일정 핑크로 양쪽 계정에서 같게 보여요. 여기서 바꾸면 내 계정 화면에서만 바뀌고 상대 화면은 그대로예요. 구글 등 외부 캘린더 일정은 그 캘린더 색 그대로예요.</p>${persons.map(row).join('')}<div class="row" style="margin-top:1rem"><button type="button" class="btn sm" id="evcReset">기본값으로 (파랑·핑크)</button><span class="spacer"></span><button class="btn" value="cancel">닫기</button><button class="btn pri" value="save">저장</button></div>`,async()=>{const old=prefs().evColors||{},byUser={...(old.byUser||{})};let partner=old.partner;
   persons.forEach((per,i)=>{const v=body.querySelector('#evc-'+i).value;if(per.id==='partner')partner=v;else byUser[per.id]=v});
   await setPref('evColors',{byUser,...(evColOk(partner)?{partner}:{})});toast('일정 색상을 바꿨어요 (내 화면에만 적용)')});
- const sync=i=>{const v=body.querySelector('#evc-'+i).value;body.querySelector('#evc-prev-'+i).style.setProperty('--c',v)};
+ const sync=i=>{const v=body.querySelector('#evc-'+i).value;body.querySelector('#evc-prev-'+i).style.setProperty('--c',v);
+  body.querySelectorAll('[data-evc]').forEach(b=>{const[bi,c]=b.dataset.evc.split(':');if(+bi!==+i)return;const on=c.toLowerCase()===v.toLowerCase();b.style.borderColor=on?'var(--ink)':'transparent';b.style.boxShadow=on?'0 0 0 2px var(--card),0 0 0 4px var(--ink)':'none';b.textContent=on?'✓':'';b.style.color='#fff';b.style.fontWeight='900';b.setAttribute('aria-pressed',on)})};
  body.querySelectorAll('[data-evc]').forEach(b=>b.onclick=()=>{const[i,c]=b.dataset.evc.split(':');body.querySelector('#evc-'+i).value=c;sync(i)});
+ persons.forEach((per,i)=>sync(i));
  persons.forEach((per,i)=>body.querySelector('#evc-'+i).oninput=()=>sync(i));
  body.querySelector('#evcReset').onclick=()=>persons.forEach((per,i)=>{body.querySelector('#evc-'+i).value=evColorDefault(per.id);sync(i)});
 }
