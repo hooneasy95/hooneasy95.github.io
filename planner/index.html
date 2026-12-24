@@ -1199,7 +1199,7 @@ main{padding-top:1rem}
 /* 뽀모도로 */
 .pm-t,.pm-t svg{width:1.700rem;height:1.700rem;display:inline-block;vertical-align:middle}.pm .st-h{display:flex;align-items:center;gap:.5rem}.pm-n{display:flex;gap:.15rem}.pm-n i{width:1.350rem;height:1.350rem;filter:grayscale(1);opacity:.3}.pm-n i.on{filter:none;opacity:1}
 .pm-g{display:grid;gap:.9rem;justify-items:center;margin-top:.6rem}.pm-w{width:min(100%,17.500rem)}.pm-d{display:block;width:100%;height:auto;touch-action:pan-y;cursor:grab;border-radius:3rem;user-select:none;-webkit-user-select:none}.pm.run .pm-d{cursor:default}.pm-d text{font-family:var(--ffb,var(--ff))}.pm-d:not(.run){touch-action:none}.pm.run .pm-d{touch-action:auto}.pm-b{fill:var(--accbg)}.pm-d [data-pma]{fill:#e8364f}.pm-d [data-pma].brk{fill:#3f9d74}.pm-c{fill:var(--accbg)}
-.pm-r{display:grid;gap:.5rem;justify-items:center;width:100%;min-width:0}.pm-r>b{font-size:3rem;line-height:1.100;font-variant-numeric:tabular-nums}.pm-r>small{color:var(--sub);font-size:.95rem}.pm-q{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center}.pm-q button{min-height:2.700rem;padding:0 .85rem;border:1px solid var(--line);border-radius:99px;background:var(--cardsolid);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.pm-q [aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--cardsolid)}
+.pm-r{display:grid;gap:.5rem;justify-items:center;width:100%;min-width:0}.pm-r>b{font-size:3rem;line-height:1.100;font-variant-numeric:tabular-nums}.pm-r>small{color:var(--sub);font-size:.95rem}.pm-q{display:grid;gap:.4rem;justify-items:center}.pm-qr{display:flex;flex-wrap:nowrap;gap:.4rem;justify-content:center;align-items:center}.pm-qr>span{font-size:.8rem;font-weight:800;color:var(--sub);min-width:2.2rem;text-align:right}.pm-q button{min-height:2.700rem;padding:0 .85rem;border:1px solid var(--line);border-radius:99px;background:var(--cardsolid);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.pm-q [aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--cardsolid)}
 .pm-s{display:flex;align-items:center;gap:.6rem;width:100%;max-width:20rem}.pm-s span{flex:none;font-weight:700}.pm-s select{flex:1;min-width:0}.pm-a{justify-content:center;margin:0;width:100%}.pm-a .btn.pri{min-width:9rem;min-height:3.200rem}.pm-f{margin:.8rem 0 0;text-align:center}
 .pm-full .pm-w{width:min(78vw,52vh)}.pm-full>b{font-size:clamp(3rem,16vw,6rem)!important}@media(orientation:landscape) and (max-height:560px){.pm-full .pm-w{width:46vh}}
 @media(min-width:1100px){.pm-g{grid-template-columns:15rem minmax(0,1fr);align-items:center}}
@@ -3787,7 +3787,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.12.39',CACHE_VER='lotto-planner-13-12-39';
+const APP_VER='13.12.40',CACHE_VER='lotto-planner-13-12-40';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -6474,7 +6474,7 @@ function pmPresetEdit(k,i){const cur=pmPresets().find(x=>x[1]===k&&x[2]===i)?.[0
 function pmCard(){const run=!!FT.endAt,free=pmFree(),L=stSubs(),n=pmN(),brk=FT.mode==='break';
  return `<section class="card pm ${run?'run':''}" id="pmCard"><div class="row"><h2 class="st-h"><span class="pm-t">${TOM}</span>뽀모도로 타이머</h2><span class="spacer"></span><span class="pm-n" aria-label="오늘 ${n}번 집중했어요">${[0,1,2,3].map(i=>`<i class="${i<(n&&n%4===0?4:n%4)?'on':''}">${TOM}</i>`).join('')}</span></div>
  <div class="pm-g"><div class="pm-w">${pmDial()}</div><div class="pm-r"><b data-pmt>${ftText()}</b><small data-pms>${pmSay()}</small>
- ${free?`<div class="pm-q" role="group" aria-label="시간 고르기">${pmPresets().map(([m,k,i])=>`<button data-act="pmSet" data-v="${k}:${m}" data-pmp="${k}:${i}" title="꾹 누르면 시간 수정" aria-pressed="${FT.mode===k&&FT.dur===m}">${k==='break'?'쉬기 ':''}${m}분</button>`).join('')}</div>`:''}
+ ${free?`<div class="pm-q" role="group" aria-label="시간 고르기">${[['focus','공부'],['break','쉬기']].map(([kk,lb])=>`<div class="pm-qr" role="group" aria-label="${lb} 시간"><span>${lb}</span>${pmPresets().filter(x=>x[1]===kk).map(([m,k,i])=>`<button data-act="pmSet" data-v="${k}:${m}" data-pmp="${k}:${i}" title="꾹 누르면 시간 수정" aria-pressed="${FT.mode===k&&FT.dur===m}">${m}분</button>`).join('')}</div>`).join('')}</div>`:''}
  ${!brk&&L.length?`<label class="pm-s"><span>과목</span><select data-pmsub ${run?'disabled':''}><option value="">고르지 않음</option>${L.map(x=>`<option value="${x.id}" ${FT.sub===x.id?'selected':''}>${esc(x.data.n)}</option>`).join('')}</select></label>`:''}
  <div class="row pm-a">${run?`<button class="btn pri" data-act="pmPause">잠깐 멈추기</button><button class="btn" data-act="pmBig">크게</button>`:`<button class="btn pri" data-act="pmGo">${free?'시작':'이어서'}</button>`}${free?'':`<button class="btn" data-act="pmReset">${brk?'그만 쉬기':'처음으로'}</button>`}</div></div></div>
  <p class="small muted pm-f">${n?`오늘 ${n}번 집중했어요. `:''}끝나면 소리로 알리고 ${n%4===3?15:5}분 쉬어요. 고른 과목의 공부 시간에 저절로 더해져요.</p></section>`}
