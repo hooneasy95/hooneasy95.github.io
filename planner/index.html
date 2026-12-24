@@ -1728,7 +1728,7 @@ const termHTML=h=>{h=String(h);return isGov()?h:h.replace(/<[^>]*>|[^<]+/g,x=>x[
 /* 창·알림처럼 따로 그리는 곳도 같은 말로 */
 {const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');Object.defineProperty(Element.prototype,'innerHTML',{...d,set(v){d.set.call(this,typeof v==='string'&&mode?termHTML(v):v)}});const c=window.confirm.bind(window);window.confirm=m=>c(mode?termText(String(m)):m)}
 async function savePrefs(p){await upsert('settings',{user_id:user?.id||'demo',prefs:p})}
-async function setPref(k,v){const p=prefs();p[k]=v;await savePrefs(p)}
+async function setPref(k,v){const p=prefs();p[k]=v;if(DB.settings[0])DB.settings[0].prefs=p;else DB.settings.push({user_id:user?.id||'demo',prefs:p});await savePrefs(p)}
 /* v13.12.3 기기 간 동기화: 알림 읽음·타이머·스톱워치·공지 닫음을 settings.prefs에 함께 저장 */
 let SYNC_APPLY=false,SYNC_T=null,SYNC_Q={},SYNC_BUSY=false;
 function syncQueue(part){if(mode!=='sb'||!user||SYNC_APPLY)return;Object.assign(SYNC_Q,part);clearTimeout(SYNC_T);SYNC_T=setTimeout(syncFlush,600)}
@@ -1950,9 +1950,10 @@ function tbEditDlg(){const cur=tbTabs();let order=[...cur,...TB_VIEWS.filter(k=>
  const draw=()=>{body.querySelector('#tbOrd').innerHTML=order.map((k,i)=>`<div class="item"><span class="mico" style="--c:var(--accbg)">${tbIcon(k)}</span><div class="t"><span class="tt">${esc(tbLabel(k))}</span><div class="meta"><span>${k==='more'?'항상 보임(잠금 방지)':on.has(k)?'하단 탭에 보임':'숨김'}</span></div></div><div class="acts" style="margin:0;align-items:center"><button type="button" class="ib" data-tbmv="${i}:-1" aria-label="위로">▲</button><button type="button" class="ib" data-tbmv="${i}:1" aria-label="아래로">▼</button><input type="checkbox" class="sw" data-tbon="${k}" ${on.has(k)?'checked':''} ${k==='more'?'disabled':''} aria-label="하단 탭에 보이기"></div></div>`).join('')};
  openDlg(`<h2>하단 탭 설정</h2><p class="small muted" style="margin:0">스위치로 탭을 넣고 빼고, ▲▼로 순서를 바꿔요. 2~5개까지, 가운데 + 버튼은 그대로예요. 같은 계정이면 폰·PC에 같이 적용돼요.</p><div class="list ordlist" id="tbOrd"></div><div class="row"><button type="button" class="btn sm" id="tbReset">기본값으로 되돌리기</button></div>${btns(false)}`,async()=>{const t=order.filter(k=>on.has(k));if(t.length<2||t.length>5){toast('하단 탭은 2~5개로 골라 주세요');return false}await setPref('tabbar',t);render();toast('하단 탭을 바꿨어요')});
  draw();const box=body.querySelector('#tbOrd');
- box.onclick=e=>{const m=e.target.closest('[data-tbmv]');if(!m)return;const[i,d]=m.dataset.tbmv.split(':').map(Number),j=i+d;if(j<0||j>=order.length)return;[order[i],order[j]]=[order[j],order[i]];draw()};
- box.onchange=e=>{const k=e.target.dataset.tbon;if(k&&k!=='more'){e.target.checked?on.add(k):on.delete(k);draw()}};
- body.querySelector('#tbReset').onclick=()=>{const d=tbDefault();order=[...d,...TB_VIEWS.filter(k=>!d.includes(k)&&(k==='more'||showV(k)))];on=new Set(d);draw()};}
+ const apply=async()=>{const t=order.filter(k=>on.has(k));if(t.length<2||t.length>5)return false;await setPref('tabbar',t);const nav=document.querySelector('.tabbar');if(nav)nav.outerHTML=tabbarHTML();return true};
+ box.onclick=async e=>{const m=e.target.closest('[data-tbmv]');if(!m)return;const[i,d]=m.dataset.tbmv.split(':').map(Number),j=i+d;if(j<0||j>=order.length)return;[order[i],order[j]]=[order[j],order[i]];draw();await apply()};
+ box.onchange=async e=>{const k=e.target.dataset.tbon;if(!k||k==='more')return;e.target.checked?on.add(k):on.delete(k);if(!(await apply())){e.target.checked?on.delete(k):on.add(k);toast('하단 탭은 2~5개로 골라 주세요')}draw()};
+ body.querySelector('#tbReset').onclick=async()=>{const d=tbDefault();order=[...d,...TB_VIEWS.filter(k=>!d.includes(k)&&(k==='more'||showV(k)))];on=new Set(d);draw();await apply()};}
 let TB_LP=null,TB_SUPPRESS=0;
 document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('.tabbar'))return;const x=e.clientX,y=e.clientY;clearTimeout(TB_LP);TB_LP=setTimeout(()=>{TB_SUPPRESS=Date.now()+700;if(navigator.vibrate)navigator.vibrate(30);tbEditDlg()},550);
  const mv=ev=>{if(Math.hypot(ev.clientX-x,ev.clientY-y)>10){clearTimeout(TB_LP);cleanup()}};
@@ -3455,7 +3456,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.12.5',CACHE_VER='lotto-planner-v13-9-1';
+const APP_VER='13.12.6',CACHE_VER='lotto-planner-v13-9-1';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
