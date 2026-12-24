@@ -825,6 +825,44 @@ aside .brand-lotto svg{width:92%!important;height:92%!important;display:block;ma
 .motion-clap .mt-fig{animation:mtBob .55s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.mt-office *{animation:none!important}}
 
+/* AI 회의실 개편: 브랜드풍 아바타·역동 모션·토큰 게이지 */
+.mt-office{background:radial-gradient(38rem 18rem at 15% -10%,rgba(96,165,250,.35),transparent 60%),radial-gradient(34rem 18rem at 90% 0%,rgba(217,119,87,.30),transparent 60%),linear-gradient(180deg,#eef4ff 0%,#f7f3ea 64%,#e9dcc4 64.2%,#dfcfae 100%)}
+:root[data-theme=dark] .mt-office{background:radial-gradient(38rem 18rem at 15% -10%,rgba(59,130,246,.35),transparent 60%),radial-gradient(34rem 18rem at 90% 0%,rgba(217,119,87,.32),transparent 60%),linear-gradient(180deg,#1d2a44 0%,#2c2a44 64%,#453a30 64.2%,#382f26 100%)}
+.mt-ava-wrap{position:relative;width:min(5.6rem,100%);margin:0 auto;animation:mtFloat 2.8s ease-in-out infinite;animation-delay:var(--d,0s)}
+.mt-seat svg.mt-ava-svg{width:100%;max-width:5.6rem;overflow:visible}
+.mt-ava-ring{transform-box:fill-box;transform-origin:50% 50%;animation:mtSpin 9s linear infinite}
+.mt-ava-ring.rev{animation-direction:reverse;animation-duration:13s}
+.mt-ava-core{transform-box:fill-box;transform-origin:50% 50%;animation:mtPulse 2.4s ease-in-out infinite}
+.mt-ava-orbit{transform-box:fill-box;transform-origin:50% 50%;animation:mtSpin 4.5s linear infinite}
+.mt-seat.is-turn .mt-ava-wrap{animation:mtTurnBounce 1.15s ease-in-out infinite}
+.mt-seat.is-turn .mt-ava-ring{animation-duration:2.6s}
+.mt-seat.is-turn{transform:translateY(-.15rem)}
+.mt-seat{transition:background .3s,box-shadow .3s,transform .3s}
+@keyframes mtFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-.32rem) rotate(1.2deg)}}
+@keyframes mtTurnBounce{0%,100%{transform:translateY(0) scale(1.04)}35%{transform:translateY(-.55rem) scale(1.09) rotate(-2deg)}65%{transform:translateY(-.1rem) scale(1.06) rotate(2deg)}}
+@keyframes mtSpin{to{transform:rotate(360deg)}}
+@keyframes mtPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.mt-name{font-size:.74rem;word-break:keep-all}.mt-dept{font-size:.66rem}
+.mt-gauge{position:relative;height:.95rem;border-radius:2rem;background:rgba(100,116,139,.22);overflow:hidden;margin:.32rem .15rem 0;box-shadow:inset 0 1px 3px rgba(0,0,0,.18)}
+.mt-gauge i{position:absolute;left:0;top:0;bottom:0;border-radius:2rem;background:linear-gradient(90deg,#22c55e,#84cc16);transition:width .9s cubic-bezier(.22,1,.36,1)}
+.mt-gauge.mid i{background:linear-gradient(90deg,#f59e0b,#facc15)}
+.mt-gauge.low i{background:linear-gradient(90deg,#ef4444,#f97316)}
+.mt-gauge b{position:absolute;inset:0;display:grid;place-items:center;font-size:.62rem;font-weight:900;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45);letter-spacing:.02em}
+.mt-gauge.big{height:1.15rem;margin:.25rem 0 0}.mt-gauge.big b{font-size:.72rem}
+.mt-tok-note{font-size:.64rem;color:var(--sub);margin:.15rem .15rem 0;text-align:center}
+.mt-steps{display:grid;grid-template-columns:repeat(2,1fr);gap:.4rem}
+@media(min-width:900px){.mt-steps{grid-template-columns:repeat(4,1fr)}}
+.mt-step{text-align:left;border-radius:.85rem;padding:.45rem .6rem;line-height:1.3}
+.mt-step b{display:block;font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-step small{display:block;font-size:.68rem;font-weight:600;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-org-row{display:flex;gap:.65rem;align-items:center;padding:.55rem 0;border-bottom:1px solid var(--line)}
+.mt-ava svg{width:100%;height:100%;display:block}.mt-org-ava{flex:none;width:2.7rem}.mt-org-ava svg{width:100%;height:auto;display:block;overflow:visible}
+.mt-org-main{flex:1;min-width:0}
+.mt-org-top{display:flex;align-items:baseline;gap:.4rem;flex-wrap:wrap}
+.mt-org-top b{font-size:.9rem}.mt-org-top span{font-size:.72rem;color:var(--sub)}
+.mt-org-tok{font-size:.68rem;color:var(--sub);margin-top:.18rem}
+@media(prefers-reduced-motion:reduce){.mt-office *{animation:none!important}.mt-gauge i{transition:none}}
+
 /* ===== v12 전면 개편: 우리 집 플래너 ===== */
 :root{--bg:#f4f1e8;--card:rgba(255,253,247,.94);--cardsolid:#fffdf7;--side:rgba(255,253,247,.9);--hover:#e9f0e6;--soft:#f7f3e9;--ink:#1e2b26;--sub:#5c6b62;--line:#ddd8c8;--acc:#0d6e5f;--accbg:#bfe6d8;--accink:#07332b;--accsoft:#e2f2ea;--hero1:#0d6e5f;--hero2:#12836f;--hero3:#f2b04e;--heroink:#ffffff;--pink:#d95d39;--shadow:0 2px 4px rgba(30,60,50,.06),0 14px 34px rgba(30,60,50,.10);--bgimg:radial-gradient(52rem 30rem at -10% -10%,#d9ecdd 0%,transparent 60%),radial-gradient(46rem 30rem at 110% 0%,#fdeeda 0%,transparent 58%)}
 :root[data-theme=dark]{--bg:#14201c;--card:rgba(30,45,40,.92);--cardsolid:#1e2d28;--side:rgba(24,38,33,.92);--hover:#2a3d36;--soft:#22332d;--ink:#eef5ef;--sub:#a9bcb0;--line:#33463e;--acc:#5fd3b3;--accbg:#14532d;--accink:#e6fff4;--accsoft:#1d3a32;--heroink:#ffffff;--bgimg:radial-gradient(52rem 30rem at -10% -10%,#1d3a32 0%,transparent 60%),radial-gradient(46rem 30rem at 110% 0%,#3a2f1d 0%,transparent 58%)}
@@ -2233,7 +2271,7 @@ function vToday(){
  ${up.length?`<section class="tu"><h2>다가오는 일</h2>${up.slice(0,3).map(u=>`<button ${u.a}><em class="${u.i<=3?'soon':''}">D-${u.i}</em><b>${esc(u.n)}</b><small>${fmtDate(u.k).replace(/^\d+년 /,'')} · ${u.s}</small></button>`).join('')}</section>`:''}
  ${p.homeMoney!==false||p.homeOt!==false?`<div class="tm">${p.homeMoney!==false?`<button data-go="money"><small>이번 달 지출</small><b>${spend.toLocaleString()}<i>원</i></b><span>${lastM?`지난달 이맘때보다 ${wonS(Math.abs(spend-lastM))}원 ${spend>lastM?'많아요':'적어요'}`:spend?'살림에서 자세히':'아직 기록이 없어요'}</span></button>`:''}${p.homeOt!==false?`<button data-go="work"><small>이번 달 초과근무</small><b>${Math.round(otH*10)/10}<i>시간</i></b><span>${otH?`예상 수당 ${wonS(payCalc(ym).total)}원`:'아직 기록이 없어요'}</span></button>`:''}</div>`:''}${quoteCard()}`:''}</div></div>`}
 /* v13: 화면·도구 찾기 목록 (검색용 낱말 포함) */
-const FEAT=[['home','오늘','첫 화면 홈','go'],['calendar','달력','캘린더 월 주 목록 일정 다가오는','go'],['personal','개인 일정','사생활 약속','go'],['whome','업무 마감','디데이 기한','go'],['inbox','받은 공문함','공문 업무함 pdf 스캔 엑셀 읽기 접수','go'],['docs','문서함','보고서 한글 hwp hwpx pdf 계획서 만든 문서','go'],['meeting','AI 회의실','회의 윌리엄 토론 의견','go'],['tasks','업무 보드','할 일 체크 결재 검토 정기 업무 매일 주간 월간 분기 반기 루틴','go'],['attend','출퇴근','출근 퇴근 근태 지각 연가 연차 휴가','go'],['work','초과근무 수당','야근 월급 급여 시간외 연장 수당 교대 근무표 패턴 아내 근무 시급','go'],['money','살림','가계부 지출 수입 돈 카드 영수증 예산 고정지출','go'],['habits','운동','헬스 산책 습관','go'],['study','공부','수험생 순공 타이머 디데이 시험 과목 복습 오답 노트 모의고사 점수 교재 회독 계획','go'],['gather','모아보기','전체 일정 한눈에 모두 다 할 일 마감 디데이 목록 흩어진 찾기','go'],['pet','로또 돌봄','강아지 산책 밥 간식 응가 약 병원 목욕 미용 몸무게 인수인계 심장사상충 접종 반려견','go'],['deco','공부방 꾸미기','테마 스티커 배경 무늬 귀여운 예쁘게 사진 글씨체 리본 로또 옷','go'],['awake','화면 켜 두기','화면 꺼짐 방지 켜짐 유지 태블릿 거치 잠금','act'],['widgetApp','갤럭시 위젯','홈 화면 바탕화면 안드로이드 위젯 앱','act'],['tab2Dlg','아래 메뉴 바꾸기','하단 탭 메뉴 두 번째 칸','act'],['cycle','달빛 노트','생리 주기','go'],['ai','AI 비서','클로드 claude 질문 대화 브리핑 양식','go'],['family','메시지','채팅 쪽지 예약 메시지 가족 공유 아내 연결 회원 가입자 사람 목록 보내기','go'],['focus','집중','타이머 뽀모도로 25분','go'],['dash','한눈에 보기','통계 그래프 대시보드 숫자','go'],['trash','휴지통','삭제 복구 되돌리기 지운','go'],['settings','설정','환경','go'],
+const FEAT=[['home','오늘','첫 화면 홈','go'],['calendar','달력','캘린더 월 주 목록 일정 다가오는','go'],['personal','개인 일정','사생활 약속','go'],['whome','업무 마감','디데이 기한','go'],['inbox','받은 공문함','공문 업무함 pdf 스캔 엑셀 읽기 접수','go'],['docs','문서함','보고서 한글 hwp hwpx pdf 계획서 만든 문서','go'],['meeting','AI 회의실','회의 Muse 토론 의견','go'],['tasks','업무 보드','할 일 체크 결재 검토 정기 업무 매일 주간 월간 분기 반기 루틴','go'],['attend','출퇴근','출근 퇴근 근태 지각 연가 연차 휴가','go'],['work','초과근무 수당','야근 월급 급여 시간외 연장 수당 교대 근무표 패턴 아내 근무 시급','go'],['money','살림','가계부 지출 수입 돈 카드 영수증 예산 고정지출','go'],['habits','운동','헬스 산책 습관','go'],['study','공부','수험생 순공 타이머 디데이 시험 과목 복습 오답 노트 모의고사 점수 교재 회독 계획','go'],['gather','모아보기','전체 일정 한눈에 모두 다 할 일 마감 디데이 목록 흩어진 찾기','go'],['pet','로또 돌봄','강아지 산책 밥 간식 응가 약 병원 목욕 미용 몸무게 인수인계 심장사상충 접종 반려견','go'],['deco','공부방 꾸미기','테마 스티커 배경 무늬 귀여운 예쁘게 사진 글씨체 리본 로또 옷','go'],['awake','화면 켜 두기','화면 꺼짐 방지 켜짐 유지 태블릿 거치 잠금','act'],['widgetApp','갤럭시 위젯','홈 화면 바탕화면 안드로이드 위젯 앱','act'],['tab2Dlg','아래 메뉴 바꾸기','하단 탭 메뉴 두 번째 칸','act'],['cycle','달빛 노트','생리 주기','go'],['ai','AI 비서','클로드 claude 질문 대화 브리핑 양식','go'],['family','메시지','채팅 쪽지 예약 메시지 가족 공유 아내 연결 회원 가입자 사람 목록 보내기','go'],['focus','집중','타이머 뽀모도로 25분','go'],['dash','한눈에 보기','통계 그래프 대시보드 숫자','go'],['trash','휴지통','삭제 복구 되돌리기 지운','go'],['settings','설정','환경','go'],
  ['docAI','공문서 분석','사진 찍기 공문 넣기','act'],['exportDlg','내보내기','엑셀 csv 저장 다운로드','act'],['shareView','지금 화면 공유','카톡 카카오톡 밴드 라인 문자 메일 sns 보내기','act'],['shareDay','오늘 일정 공유','카톡 카카오톡 문자 보내기 sns 밴드 라인','act'],['talk','로또와 말로 대화하기','음성 대화 목소리 말하기 Claude 클로드 비서 실시간','act'],['appsDlg','다른 앱 연결','뮤즈 피클 Claude 클로드 챗GPT 에이전트 연동 MCP','act'],['brDlg','브리핑 · 알림','아침 저녁 미리 알림 푸시 시각','act'],['kakaoOpen','카톡 열기','카카오톡','act'],['ftQuick','집중 시작','타이머','act'],['widget','PC 미니 위젯','작은 창','act'],['calLinks','캘린더 연결','구글 애플 아이클라우드 아웃룩 연동','act'],['backupOut','전체 백업 받기','백업 보관 json','act'],['galleryDlg','로또 도감','캐릭터 강아지 그림 이모티콘','act'],['ruleEdit','문서 작성 기준','초안 규칙 양식','act'],
  ['quarter','분기 보기','3개월','range'],['half','반기 보기','6개월 상반기 하반기','range'],
  ['0','계정 · 로그아웃','비밀번호 아이디 가입 승인 마스터 관리 솔로 쉬운 화면','set'],['1','글씨 · 화면 · 스타일','글씨 크기 글자 크기 어둡게 밝기 색 테마 출근 시각 점심 근무 시간','set'],['2','화면에 보일 것 · 메뉴 이름','켜기 끄기 숨기기 알림 날씨 지역 분류 장소','set'],['3','AI · 캘린더 · 카카오톡 연결','api 키 ics 불러오기 모델 비서 알림','set'],['4','백업 · 복원','복원하기 되살리기 불러오기','set']];
@@ -3134,27 +3172,39 @@ function parseTimer(q){const m=q.match(/(\d+)\s*(시간|분)\s*(?:뒤|후|있다
  const label=q.replace(m[0],'').replace(/(알림|알려\s*줘|알려줘|타이머|띄워\s*줘|띄워줘|울려\s*줘|맞춰\s*줘|해\s*줘|줘|으로|로)/g,' ').replace(/\s+/g,' ').trim()||`${min}분 타이머`;return{min,label}}
 
 /* AI 회의실: 조직도·회의 요청, 결과는 문서함 「회의실 자료」에 저장 */
-const MT_ORG=[['윌리엄','본부장','총괄','#3556a8','#f2c79b','#3a2e28'],['Gemini','부장','기획','#4c6ef5','#f7d7b5','#22223a'],['ChatGPT','차장','검토','#0f9d7a','#eec39a','#4a3220'],['Antigravity','과장','개발','#f08c00','#f2c79b','#5c3a1e'],['피클','대리','생활실행','#66a80f','#f7d7b5','#2e4020'],['Claude','실장','전략분석 · 유료 핵심','#d97757','#e8b48c','#6b3a24']];
-const MT_FLOW='윌리엄 정리 → Gemini 아이디어 → ChatGPT 검토 → Antigravity 실행설계 → 피클 생활실행 확인 → Claude 검증·최종안 → 윌리엄 결론·배정';
-const MT_STEPS=[[0,'윌리엄 정리','주제 정리 차례예요'],[1,'Gemini 아이디어','아이디어 차례예요'],[2,'ChatGPT 검토','검토 차례예요'],[3,'Antigravity 실행설계','실행설계 차례예요'],[4,'피클 생활실행','생활실행 확인 차례예요'],[5,'Claude 검증·최종안','검증·최종안 차례예요'],[0,'윌리엄 결론·배정','결론·배정 차례예요']];
+/* [이름,직함,담당 파트,색,영문직함,회의 토큰 예산(추정),업무 비중%] — Claude는 심층연구 담당으로 다른 파트의 약 5배 */
+const MT_ORG=[['Muse','경영기획본부장','경영기획 · 의사결정 총괄','#3556a8','Chief of Staff',8000,10],['Gemini','사업전략·리서치팀장','시장조사 · 자료분석 · 기획','#4c6ef5','Strategy & Research Lead',8000,10],['ChatGPT','품질관리·검토팀장','논리검토 · 리스크 · 문서 품질','#0f9d7a','QA & Review Lead',8000,10],['Antigravity','제품개발팀장','제품개발 · 자동화 · 기술 구현','#f08c00','Engineering Lead',8000,10],['피클','운영지원 매니저','예약 · 신청 · 생활 업무 대행','#66a80f','Operations Manager',8000,10],['Claude','심층연구·전략분석실장','심층연구 · 전략분석 · 최종안','#d97757','Head of Research & Strategy',40000,50]];
+const MT_FLOW='Muse 안건 정리 → Gemini 조사·기획 → Antigravity 기술·실행 설계 → ChatGPT 품질검토 → 피클 운영·대행 확인 → Claude 심층연구 5단계(심층연구·전략분석·리스크 검증·최종안·최종 검수) → Muse 결론·배정';
+const MT_STEPS=[[0,'Muse · 안건 정리','쟁점과 결정 기준을 세워요'],[1,'Gemini · 조사·기획','자료를 모아 선택지를 펼쳐요'],[3,'Antigravity · 실행 설계','기술 가능성과 순서를 설계해요'],[2,'ChatGPT · 품질검토','근거·리스크·빈틈을 따져요'],[4,'피클 · 운영 확인','예약·대행 가능 여부를 봐요'],[5,'Claude ① 심층연구','핵심 쟁점을 깊이 파고들어요'],[5,'Claude ② 전략분석','대안을 비교해 방향을 정해요'],[5,'Claude ③ 리스크 검증','실패 요인과 대책을 점검해요'],[5,'Claude ④ 최종안 작성','실행 가능한 최종안을 써요'],[5,'Claude ⑤ 최종 검수','숫자·논리·빠진 점을 검수해요'],[0,'Muse · 결론·배정','결론과 담당을 확정해요']];
+function mtOrgIdx(name){const k=String(name||'').toLowerCase();const map={muse:0,william:0,'윌리엄':0,gemini:1,chatgpt:2,antigravity:3,pickle:4,'피클':4,'뚜비':4,claude:5};if(k in map)return map[k];const i=MT_ORG.findIndex(o=>k.includes(o[0].toLowerCase()));return i}
+/* 토큰 게이지: 실제 사용량을 알 수 없어 이번 회의 발언 길이로 추정한 값이에요 */
+function mtTokenStats(){const used=MT_ORG.map(()=>0);const cur=(typeof mtReqs==='function'?mtReqs():[]).find(x=>x.id===MT_SEL);const sp=cur?mtSpeeches(cur):[];
+ for(const x of sp){const i=mtOrgIdx(x.speaker||x.name);if(i>=0)used[i]+=Math.ceil(String(x.content||x.text||'').length/1.5)}
+ const sum=cur?mtSummary(cur):'';if(sum)used[0]+=Math.ceil(sum.length/3);
+ return MT_ORG.map((o,i)=>{const cap=o[5],u=Math.min(used[i],cap);return{used:u,cap,left:Math.max(0,Math.round((1-u/cap)*100))}})}
+function mtGaugeHTML(i,big){const t=mtTokenStats()[i];const cls=t.left<=25?' low':t.left<=55?' mid':'';return `<div class="mt-gauge${big?' big':''}${cls}" role="progressbar" aria-valuenow="${t.left}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(MT_ORG[i][0])} 토큰 잔량 추정 ${t.left}%"><i style="width:${t.left}%"></i><b>${t.left}% 남음</b></div>`}
 const MT_MOTIONS=['typing','coffee','papers','nod','hand','board','phone','stand','memo','think','stretch','clap'];
 let MT_STEP=0,MT_AUTO=true,MT_IN=false;
-function mtCharSvg(c,skin,hair){
- return `<svg viewBox="0 0 100 94" aria-hidden="true"><rect x="27" y="36" width="46" height="42" rx="11" fill="#cfd8e6"/><g class="mt-fig">
- <path d="M31 78v-14a19 13 0 0 1 38 0v14z" fill="${c}"/><path d="M44 54l6 9 6-9-6-3z" fill="#fff"/><path d="M50 60l-2.4 4L50 74l2.4-10z" fill="#3a3040" opacity=".75"/>
- <g class="mt-arm-a"><rect x="24" y="56" width="9" height="24" rx="4.5" fill="${c}" transform="rotate(18 28 58)"/><circle cx="22" cy="79" r="4" fill="${skin}"/></g>
- <g class="mt-arm-b"><rect x="67" y="56" width="9" height="24" rx="4.5" fill="${c}" transform="rotate(-18 72 58)"/><circle cx="78" cy="79" r="4" fill="${skin}"/></g>
- <g class="mt-head"><circle cx="50" cy="35" r="16" fill="${skin}"/><path d="M34 34a16 16 0 0 1 32 0l-3-1a13 10 0 0 0-26 0z" fill="${hair}"/>
- <circle cx="44" cy="36" r="1.7" fill="#33272e"/><circle cx="56" cy="36" r="1.7" fill="#33272e"/><path d="M46 43q4 3 8 0" fill="none" stroke="#33272e" stroke-width="1.8" stroke-linecap="round"/>
- <circle cx="39" cy="41" r="2.6" fill="#ffb3c2" opacity=".75"/><circle cx="61" cy="41" r="2.6" fill="#ffb3c2" opacity=".75"/></g>
- <g class="mt-prop prop-cup"><rect x="71" y="66" width="11" height="9" rx="2" fill="#fff" stroke="#c9a27a" stroke-width="1.6"/><path d="M82 68q6 2 0 6" fill="none" stroke="#c9a27a" stroke-width="1.8"/><path d="M74 62q2-3 0-5M79 62q2-3 0-5" stroke="#b9c6d4" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>
- <g class="mt-prop prop-paper"><rect x="12" y="58" width="17" height="22" rx="2" fill="#fff" stroke="#c9d4e2" transform="rotate(-9 20 69)"/><path d="M16 65h9M16 70h9M16 75h6" stroke="#aebfd2" stroke-width="1.7" stroke-linecap="round"/></g>
- <g class="mt-prop prop-stick"><rect x="76" y="34" width="3" height="30" rx="1.5" fill="#8a6d4b" transform="rotate(24 77 62)"/></g>
- <g class="mt-prop prop-phone"><rect x="63" y="26" width="7" height="14" rx="2.4" fill="#3a3040" transform="rotate(14 66 33)"/></g>
- <g class="mt-prop prop-memo"><rect x="64" y="70" width="18" height="12" rx="2" fill="#fff7d6" stroke="#e3cf8f"/><path d="M67 74h12M67 78h8" stroke="#cbb26a" stroke-width="1.6" stroke-linecap="round"/><rect x="79" y="62" width="3" height="13" rx="1.4" fill="#f2b705" transform="rotate(28 80 68)"/></g>
- <g class="mt-prop prop-thought"><circle cx="72" cy="18" r="3" fill="#fff"/><circle cx="79" cy="11" r="4.4" fill="#fff"/><circle cx="88" cy="5" r="5.6" fill="#fff"/><text x="88" y="9" text-anchor="middle" font-size="8" font-weight="800" fill="#8a7a9c">?</text></g>
- </g><rect x="36" y="62" width="28" height="17" rx="3" fill="#46536b"/><rect x="39" y="65" width="22" height="11" rx="2" fill="#cfe8f7"/><path d="M42 69h13M42 73h9" stroke="#7fb2d9" stroke-width="1.8" stroke-linecap="round"/>
- <rect x="6" y="80" width="88" height="7" rx="3" fill="#b98a5e"/><rect x="12" y="87" width="6" height="6" fill="#9a6f47"/><rect x="82" y="87" width="6" height="6" fill="#9a6f47"/></svg>`;
+function mtAvatarSvg(i){
+ const c=MT_ORG[i][3],id='mtg'+i;
+ const defs=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${['#7c3aed','#ec4899','#14b8a6','#f43f5e','#84cc16','#f59e0b'][i]}"/></linearGradient></defs>`;
+ const ring=`<g class="mt-ava-ring"><circle cx="50" cy="46" r="40" fill="none" stroke="${c}" stroke-width="2.4" stroke-dasharray="7 9" opacity=".65"/></g><g class="mt-ava-ring rev"><circle cx="50" cy="46" r="33" fill="none" stroke="${c}" stroke-width="1.6" stroke-dasharray="3 8" opacity=".45"/></g>`;
+ const orbit=`<g class="mt-ava-orbit"><circle cx="50" cy="6" r="4" fill="${c}"/><circle cx="90" cy="46" r="3" fill="#fff" stroke="${c}" stroke-width="1.6"/></g>`;
+ const marks=[
+  /* Muse: 빛나는 코어 + M 이니셜 */
+  `<g class="mt-ava-core"><circle cx="50" cy="46" r="25" fill="url(#${id})"/><path d="M38 58V36l12 13 12-13v22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 12l2.4 6.2L58 20l-5.6 1.8L50 28l-2.4-6.2L42 20l5.6-1.8z" fill="#fbbf24"/></g>`,
+  /* Gemini: 네 갈래 반짝임 */
+  `<g class="mt-ava-core"><path d="M50 14c2.5 17 8 24 26 28-18 4-23.5 11-26 28-2.5-17-8-24-26-28 18-4 23.5-11 26-28z" fill="url(#${id})"/><circle cx="74" cy="20" r="4" fill="#f59e0b"/><circle cx="24" cy="72" r="3.2" fill="#ec4899"/></g>`,
+  /* ChatGPT: 맞물린 고리 */
+  `<g class="mt-ava-core" fill="none" stroke="url(#${id})" stroke-width="6"><circle cx="50" cy="32" r="13"/><circle cx="63" cy="54" r="13"/><circle cx="37" cy="54" r="13"/></g><circle cx="50" cy="46" r="5" fill="#0f9d7a"/>`,
+  /* Antigravity: 떠오르는 로켓·궤도 */
+  `<g class="mt-ava-core"><path d="M50 12c9 8 13 19 12 32l-12 9-12-9c-1-13 3-24 12-32z" fill="url(#${id})"/><circle cx="50" cy="34" r="6.5" fill="#fff"/><path d="M38 52l-9 12 11-3M62 52l9 12-11-3" fill="#f08c00"/><path d="M50 58c3 6 3 11 0 17-3-6-3-11 0-17z" fill="#fbbf24"/></g>`,
+  /* 피클: 초록 캡슐 + 휴대폰 */
+  `<g class="mt-ava-core"><rect x="34" y="14" width="32" height="62" rx="16" fill="url(#${id})"/><circle cx="44" cy="30" r="2.6" fill="#d9f99d"/><circle cx="56" cy="42" r="2.6" fill="#d9f99d"/><circle cx="45" cy="56" r="2.6" fill="#d9f99d"/><circle cx="45" cy="40" r="2.2" fill="#1a2e05"/><circle cx="57" cy="40" r="2.2" fill="#1a2e05"/><path d="M45 49q6 5 12 0" fill="none" stroke="#1a2e05" stroke-width="2.4" stroke-linecap="round"/><rect x="62" y="50" width="13" height="22" rx="3" fill="#223" transform="rotate(12 68 61)"/><rect x="64.5" y="53.5" width="8" height="13" rx="1.6" fill="#bae6fd" transform="rotate(12 68 61)"/></g>`,
+  /* Claude: 햇살형 별 */
+  `<g class="mt-ava-core"><g stroke="url(#${id})" stroke-width="7" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>{const r=a*Math.PI/180;return `<line x1="${50+13*Math.cos(r)}" y1="${46+13*Math.sin(r)}" x2="${50+27*Math.cos(r)}" y2="${46+27*Math.sin(r)}"/>`}).join('')}</g><circle cx="50" cy="46" r="11" fill="#d97757"/><circle cx="46" cy="44" r="1.8" fill="#fff"/><circle cx="54" cy="44" r="1.8" fill="#fff"/><path d="M45 50q5 4 10 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g>`
+ ];
+ return `<svg class="mt-ava-svg" viewBox="0 0 100 92" aria-hidden="true">${defs}${ring}${marks[i]}${orbit}<ellipse cx="50" cy="86" rx="24" ry="4" fill="rgba(60,45,25,.18)"/></svg>`;
 }
 function mtOffice(){
  if(!MT_IN){MT_IN=true;MT_STEP=0;MT_AUTO=true}
@@ -3162,9 +3212,9 @@ function mtOffice(){
  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
  const turn=MT_STEPS[MT_STEP][0],guide=MT_STEPS[MT_STEP][2];
  return `<div class="mt-office" aria-label="AI 회의실 사무실 연출"><div class="mt-board"><b>오늘의 회의 안건</b><i></i><i></i></div>
- <div class="mt-grid">${MT_ORG.map(([n,t,d,c,skin,hair],i)=>`<div class="mt-seat motion-${pool[i]}${i===turn?' is-turn':''}" data-mt-seat="${i}" style="--d:${(i*.37).toFixed(2)}s"><span class="mt-bubble">${esc(guide)}</span>${mtCharSvg(c,skin,hair)}<div class="mt-name">${esc(n)} ${esc(t)}</div><div class="mt-dept">${esc(d)}</div></div>`).join('')}</div>
- <p class="mt-persona">아부 없이 솔직하고 직설적으로 조언하는, 당신을 위한 충신들이에요.</p></div>
- <div class="mt-steps" aria-label="발언 순서">${MT_STEPS.map((st,i)=>`<button type="button" class="mt-step${i===MT_STEP?' on':''}" data-act="mtStep" data-v="${i}">${i+1}. ${esc(st[1])}</button>`).join('')}</div>`;
+ <div class="mt-grid">${MT_ORG.map(([n,t,d],i)=>`<div class="mt-seat motion-${pool[i]}${i===turn?' is-turn':''}" data-mt-seat="${i}" style="--d:${(i*.37).toFixed(2)}s"><span class="mt-bubble">${esc(guide)}</span><div class="mt-ava-wrap">${mtAvatarSvg(i)}</div><div class="mt-name">${esc(n)} ${esc(t)}</div><div class="mt-dept">${esc(d)}</div>${mtGaugeHTML(i)}</div>`).join('')}</div><p class="mt-tok-note">토큰 게이지는 이번 회의 발언 길이로 추정한 잔량이에요</p>
+ <p class="mt-persona">아첨 없이, 근거로 말하는 회의예요.</p></div>
+ <div class="mt-steps" aria-label="발언 순서">${MT_STEPS.map((st,i)=>`<button type="button" class="mt-step${i===MT_STEP?' on':''}" data-act="mtStep" data-v="${i}"><b>${i+1}. ${esc(st[1])}</b><small>${esc(st[2])}</small></button>`).join('')}</div>`;
 }
 function mtSetStep(n,auto){
  MT_STEP=((n%MT_STEPS.length)+MT_STEPS.length)%MT_STEPS.length;if(!auto)MT_AUTO=false;
@@ -3181,10 +3231,9 @@ const mtSpeeches=x=>x?.result?.meeting?.speeches||x?.result?.speeches||[];
 const mtSummary=x=>x?.result?.meeting?.summary||x?.result?.summary||'';
 function mtSpeakerMeta(name){
  const key=String(name||'').toLowerCase();
- const map={william:0,'윌리엄':0,gemini:1,chatgpt:2,antigravity:3,pickle:4,'피클':4,'뚜비':4,claude:5,system:-1};
- const i=map[key]??MT_ORG.findIndex(o=>key.includes(o[0].toLowerCase()));
+ const i=key==='system'?-1:mtOrgIdx(name);
  if(i<0)return{name:name||'시스템',title:'안내',color:'#868e96',initial:'!'}
- const o=MT_ORG[i];return{name:o[0],title:o[1]+' · '+o[2],color:o[3],initial:o[0].slice(0,1)};
+ const o=MT_ORG[i];return{name:o[0],title:o[1]+' · '+o[2],color:o[3],initial:o[0].slice(0,1),idx:i};
 }
 async function docToMeetingIds(ids){
  const docs=allDocFiles().filter(d=>ids.includes(d.id)||ids.includes('meeting:'+d.inbox_id));
@@ -3235,11 +3284,11 @@ function mtLiveHTML(){
  const speeches=cur?mtSpeeches(cur):[];
  const summary=cur?mtSummary(cur):'';
  return `<div class="card"><div class="row"><h2 style="margin:0">실시간 회의</h2><span class="spacer"></span><button type="button" class="btn ghost sm" data-act="mtRefresh">새로고침</button></div>
- <p class="small muted" style="margin:.35rem 0 .6rem">주제를 보내면 회의가 실제로 등록돼요. 윌리엄이 접수하면 발언이 이 화면에 실시간으로 쌓입니다.<span id="mtLast">${MT_LAST?` · 마지막 확인 ${MT_LAST}`:''}</span></p>
+ <p class="small muted" style="margin:.35rem 0 .6rem">주제를 보내면 회의가 실제로 등록돼요. Muse가 접수하면 발언이 이 화면에 실시간으로 쌓입니다.<span id="mtLast">${MT_LAST?` · 마지막 확인 ${MT_LAST}`:''}</span></p>
  ${MT_ERR?`<p class="err">실시간 확인이 막혔어요: ${esc(MT_ERR)} 새로고침을 눌러 다시 확인해 주세요.</p>`:''}
  ${reqs.length?`<div class="mt-live-list">${reqs.slice(0,12).map(x=>`<button type="button" class="mt-req ${x.id===MT_SEL?'on':''}" data-act="mtSelect" data-id="${x.id}" aria-expanded="${MT_OPEN.has(x.id)}"><span class="mt-status ${x.status}">${MT_STATUS[x.status]||x.status}</span><b>${esc(x.title||'회의 주제')}</b><small>${fmtDate((x.created_at||'').slice(0,10)||today())} · 발언 ${mtSpeeches(x).length}개 · ${MT_OPEN.has(x.id)?'접기 ▴':'펼치기 ▾'}</small></button>`).join('')}</div>`:'<div class="mt-empty">아직 등록된 회의가 없어요. 위에서 주제를 보내 보세요.</div>'}
- ${cur&&MT_OPEN.has(cur.id)?`<h3 style="margin:.8rem 0 .2rem">${esc(cur.title||'회의 주제')}</h3><p class="small muted" style="margin:0">상태: ${MT_STATUS[cur.status]||cur.status}${cur.status==='waiting'?' · 윌리엄 접수 대기 중':cur.status==='working'?' · 발언이 쌓이는 중':''}</p>
- ${mtImgs(cur)}<div class="mt-chat">${speeches.length||mtSays(cur).length||cur.answers?.meeting?.asked?mtFlow(cur).map(sp=>{if(sp.me)return mtMine(sp);const m=mtSpeakerMeta(sp.speaker||sp.name);return `<div class="mt-msg"><span class="mt-ava" style="background:${m.color}">${esc(m.initial)}</span><div class="mt-bub"><b>${esc(m.name)}</b><small>${esc(sp.stage||m.title)}</small><div class="md">${mtMd(sp.content||sp.text||'')}</div></div></div>`}).join(''):`<div class="mt-empty">${cur.status==='waiting'?'접수 대기 중이에요. 회의가 시작되면 첫 발언이 여기에 떠요.':'아직 발언이 없어요. 잠시만 기다려 주세요.'}</div>`}</div>
+ ${cur&&MT_OPEN.has(cur.id)?`<h3 style="margin:.8rem 0 .2rem">${esc(cur.title||'회의 주제')}</h3><p class="small muted" style="margin:0">상태: ${MT_STATUS[cur.status]||cur.status}${cur.status==='waiting'?' · Muse 접수 대기 중':cur.status==='working'?' · 발언이 쌓이는 중':''}</p>
+ ${mtImgs(cur)}<div class="mt-chat">${speeches.length||mtSays(cur).length||cur.answers?.meeting?.asked?mtFlow(cur).map(sp=>{if(sp.me)return mtMine(sp);const m=mtSpeakerMeta(sp.speaker||sp.name);return `<div class="mt-msg"><span class="mt-ava" style="background:${m.color}">${m.idx>=0?mtAvatarSvg(m.idx):esc(m.initial)}</span><div class="mt-bub"><b>${esc(m.name)}</b><small>${esc(String(sp.stage||m.title).replace(/윌리엄/g,'Muse'))}</small><div class="md">${mtMd(sp.content||sp.text||'')}</div></div></div>`}).join(''):`<div class="mt-empty">${cur.status==='waiting'?'접수 대기 중이에요. 회의가 시작되면 첫 발언이 여기에 떠요.':'아직 발언이 없어요. 잠시만 기다려 주세요.'}</div>`}</div>
  ${summary?`<div class="dr-notes mt-bub"><b>회의 요약</b><div class="md">${mtMd(summary)}</div></div>`:''}
  ${MT_SAY?mtSayBox(cur):''}${cur.status==='done'?`<div class="row" style="margin-top:.6rem"><button type="button" class="btn pri sm" data-act="mtToDoc" data-id="${cur.id}">📄 결론으로 문서 고치기·만들기</button><button type="button" class="btn sm" data-share-mt="${cur.id}">회의 공유하기</button></div>`:''}${speeches.length?`<button type="button" class="btn mt-close" data-act="mtSelect" data-id="${cur.id}">회의 내용 접기 ▴</button>`:''}`:''}
  </div>`;
@@ -3247,7 +3296,7 @@ function mtLiveHTML(){
 const mtWithin=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('서버 응답이 늦어요')),ms))]);
 function mtDraw(){const el=document.querySelector('#mtLive'),ti=document.querySelector('#mtSayIn'),fo=ti&&document.activeElement===ti?[ti.selectionStart,ti.selectionEnd]:null,cs=document.querySelector('#mtSay .chips')?.scrollLeft||0;if(el)el.innerHTML=termHTML(mtLiveHTML());{const c=document.querySelector('#mtSay .chips');if(c)c.scrollLeft=cs}if(fo){const n=document.querySelector('#mtSayIn');if(n){n.focus({preventScroll:true});n.setSelectionRange(...fo)}}const docs=document.querySelector('#mtDocsList');if(docs)docs.innerHTML=mtDocsHTML();
  const last=mtSpeeches(mtReqs().find(x=>x.id===MT_SEL)||{})?.slice(-1)[0];
- if(last){const idx=MT_ORG.findIndex(o=>String(last.speaker||'').toLowerCase().includes(o[0].toLowerCase()));if(idx>=0){const step=MT_STEPS.findIndex(st=>st[0]===idx);if(step>=0)mtSetStep(step,true)}}}
+ if(last){const idx=mtOrgIdx(last.speaker||'');if(idx>=0){const step=MT_STEPS.findIndex(st=>st[0]===idx);if(step>=0)mtSetStep(step,true)}}}
 let MT_JOB=null;
 /* force: 새로고침 버튼 — 자동 확인이 도는 중이어도 끝난 뒤 반드시 다시 받아요 */
 async function mtRefresh(force){
@@ -3298,7 +3347,7 @@ async function mtSend(topicOverride,detailOverride,docIds){
  try{
   const req=await insertRowVerified('doc_inbox',{
    title:topic.slice(0,120),files:[],source:'meeting',status:'waiting',
-   text:`[AI 회의실 주제]\n${topic}${detail?`\n\n[추가 설명]\n${detail}`:''}\n\n[회의 방식]\n윌리엄 정리 → Gemini 1차 주장 → ChatGPT 검토 → Antigravity 실행설계 → 피클 생활실행 → 서로 반박·질문 → Claude 핵심 검증·최종안 → 윌리엄 결론·배정. 아부 없이 솔직하고 직설적으로, 사용자를 위한 충신처럼 조언할 것.`,
+   text:`[AI 회의실 주제]\n${topic}${detail?`\n\n[추가 설명]\n${detail}`:''}\n\n[회의 방식]\nMuse(경영기획본부장) 안건 정리 → Gemini(사업전략·리서치) 조사·기획 → Antigravity(제품개발) 기술·실행 설계 → ChatGPT(품질관리·검토) 근거·리스크 검토와 반박 → 피클(운영지원) 예약·대행 가능 여부 확인 → Claude(심층연구·전략분석실장) 심층연구 5단계: ①심층연구 ②전략분석 ③리스크 검증 ④최종안 작성 ⑤최종 검수 → Muse 결론·배정. Claude는 심층 연구가 가능하므로 다른 파트보다 약 5배의 업무 영역과 분량을 맡아 각 단계를 별도 발언으로 충분히 깊이 있게 진행할 것. 아첨 없이 근거로 말하고, 솔직하고 직설적으로 조언할 것. Muse가 처음 정리하고 마지막에 결론·배정을 확정할 것.`,
    note:'로또 플래너 AI 회의실에서 등록된 회의 요청',
    answers:{meeting:{topic,detail,docs:docIds||[],...(topicOverride==null&&MTF.length&&MT_IMGS.length?{images:MT_IMGS}:{}),requested_at:new Date().toISOString()}},
    result:{meeting:{status:'waiting',speeches:[],summary:''}}
@@ -3336,8 +3385,8 @@ function vMeeting(){
  <div id="mtLive">${mtLiveHTML()}</div>
  ${mtOffice()}
  <div class="card"><h2 style="margin:0 0 .5rem">조직도</h2>
- ${MT_ORG.map(([n,t,d])=>`<div class="row" style="padding:.3rem 0;border-bottom:1px solid var(--line,#eee)"><b>${esc(n)} ${esc(t)}</b><span class="spacer"></span><span class="small muted">${esc(d)}</span></div>`).join('')}
- <p class="small muted" style="margin:.6rem 0 0">회의 흐름: ${MT_FLOW}</p></div>
+ ${MT_ORG.map(([n,t,d,c,en,cap,share],i)=>{const tk=mtTokenStats()[i];return `<div class="mt-org-row"><span class="mt-org-ava">${mtAvatarSvg(i)}</span><div class="mt-org-main"><div class="mt-org-top"><b>${esc(n)}</b><span>${esc(t)} · ${esc(en)}</span><span>${esc(d)}</span><span>업무 비중 ${share}%${share>=50?' (다른 파트의 약 5배)':''}</span></div>${mtGaugeHTML(i,true)}<div class="mt-org-tok">토큰 추정 사용 ${tk.used.toLocaleString()} / ${tk.cap.toLocaleString()} · 발언이 쌓일수록 게이지가 줄어요</div></div></div>`}).join('')}
+ <p class="small muted" style="margin:.6rem 0 0">회의 흐름: ${MT_FLOW}<br>토큰 잔량은 실제 사용량이 아니라 이번 회의 발언 길이로 추정한 값이에요.</p></div>
  <div class="card"><div class="row"><h2 style="margin:0">회의실 자료</h2><span class="spacer"></span><button type="button" class="btn ghost sm" data-go="docs">문서함에서 보기</button></div>
  <div id="mtDocsList">${mtDocsHTML()}</div></div></div>`;
 }
@@ -3683,7 +3732,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.12.28',CACHE_VER='lotto-planner-v13-9-1';
+const APP_VER='13.12.29',CACHE_VER='lotto-planner-v13-9-1';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -5705,7 +5754,7 @@ const mtSays=x=>x?.answers?.meeting?.says||[];
 /* 발언과 내가 한 말을 시간 순서로 */
 const mtFlow=x=>{const sp=mtSpeeches(x).map((s,i)=>({...s,_i:i})),mine=[...(x?.answers?.meeting?.asked||[]).map(s=>({me:1,...s,asked:1})),...mtSays(x).map(s=>({me:1,...s}))];if(!mine.length)return sp;const out=[...mine.filter(s=>s.asked)],rest=mine.filter(s=>!s.asked);for(const s of sp){while(rest.length&&s.at&&new Date(rest[0].at)<new Date(s.at))out.push(rest.shift());out.push(s)}return[...out,...rest]};
 const mtMine=s=>`<div class="mt-msg me"><div class="mt-bub"><b>나</b><p>${esc(s.text)}</p>${s.used==='next'&&s.next?`<button type="button" data-act="mtNext" data-id="${s.next}">이어 회의에서 답 보기</button>`:s.asked?'<small>이번 회의에서 답할 말</small>':s.used==='topic'?'<small>회의 주제에 더했어요</small>':'<small>이 회의가 끝나면 이 말을 반영한 회의를 시작해요</small>'}</div></div>`;
-function mtSayBox(x){return `<form class="mt-say" id="mtSay" data-id="${x.id}"><div class="chips">${MT_TONES.map(([k,l])=>`<button type="button" class="chip ${MT_TONE===k?'on':''}" data-act="mtTone" data-v="${k}" aria-pressed="${MT_TONE===k}">${l}</button>`).join('')}</div><div class="mt-sr"><textarea id="mtSayIn" rows="2" maxlength="3900" placeholder="${{waiting:'시작 전이라 주제에 바로 더해져요. 링크도 붙여 넣을 수 있어요',working:'끼어들 말을 적어요',done:'이어서 물어보거나 더 요청해요'}[x.status]||'할 말을 적어요'}" aria-label="회의에 할 말">${esc(MT_DRAFT)}</textarea><button class="btn pri">보내기</button></div><small class="muted">${{waiting:'윌리엄이 접수할 때 함께 읽어요',working:'적은 말은 대화에 남아요. 이 회의가 끝나면 앱이 그 말을 반영한 이어 회의를 시작해요. 앱을 닫아 두면 다음에 열 때 시작돼요',done:'보내면 지난 결론을 이어받아 새 회의가 시작돼요'}[x.status]||''}</small></form>`}
+function mtSayBox(x){return `<form class="mt-say" id="mtSay" data-id="${x.id}"><div class="chips">${MT_TONES.map(([k,l])=>`<button type="button" class="chip ${MT_TONE===k?'on':''}" data-act="mtTone" data-v="${k}" aria-pressed="${MT_TONE===k}">${l}</button>`).join('')}</div><div class="mt-sr"><textarea id="mtSayIn" rows="2" maxlength="3900" placeholder="${{waiting:'시작 전이라 주제에 바로 더해져요. 링크도 붙여 넣을 수 있어요',working:'끼어들 말을 적어요',done:'이어서 물어보거나 더 요청해요'}[x.status]||'할 말을 적어요'}" aria-label="회의에 할 말">${esc(MT_DRAFT)}</textarea><button class="btn pri">보내기</button></div><small class="muted">${{waiting:'Muse가 접수할 때 함께 읽어요',working:'적은 말은 대화에 남아요. 이 회의가 끝나면 앱이 그 말을 반영한 이어 회의를 시작해요. 앱을 닫아 두면 다음에 열 때 시작돼요',done:'보내면 지난 결론을 이어받아 새 회의가 시작돼요'}[x.status]||''}</small></form>`}
 document.addEventListener('input',e=>{if(e.target.id==='mtSayIn')MT_DRAFT=e.target.value});
 document.addEventListener('submit',async e=>{if(e.target.id!=='mtSay')return;e.preventDefault();const t=MT_DRAFT.trim(),id=e.target.dataset.id,b=e.target.querySelector('.btn.pri');if(!t){toast('할 말을 먼저 적어 주세요');return}if(mode!=='sb'){toast('체험 모드에서는 보낼 수 없어요');return}b.disabled=true;b.textContent='보내는 중';
  try{const r=await mtSayDo(id,(MT_TONE?`[${MT_TONE}] `:'')+t,await sayLinks(t));MT_DRAFT='';MT_TONE='';document.activeElement?.blur?.();if(r.how==='next'){MT_SEL=r.id;MT_OPEN.add(r.id)}await mtRefresh(true);toast({topic:'주제에 더했어요',later:'전했어요. 이 회의가 끝나면 바로 반영해요',next:'이어 회의를 시작했어요'}[r.how])}
