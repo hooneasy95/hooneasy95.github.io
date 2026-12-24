@@ -1088,6 +1088,21 @@ dialog.nc{width:min(30rem,100vw);height:100dvh;max-height:100dvh;max-width:100vw
 .dood{overflow:hidden}.dood .dood-p svg{animation:dPan 16s ease-in-out infinite alternate;transform-origin:50% 100%}.dood .dood-p svg .lsvg{animation:none}.dood .d-hd{animation:dPlay 9s ease-in-out infinite;transform-origin:50% 100%}@keyframes dPan{0%{transform:scale(1.015) translateX(-.6%)}100%{transform:scale(1.050) translateX(.9%)}}@keyframes dPlay{0%,38%,62%,100%{transform:translate(0,0) rotate(0) scale(1)}8%{transform:translate(-5px,0) rotate(-3deg)}16%{transform:translate(5px,0) rotate(3deg)}24%{transform:translate(0,0) rotate(0)}44%{transform:translate(0,0) scale(1.050,.94)}50%{transform:translate(0,-11px) scale(.98,1.040)}56%{transform:translate(0,0) scale(1.040,.95)}}
 .dood.in .d-hd{animation:dIn 1.700s cubic-bezier(.2,.8,.3,1),dPlay 9s 1.700s ease-in-out infinite}@keyframes dIn{0%{transform:translate(-150px,0)}20%{transform:translate(-112px,-9px)}40%{transform:translate(-74px,0)}60%{transform:translate(-40px,-8px)}80%{transform:translate(-12px,0)}90%{transform:translate(0,-5px)}100%{transform:translate(0,0)}}
 .dood.calm .d-hd,.dood.calm .dood-p svg{animation:none}
+/* 배너 파티클: 계절·이벤트·날씨에 맞춰 내리고, 날짜 시드로 매일 다르게 */
+.dood .d-pt{animation:dFall linear infinite;transform-box:fill-box}
+@keyframes dFall{0%{transform:translate(0,-24px) rotate(0);opacity:0}10%{opacity:.95}50%{transform:translate(var(--dx,10px),82px) rotate(160deg)}90%{opacity:.9}100%{transform:translate(calc(var(--dx,10px)*-.6),182px) rotate(320deg);opacity:0}}
+.dood .d-rs{animation:dRise linear infinite;transform-box:fill-box}
+@keyframes dRise{0%{transform:translateY(16px);opacity:0}20%{opacity:.85}100%{transform:translateY(-168px);opacity:0}}
+.dood .d-hd.v1{animation:dPlay1 7.5s ease-in-out infinite}
+.dood .d-hd.v2{animation:dPlay2 8.5s ease-in-out infinite}
+.dood .d-hd.v3{animation:dPlay3 6.5s ease-in-out infinite}
+.dood.in .d-hd.v1{animation:dIn 1.700s cubic-bezier(.2,.8,.3,1),dPlay1 7.5s 1.700s ease-in-out infinite}
+.dood.in .d-hd.v2{animation:dIn 1.700s cubic-bezier(.2,.8,.3,1),dPlay2 8.5s 1.700s ease-in-out infinite}
+.dood.in .d-hd.v3{animation:dIn 1.700s cubic-bezier(.2,.8,.3,1),dPlay3 6.5s 1.700s ease-in-out infinite}
+@keyframes dPlay1{0%,100%{transform:translate(0,0) rotate(0)}20%{transform:translate(-9px,-4px) rotate(-4deg)}40%{transform:translate(0,0) scale(1.040,.95)}55%{transform:translate(0,-13px) scale(.98,1.040)}70%{transform:translate(9px,-4px) rotate(4deg)}}
+@keyframes dPlay2{0%,100%{transform:translate(0,0) rotate(0) scale(1)}25%{transform:translate(0,-6px) rotate(-7deg)}50%{transform:translate(0,0) scale(1.060,.93)}65%{transform:translate(0,-15px) rotate(7deg) scale(.97,1.050)}80%{transform:translate(0,0) scale(1.030,.97)}}
+@keyframes dPlay3{0%,100%{transform:translate(0,0) scale(1)}15%{transform:scale(1.070,.90)}30%{transform:translateY(-16px) scale(.96,1.060)}45%{transform:scale(1.050,.94)}60%{transform:translateY(-9px) scale(.98,1.040)}75%{transform:scale(1.020,.98)}}
+@media(prefers-reduced-motion:reduce){:root:not([data-mv]) .dood :is(.d-pt,.d-rs,.d-hd){animation:none!important}}
 
 /* 회의·문서 글: 어떤 모양과도 겹치지 않게 */
 .mdt :is(b,em,i,s,small,span,a),.md p :is(b,em,i,s,a){display:inline;width:auto;height:auto;position:static;font-size:inherit;line-height:inherit;font-style:normal}
@@ -3458,7 +3473,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.12.14',CACHE_VER='lotto-planner-v13-9-1';
+const APP_VER='13.12.15',CACHE_VER='lotto-planner-v13-9-1';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -5805,8 +5820,27 @@ const BG={plain:['들판',q=>horizon(q,SKY[q.t])+mts(112,40,lg(q.t==='night'?'#3
 /* 한 장면 그리기: D={bg,t,sn,k,pose,hat,ex(소품),n,m,fx} */
 const KEEP=['mugung','seollal','moon','lantern','hearts','fire'];
 function dayArt(D){DF=[];const q={t:D.t||'day',sn:D.sn||'봄',k:D.k||1,bun:D.ex==='cake'||D.ex==='balloons'},b=BG[D.ex&&!KEEP.includes(D.ex)?'plain':D.bg]||BG.field,back=b[1](q),L=LSCENES[D.pose]||LSCENES[0],qt=D.ex==='quiet',sc=[L[2],qt?'sleep':D.md||L[3],D.hat!=null?D.hat:L[4],qt?'':D.pr!=null?D.pr:L[5]],ls=lottoScene(sc,'cute').replace('<svg ','<svg x="104" y="34" width="152" height="129" overflow="visible" ').replace(/style="[^"]*"/,''),ex=D.ex&&SC[D.ex]?`<g transform="translate(0 30)">${SC[D.ex][3]()}</g>`:'';
- const wx=D.rain?[...Array(46)].map((_,i)=>`<path class="d-rn" style="animation-delay:${-(i*.37%1.1).toFixed(2)}s" d="M${-360+i*24} ${i*37%110}l-4 13" stroke="#6fa3cc" stroke-width="1.800" stroke-linecap="round" opacity=".7"/>`).join(''):D.sn==='겨울'&&D.bg!=='room'&&D.snow?[...Array(40)].map((_,i)=>`<circle class="d-sn" style="animation-delay:${-(i*.83%7).toFixed(1)}s" cx="${-360+i*27}" cy="${i*41%90-20}" r="${1.500+i%3}" fill="#fff"/>`).join(''):'';
- return `<svg viewBox="0 0 360 168" aria-hidden="true" style="overflow:visible"><defs>${DF.join('')}</defs>${back}${ex}<ellipse cx="180" cy="157" rx="52" ry="5" fill="#2b3a55" opacity=".16"/><g class="d-hd${['run','jump'].includes(L[2])?' d-jp':''}">${ls}</g>${wx}</svg>`}
+ /* 파티클: 이벤트 fx > 실제 날씨(오늘) > 계절. 날짜 시드로 위치·속도·색이 매일 다르다 */
+ const seed=[...(D.dk||'')].reduce((a,c)=>a*31+c.charCodeAt(0),7)||D.k*37,rr=rnd(seed),indoor=['room','cafe','book','kitchen','flower'].includes(D.bg);
+ let pk=D.ex==='quiet'?'':D.rain?'rain':D.fx||(D.snow?'snow':indoor?'':{'봄':'petal','여름':'spark','가을':'leafA','겨울':'snow'}[D.sn]||'');
+ try{if(D.dk===today()&&D.ex!=='quiet'){const w=wxKind();if(w==='rain'||w==='snow')pk=w;else if(w==='star'&&!D.fx)pk='star'}}catch(e){}
+ const PAL=['#ff8787','#ffd43b','#69db7c','#74c0fc','#b197fc','#ffa8c5'],rot=seed%6;
+ const shp=(k,i)=>k==='snow'?`<circle r="${(1.600+rr()*2.400).toFixed(1)}" fill="#fff"/>`
+  :k==='petal'?`<path d="M0-6q6 3 0 12Q-6 3 0-6z" fill="${['#ffa8c5','#ffc9de','#ff8fab'][i%3]}"/>`
+  :k==='leafA'?`<path d="M0-8l2.500 3.500L7-6l-1 4.500 4 2.500-5 2 .500 4L0 4.500-5.500 7-5 3l-5-2 4-2.500L-7-6l4.500 1.500zM0 5v6" fill="${['#f08a3c','#e8590c','#ffcf70','#c92a2a'][i%4]}"/>`
+  :k==='leaf'?`<path d="M0-7q7 4 0 14Q-7 4 0-7z" fill="${['#69c779','#8ce99a','#4fae7c'][i%3]}"/>`
+  :k==='confetti'?`<rect x="-3" y="-5" width="6" height="10" rx="1.500" fill="${PAL[(i+rot)%6]}"/>`
+  :k==='heart'?`<path d="M0 6Q-9-1-6-6t6 1q3-5 6-1T0 6z" fill="${['#ff8fab','#ff6f9f','#ffa8c5'][i%3]}"/>`
+  :k==='spark'?`<circle r="${(1.800+rr()*2.200).toFixed(1)}" fill="${['#ffe27a','#fff3bf','#a5d8ff'][i%3]}" opacity=".85"/>`
+  :`<path d="M0-7l1.800 5.200L7 0l-5.200 1.800L0 7l-1.800-5.200L-7 0l5.200-1.800z" fill="#ffc94a"/>`;
+ const CNT={snow:36,petal:16,leafA:14,leaf:12,confetti:22,heart:12,spark:16,star:16};
+ let wx='';
+ if(pk==='rain')wx=[...Array(44)].map((_,i)=>`<path class="d-rn" style="animation-delay:${-(rr()*1.1).toFixed(2)}s" d="M${(-40+rr()*440).toFixed(0)} ${(rr()*110).toFixed(0)}l-4 13" stroke="#6fa3cc" stroke-width="1.800" stroke-linecap="round" opacity=".7"/>`).join('');
+ else if(pk==='star')wx=[...Array(CNT.star)].map((_,i)=>`<g class="d-tw" style="animation-delay:${(-rr()*3).toFixed(1)}s" transform="translate(${(rr()*360).toFixed(0)} ${(8+rr()*90).toFixed(0)})">${shp('star',i)}</g>`).join('');
+ else if(pk)wx=[...Array(CNT[pk]||14)].map((_,i)=>{const x=(rr()*372-6).toFixed(0),dur=(pk==='snow'?6+rr()*6:pk==='confetti'?4.500+rr()*3.500:7+rr()*6).toFixed(1);return `<g class="${pk==='spark'?'d-rs':'d-pt'}" style="--dx:${(rr()*36-18).toFixed(0)}px;animation-duration:${dur}s;animation-delay:${(-rr()*dur).toFixed(1)}s"><g transform="translate(${x} ${pk==='spark'?172:-14})">${shp(pk,i)}</g></g>`}).join('');
+ const tint=PAL[rot],tintO=(0.040+(seed%5)*0.014).toFixed(3);
+ const side=D.ex||D.ex==='quiet'?'':`<g class="d-fl" transform="translate(24 30)">${shp(['heart','star','petal','leaf'][seed%4],0)}</g><g class="d-fl d2" transform="translate(336 40)">${shp(['star','heart','leaf','petal'][(seed>>2)%4],1)}</g>`;
+ return `<svg viewBox="0 0 360 168" aria-hidden="true" style="overflow:visible"><defs>${DF.join('')}</defs>${back}${ex}<rect width="360" height="168" fill="${tint}" opacity="${tintO}"/>${side}<ellipse cx="180" cy="157" rx="52" ry="5" fill="#2b3a55" opacity=".16"/><g class="d-hd v${seed%4}${['run','jump'].includes(L[2])?' d-jp':''}">${ls}</g>${wx}</svg>`}
 /* 평소 날: 계절마다 갈 곳과 할 일 */
 const seasonOf=k=>{const m=+k.slice(5,7);return m>=3&&m<=5?'봄':m>=6&&m<=8?'여름':m>=9&&m<=11?'가을':'겨울'};
 const PLC={봄:['field','park','flower','hanok','lake','cafe','town','rail','forest','cloud','light','book'],여름:['sea','pool','camp','field','light','fun','lake','mount','cafe','space','town','room'],가을:['forest','rice','hanok','park','mount','book','camp','rail','lake','town','market','city'],겨울:['snow','room','city','cafe','market','mount','kitchen','hanok','space','book','fun','rail']};
@@ -5820,7 +5854,7 @@ const LUN={'1-1':['설날','새해 복 많이 받으세요','hanok',69,'gat','se
 const TRM={입춘:['봄이 들어섰어요','field',71,'flowers','sprout','petal'],우수:['눈이 녹아 비가 돼요','lake',72,null,'',''],경칩:['개구리가 잠에서 깨요','lake',4,null,'sprout','leaf'],춘분:['낮이 길어지기 시작해요','field',3,null,'flowers','petal'],청명:['맑고 화창한 봄날이에요','park',55,null,'flowers','petal'],곡우:['봄비가 내려 곡식이 자라요','rice',72,null,'',''],입하:['여름이 시작돼요','forest',77,null,'','leaf'],소만:['초록이 짙어져요','rice',54,'straw','sprout','leaf'],망종:['씨 뿌리기 좋은 때예요','rice',2,'straw','sprout','leaf'],하지:['낮이 가장 긴 날이에요','sea',77,null,'',''],소서:['작은 더위, 물 많이 드세요','lake',61,'straw','',''],대서:['가장 더운 때예요. 수박 어때요','pool',67,null,'',''],입추:['가을이 문을 두드려요','rice',76,null,'','leafA'],처서:['더위가 한풀 꺾여요','field',98,null,'','leafA'],백로:['아침 이슬이 맺혀요','field',5,null,'','leafA','dawn'],추분:['밤이 길어지기 시작해요','lake',82,null,'','leafA','dusk'],한로:['찬 이슬이 내려요','forest',76,'beanie','','leafA','dawn'],상강:['서리가 내려요. 따뜻하게 입어요','mount',2,'beanie','autumn','leafA'],입동:['겨울이 시작돼요','town',54,'beanie','','leafA','dusk'],소설:['첫눈이 온다는 날이에요','park',74,null,'','snow'],대설:['눈이 많이 온다는 날이에요','snow',74,null,'','snow'],동지:['팥죽 드셨어요? 밤이 가장 길어요','kitchen',65,'beanie','','snow','night'],소한:['작은 추위, 옷 따뜻하게요','city',74,null,'','snow','dusk'],대한:['큰 추위만 지나면 봄이에요','room',5,'beanie','','snow']};
 const FAM={rows:[],ok:false};
 async function famLoad(){if(mode!=='sb'||FAM.busy)return;FAM.busy=1;try{const{data,error}=await sb.from('family_days').select('id,name,md').order('md');if(!error){const c=JSON.stringify(data)!==JSON.stringify(FAM.rows);FAM.rows=data;FAM.ok=true;if(c&&['home','settings'].includes(S.view)&&!dlg.open&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))render()}}finally{FAM.busy=0}}
-function dayInfo(k){const md=k.slice(5),sn=seasonOf(k),n=Math.round((Date.UTC(2000,+md.slice(0,2)-1,+md.slice(3))-Date.UTC(2000,0,1))/864e5),kk=n+1,mk=(a,big)=>({n:a[0],m:a[1],bg:a[2],pose:a[3],hat:a[4],ex:a[5],fx:a[6]||'',t:a[7]||'day',sn,k:kk,big});
+function dayInfo(k){const md=k.slice(5),sn=seasonOf(k),n=Math.round((Date.UTC(2000,+md.slice(0,2)-1,+md.slice(3))-Date.UTC(2000,0,1))/864e5),kk=n+1,mk=(a,big)=>({n:a[0],m:a[1],bg:a[2],pose:a[3],hat:a[4],ex:a[5],fx:a[6]||'',t:a[7]||'day',sn,k:kk,dk:k,big});
  const bd=(who,m)=>({...mk([who,m,['fun','room','park','cafe','cloud'][n%5],68,'party','cake','confetti'],1)});
  const fam=FAM.rows.filter(x=>x.md===md).map(x=>x.name);if(fam.length)return bd(`${fam.join(', ')} 생일`,'태어나 줘서 고마워요. 축하해요!');
  try{let an=null;for(const e of [...eventsOn(k),...sharedOn(k)]){const lab=opt(e.category_id)?.label||'';if(lab==='생일'||/생일|생신/.test(e.title))return bd(e.title,'오늘의 주인공, 축하해요!');if(!an&&(lab==='기념일'||/기념일|돌잔치|결혼식/.test(e.title)))an=mk([e.title,'소중한 날, 축하해요','flower',70,'flowers','hearts','heart'],1)}const p=petInfo();if(petUsed()&&p.bd&&p.bd.slice(5)===md)return bd(`${p.n} 생일`,'오늘은 제 생일이에요. 간식 주세요');if(an)return an}catch(e){}
