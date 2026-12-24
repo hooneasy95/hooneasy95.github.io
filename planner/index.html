@@ -2125,7 +2125,7 @@ function mtSetStep(n,auto){
 setInterval(()=>{if(typeof S==='undefined'||S.view!=='meeting'){MT_IN=false;return}if(MT_AUTO&&document.querySelector('.mt-office'))mtSetStep(MT_STEP+1,true)},4500);
 const mtDocs=()=>(DB.doc_files||[]).filter(x=>!x.deleted_at&&x.kind==='회의실 자료').sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
 const mtReqs=()=>(DB.doc_inbox||[]).filter(x=>!x.deleted_at&&x.source==='meeting').sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
-let MT_SEL=null,MT_SIG='',MT_REFRESHING=false;
+let MT_SEL=null,MT_SIG='',MT_REFRESHING=false,MT_LAST='',MT_ERR='';
 const MT_STATUS={waiting:'접수 대기',working:'회의 중',done:'회의 끝',draft_req:'회의 중',error:'확인 필요'};
 const mtSpeeches=x=>x?.result?.meeting?.speeches||x?.result?.speeches||[];
 const mtSummary=x=>x?.result?.meeting?.summary||x?.result?.summary||'';
@@ -2143,7 +2143,8 @@ function mtLiveHTML(){
  const speeches=cur?mtSpeeches(cur):[];
  const summary=cur?mtSummary(cur):'';
  return `<div class="card"><div class="row"><h2 style="margin:0">실시간 회의</h2><span class="spacer"></span><button type="button" class="btn ghost sm" data-act="mtRefresh">새로고침</button></div>
- <p class="small muted" style="margin:.35rem 0 .6rem">주제를 보내면 회의가 실제로 등록돼요. 윌리엄이 접수하면 발언이 이 화면에 실시간으로 쌓입니다.</p>
+ <p class="small muted" style="margin:.35rem 0 .6rem">주제를 보내면 회의가 실제로 등록돼요. 윌리엄이 접수하면 발언이 이 화면에 실시간으로 쌓입니다.${MT_LAST?` · 마지막 확인 ${MT_LAST}`:''}</p>
+ ${MT_ERR?`<p class="err">실시간 확인이 막혔어요: ${esc(MT_ERR)} 새로고침을 눌러 다시 확인해 주세요.</p>`:''}
  ${reqs.length?`<div class="mt-live-list">${reqs.slice(0,12).map(x=>`<button type="button" class="mt-req ${x.id===MT_SEL?'on':''}" data-act="mtSelect" data-id="${x.id}"><span class="mt-status ${x.status}">${MT_STATUS[x.status]||x.status}</span><b>${esc(x.title||'회의 주제')}</b><small>${fmtDate((x.created_at||'').slice(0,10)||today())} · 발언 ${mtSpeeches(x).length}개</small></button>`).join('')}</div>`:'<div class="mt-empty">아직 등록된 회의가 없어요. 위에서 주제를 보내 보세요.</div>'}
  ${cur?`<h3 style="margin:.8rem 0 .2rem">${esc(cur.title||'회의 주제')}</h3><p class="small muted" style="margin:0">상태: ${MT_STATUS[cur.status]||cur.status}${cur.status==='waiting'?' · 윌리엄 접수 대기 중':cur.status==='working'?' · 발언이 쌓이는 중':''}</p>
  <div class="mt-chat">${speeches.length?speeches.map(sp=>{const m=mtSpeakerMeta(sp.speaker||sp.name);return `<div class="mt-msg"><span class="mt-ava" style="background:${m.color}">${esc(m.initial)}</span><div class="mt-bub"><b>${esc(m.name)}</b><small>${esc(sp.stage||m.title)}</small><p>${esc(sp.content||sp.text||'')}</p></div></div>`}).join(''):`<div class="mt-empty">${cur.status==='waiting'?'접수 대기 중이에요. 회의가 시작되면 첫 발언이 여기에 떠요.':'아직 발언이 없어요. 잠시만 기다려 주세요.'}</div>`}</div>
@@ -2157,22 +2158,24 @@ async function mtRefresh(force){
  try{
   const [a,b]=await Promise.all([
    sb.from('doc_inbox').select('*').eq('source','meeting').is('deleted_at',null).order('created_at',{ascending:false}).limit(30),
-   sb.from('doc_files').select('*').eq('kind','회의실 자료').is('deleted_at',null).order('created_at',{ascending:false}).limit(50)
+   sb.from('doc_files').select('id,user_id,kind,group_title,inbox_id,title,content,version,file_name,created_at,updated_at,deleted_at').eq('kind','회의실 자료').is('deleted_at',null).order('created_at',{ascending:false}).limit(50)
   ]);
   if(a.error)throw a.error;
   const others=(DB.doc_inbox||[]).filter(x=>x.source!=='meeting');
   DB.doc_inbox=[...others,...(a.data||[])];
   if(!b.error&&b.data){const od=(DB.doc_files||[]).filter(x=>x.kind!=='회의실 자료');DB.doc_files=[...od,...b.data]}
+  MT_LAST=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});MT_ERR='';
   const sig=JSON.stringify((a.data||[]).map(x=>[x.id,x.status,x.updated_at,mtSpeeches(x).length,mtSummary(x)]));
-  if(force||sig!==MT_SIG){MT_SIG=sig;const el=document.querySelector('#mtLive');if(el)el.innerHTML=mtLiveHTML();
+  const el0=document.querySelector('#mtLive');
+  if(force||sig!==MT_SIG||(el0&&!el0.textContent.trim())){MT_SIG=sig;const el=document.querySelector('#mtLive');if(el)el.innerHTML=mtLiveHTML();
    const docs=document.querySelector('#mtDocsList');if(docs)docs.innerHTML=mtDocsHTML();
    const last=mtSpeeches(mtReqs().find(x=>x.id===MT_SEL)||{})?.slice(-1)[0];
    if(last){const idx=MT_ORG.findIndex(o=>String(last.speaker||'').toLowerCase().includes(o[0].toLowerCase()));if(idx>=0){const step=MT_STEPS.findIndex(st=>st[0]===idx);if(step>=0)mtSetStep(step,true)}}
   }
- }catch(e){console.error(e);if(force)toast('회의 내용을 새로고침하지 못했어요: '+(e.message||e))}
+ }catch(e){console.error(e);MT_ERR=e.message||String(e);const el=document.querySelector('#mtLive');if(el)el.innerHTML=mtLiveHTML();if(force)toast('회의 내용을 새로고침하지 못했어요: '+(e.message||e))}
  finally{MT_REFRESHING=false}
 }
-setInterval(()=>{mtRefresh(false)},3000);
+setInterval(()=>{mtRefresh(false)},2000);
 async function mtSend(){
  const topic=document.querySelector('#mtTopic')?.value.trim()||'';
  const detail=document.querySelector('#mtDetail')?.value.trim()||'';
@@ -2188,8 +2191,8 @@ async function mtSend(){
   });
   MT_SEL=req.id;MT_SIG='';
   try{await insertRowVerified('doc_files',{kind:'회의실 자료',group_title:topic.slice(0,80),inbox_id:req.id,title:topic.slice(0,120),content:`회의 주제: ${topic}\n${detail?`\n추가 설명: ${detail}\n`:''}\n상태: 접수 대기\n\n회의 발언은 AI 회의실 실시간 화면에 쌓이고, 끝나면 이 자료에 결론이 정리돼요.`,version:1,created_at:new Date().toISOString()})}catch(e){console.warn('회의실 자료 placeholder failed',e)}
-  render();toast('회의가 등록됐어요. 발언이 실시간으로 쌓여요');
-  setTimeout(()=>document.querySelector('#mtLive')?.scrollIntoView({behavior:'smooth',block:'start'}),80);
+  S.view='meeting';render();toast('회의가 등록됐어요. 회의방으로 들어왔어요');
+  setTimeout(()=>{document.querySelector('#mtLive')?.scrollIntoView({behavior:'smooth',block:'start'});mtRefresh(true)},80);
  }catch(e){console.error(e);toast('회의를 등록하지 못했어요: '+(e.message||e));if(btn){btn.disabled=false;btn.textContent='회의 시작하기'}}
 }
 function mtDocDlg(title,content){
@@ -2206,15 +2209,15 @@ function mtDocsHTML(){
  return ds.map(d=>`<button class="dfile" data-act="docOpen" data-id="${d.id}"><span class="tag">회의실 자료</span><span class="df-t">${esc(d.title)}</span><small>${fmtDate((d.created_at||'').slice(0,10)||today())}</small></button>`).join('')||'<p class="small muted" style="margin:.5rem 0 0">아직 저장된 회의실 자료가 없어요.</p>';
 }
 function vMeeting(){
- setTimeout(()=>mtRefresh(false),60);
+ setTimeout(()=>mtRefresh(true),60);
  return `<div class="meeting"><h1 style="margin:0 0 .5rem">AI 회의실</h1>
- ${mtOffice()}
  <div class="card"><h2 style="margin:0 0 .5rem">회의 주제 보내기</h2>
  <label class="f"><input id="mtTopic" placeholder="예: 편도 수술 당일입원 vs 1박2일" autocomplete="off"></label>
  <label class="f">추가 설명 (선택)<textarea id="mtDetail" rows="3" placeholder="조건, 예산, 마감, 꼭 따져야 할 점을 적어 주세요"></textarea></label>
  <div class="row" style="margin-top:.5rem"><button type="button" class="btn pri" data-act="mtAsk">회의 시작하기</button><span class="spacer"></span><button type="button" class="btn sm" data-act="mtSave">문서함에 저장</button></div>
- <p class="small muted" style="margin:.5rem 0 0">보내면 회의가 바로 등록되고, 아래 실시간 회의 화면에서 발언을 볼 수 있어요. 복사해서 붙여 넣을 필요가 없어요.</p></div>
+ <p class="small muted" style="margin:.5rem 0 0">보내면 바로 아래 회의방에 등록되고, 발언이 실시간 채팅으로 쌓여요.</p></div>
  <div id="mtLive">${mtLiveHTML()}</div>
+ ${mtOffice()}
  <div class="card"><h2 style="margin:0 0 .5rem">조직도</h2>
  ${MT_ORG.map(([n,t,d])=>`<div class="row" style="padding:.3rem 0;border-bottom:1px solid var(--line,#eee)"><b>${esc(n)} ${esc(t)}</b><span class="spacer"></span><span class="small muted">${esc(d)}</span></div>`).join('')}
  <p class="small muted" style="margin:.6rem 0 0">회의 흐름: ${MT_FLOW}</p></div>
@@ -2559,7 +2562,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='12.3.0',CACHE_VER='lotto-planner-v12-3';
+const APP_VER='12.3.1',CACHE_VER='lotto-planner-v12-3-1';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
