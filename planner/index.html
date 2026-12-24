@@ -853,6 +853,14 @@ main{padding-top:1rem}
 .bk-line{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.6rem}
 @media(max-width:560px){.nx-shift b{font-size:1.12rem}.nx-hero{padding:1rem .95rem .9rem}}
 
+
+/* v12.3 회의실 연동·일괄 삭제·조건부 문서 제작 */
+.mt-enter{display:flex;width:100%;align-items:center;gap:.8rem;margin:0 0 .8rem;padding:1rem;border:0;border-radius:1.1rem;background:linear-gradient(135deg,#3556a8,#6d5efc);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 .7rem 1.6rem rgba(53,86,168,.28)}
+.mt-enter b{font-size:1.05rem}.mt-enter small{display:block;opacity:.88;margin-top:.15rem}.mt-enter .go{margin-left:auto;font-size:1.5rem}
+.mt-live-list{display:grid;gap:.45rem;margin:.6rem 0}.mt-req{display:flex;width:100%;align-items:center;gap:.55rem;padding:.65rem .75rem;border:1px solid var(--line);border-radius:.85rem;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.mt-req.on{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 25%,transparent)}.mt-req b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mt-status{flex:none;font-size:.74rem;font-weight:850;padding:.22rem .5rem;border-radius:2rem;background:var(--line)}.mt-status.waiting{background:#fff3bf;color:#7a5200}.mt-status.working{background:#d3f9d8;color:#1b5e20}.mt-status.done{background:#d0ebff;color:#114a7a}.mt-status.error{background:#ffe3e3;color:#8a1f1f}
+.mt-chat{display:grid;gap:.65rem;margin:.7rem 0}.mt-msg{display:flex;gap:.55rem;align-items:flex-start}.mt-ava{flex:none;width:2.35rem;height:2.35rem;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:.78rem}.mt-bub{flex:1;min-width:0;padding:.65rem .75rem;border:1px solid var(--line);border-radius:.35rem 1rem 1rem 1rem;background:var(--card)}.mt-bub b{font-size:.86rem}.mt-bub small{color:var(--sub);margin-left:.35rem}.mt-bub p{margin:.3rem 0 0;white-space:pre-wrap;line-height:1.55;font-size:.92rem}.mt-empty{padding:.9rem;border:1px dashed var(--line);border-radius:.9rem;color:var(--sub);text-align:center}
+.pickbar{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.55rem 0;padding:.6rem .7rem;border:1px solid var(--line);border-radius:.9rem;background:var(--card)}.pickbar b{margin-right:auto}.dfile.pick,.inb.pick{cursor:default}.pickchk{width:1.25rem;height:1.25rem;flex:none;accent-color:var(--acc)}.dfile .open{flex:1;min-width:0;display:flex;align-items:center;gap:.55rem;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}.inb .open{flex:1;min-width:0;display:flex;align-items:center;gap:.65rem;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}
+.docplan{display:grid;gap:.45rem;margin:.55rem 0}.planrow{display:flex;gap:.55rem;align-items:flex-start;padding:.6rem .7rem;border:1px solid var(--line);border-radius:.85rem;background:var(--card)}.planrow input{width:1.2rem;height:1.2rem;accent-color:var(--acc);flex:none;margin-top:.1rem}.planrow b{font-size:.9rem}.planrow small{display:block;color:var(--sub);line-height:1.45;margin-top:.12rem}.reqtag{font-size:.72rem;font-weight:850;padding:.16rem .45rem;border-radius:2rem;background:#ffe3e3;color:#8a1f1f}.opttag{font-size:.72rem;font-weight:850;padding:.16rem .45rem;border-radius:2rem;background:var(--line);color:var(--sub)}
 </style>
 </head>
 <body>
@@ -1303,6 +1311,27 @@ async function upsert(t,row){
  const{error}=await sb.from(t).upsert(row);if(error){toast('저장하지 못했어요: '+error.message);console.error(error)}
  return row;
 }
+async function insertRowVerified(t,row){
+ row={...row};if(!NOUPD.includes(t))row.updated_at=new Date().toISOString();
+ if(t!=='settings'&&!row.id)row.id=uid();if(user&&!row.user_id)row.user_id=user.id;
+ if(mode==='demo'){DB[t].push(row);saveLocal();return row}
+ const{data,error}=await sb.from(t).insert(row).select().single();
+ if(error)throw error;
+ const i=DB[t].findIndex(r=>r.id===data.id);if(i>=0)DB[t][i]=data;else DB[t].push(data);
+ return data;
+}
+async function softDeleteMany(t,ids,deleted=true){
+ ids=[...new Set(ids)].filter(Boolean);if(!ids.length)return 0;
+ const at=deleted?new Date().toISOString():null;
+ if(mode!=='demo'){
+  const{data,error}=await sb.from(t).update({deleted_at:at,updated_at:new Date().toISOString()}).in('id',ids).select('id');
+  if(error)throw error;
+  if(!data||data.length!==ids.length)throw new Error(`서버에서 ${data?.length||0}/${ids.length}개만 처리됐어요`);
+ }
+ for(const id of ids){const r=DB[t].find(x=>x.id===id);if(r)r.deleted_at=at}
+ if(mode==='demo')saveLocal();
+ return ids.length;
+}
 async function remove(t,id){
  DB[t]=DB[t].filter(r=>r.id!==id);
  if(mode==='demo'){saveLocal();return}
@@ -1627,14 +1656,47 @@ function parseDocText(text){
 }
 let DOCF=[];
 let DOCR=null;
+function docPlanFor(r,raw){
+ if(Array.isArray(r?.deliverables)&&r.deliverables.length)return r.deliverables.map((d,i)=>({id:d.id||('plan'+i),kind:d.kind||'기타',title:d.title||d.kind||'문서',required:!!d.required,reason:d.reason||'',evidence:d.evidence||'',attachment:d.attachment||null}));
+ const text=[raw||'',DOCINB?.text||'',r?.title||'',r?.summary||'',...(r?.tasks||[]).map(t=>t.title+' '+(t.note||''))].join('\n');
+ const lines=text.split(/\n/).map(x=>x.trim()).filter(Boolean);
+ const evidence=re=>(lines.find(l=>re.test(l))||'').slice(0,160);
+ const out=[];const add=(kind,title,required,reason,ev,attachment=null)=>{if(!out.some(x=>x.kind===kind&&x.title===title))out.push({id:'plan'+out.length,kind,title,required,reason,evidence:ev||'',attachment})};
+ for(const [i,a] of (r?.attachments||[]).entries()){
+  if(a.fillable)add(a.kind||'제출 서식',a.name||'붙임 서식',true,'붙임 서식을 채워 제출해야 하는 것으로 분석됐어요',a.plan||'',i);
+ }
+ if(/(붙임|첨부|서식|양식)[^\n]{0,80}(작성|기재|채워|제출|회신|송부)|(작성|기재|제출|회신|송부)[^\n]{0,80}(붙임|첨부|서식|양식)/.test(text)&&!out.some(x=>/서식/.test(x.kind)))
+  add('제출 서식','붙임 서식 작성·제출',true,'공문이 붙임 서식 작성·제출을 요구해요',evidence(/(붙임|서식|양식).*(제출|회신|작성)|(제출|회신|작성).*(붙임|서식|양식)/));
+ if(/(세부\s*(추진)?계획|세부계획서)[^\n]{0,60}(수립|작성|제출|보고)/.test(text))
+  add('세부 계획서','세부 계획서',true,'공문이 세부 계획 수립·제출을 요구해요',evidence(/세부\s*(추진)?계획/));
+ else if(/((추진)?계획(서)?|계획 수립)[^\n]{0,60}(수립|작성|제출|보고|마련)/.test(text))
+  add('계획 문서','계획 문서',true,'공문이 계획 수립·제출을 요구해요',evidence(/계획/));
+ if(/(실적|결과|현황|추진 상황)[^\n]{0,60}(보고|제출|회신)|보고서[^\n]{0,40}(제출|작성)/.test(text))
+  add('1장 보고서','보고 문서',true,'공문이 실적·결과 보고를 요구해요',evidence(/(실적|결과|현황|보고서)/));
+ if(/(알림|공지|안내문|홍보문)[^\n]{0,60}(작성|게시|전파|배포|발송|안내)|(일선|각 소방서|전 직원)[^\n]{0,60}(알리|공지|전파|안내)/.test(text))
+  add('알림 문서','알림 문서',true,'공문이 알림·공지 전파를 요구해요',evidence(/(알림|공지|안내|전파)/));
+ if(!out.length){
+  add('계획 문서','계획 문서',false,'공문에 문서 제작·제출 요구가 확인되지 않아 기본으로는 만들지 않아요','');
+  add('1장 보고서','1장 보고서',false,'필요할 때만 선택해서 만들어요','');
+ }else{
+  for(const [kind,title] of [['계획 문서','계획 문서'],['1장 보고서','1장 보고서'],['세부 계획서','세부 계획서'],['알림 문서','알림 문서']])
+   if(!out.some(x=>x.kind===kind))add(kind,title,false,'공문 조건에 직접 해당하지 않아 기본으로는 만들지 않아요','');
+ }
+ return out;
+}
+function selectedDocPlan(){
+ return [...body.querySelectorAll('[data-plan]')].map(el=>{const d=(DOCR?._plan||[])[+el.dataset.plan];return d?{...d,selected:el.checked}:null}).filter(Boolean);
+}
 function docShow(r,src,raw,notes){
- DOCR=r;const pr=[[1,'높음'],[2,'보통'],[3,'낮음']];
+ DOCR=r;r._plan=docPlanFor(r,raw);const pr=[[1,'높음'],[2,'보통'],[3,'낮음']];
  $('#docOut').innerHTML=`<div class="docres"><div class="dr-head"><span class="tag">${esc(src)}</span>${r.deadline?`<span class="dr-dl">마감 ${fmtDate(r.deadline)}${r.deadline_time?' '+esc(r.deadline_time):''} · ${ddayLab(r.deadline)}</span>`:''}</div>
  <h3>${esc(r.title||'제목 없음')}</h3><p class="small muted" style="margin:.1rem 0 .5rem">${[r.sender,r.doc_no].filter(Boolean).map(esc).join(' · ')}</p><p style="margin:0 0 .7rem">${esc(r.summary||'')}</p>
  <p class="dr-cap">해야 할 일 <small>체크한 것만 업무에 넣어요</small></p>
  ${(r.tasks||[]).map((t,i)=>`<div class="dr-row"><input type="checkbox" class="chk" data-dt="${i}" checked><input class="dr-in" data-dtt="${i}" value="${esc(t.title)}"><input type="date" data-dtd="${i}" value="${esc(/^\d{4}-\d\d-\d\d$/.test(t.due)?t.due:'')}"><select data-dtp="${i}">${pr.map(([v,l])=>`<option value="${v}" ${+t.priority===v?'selected':''}>${l}</option>`).join('')}</select>${t.note?`<small class="dr-note">${esc(t.note)}</small>`:''}</div>`).join('')||'<p class="small muted">뽑은 할 일이 없어요</p>'}
  ${(r.events||[]).length?`<p class="dr-cap">일정</p>${r.events.map((e,i)=>`<div class="dr-row"><input type="checkbox" class="chk" data-de="${i}" checked><span class="dr-ev"><b>${esc(e.title)}</b> · ${/^\d{4}-\d\d-\d\d$/.test(e.date)?fmtDate(e.date):esc(e.date)} ${esc(e.time||'')}${e.place?' · '+esc(e.place):''}</span></div>`).join('')}`:''}
- ${(r.attachments||[]).length?`<p class="dr-cap">붙임 파일 <small>서식은 어떻게 채울지 먼저 여쭤보고 써요</small></p>${r.attachments.map(attCard).join('')}`:''}
+ <p class="dr-cap">문서 제작 계획 <small>공문 조건에 맞는 것만 기본 선택돼요. 선택한 것만 만들어요</small></p>
+ <div class="docplan">${r._plan.map((d,i)=>`<label class="planrow"><input type="checkbox" data-plan="${i}" ${d.required?'checked':''}><span><b>${esc(d.title)}</b> <span class="${d.required?'reqtag':'opttag'}">${d.required?'공문 요구':'선택'}</span><small>${esc(d.kind)} · ${esc(d.reason)}${d.evidence?`<br>근거: ${esc(d.evidence)}`:''}</small></span></label>`).join('')}</div>
+ ${(r.attachments||[]).length?`<p class="dr-cap">붙임 파일 <small>위 제작 계획에서 선택한 서식만 초안을 써요</small></p>${r.attachments.map(attCard).join('')}`:''}
  ${(notes||[]).length?`<div class="dr-notes">${notes.map(n=>`<p>${n.startsWith('읽은 글자')?'📄':'⚠️'} ${esc(n)}</p>`).join('')}</div>`:''}
  ${raw?`<details class="small" style="margin-top:.5rem"><summary>읽은 글자 보기</summary><pre class="dr-raw">${esc(raw.slice(0,3000))}</pre></details>`:''}
  <div class="row" style="margin-top:.7rem"><span class="spacer"></span><button type="button" class="btn pri" id="docSave">선택한 것 업무로 넣기</button></div></div>`;
@@ -1646,7 +1708,7 @@ async function docSave(){
   await upsert('tasks',{title,due_date:body.querySelector(`[data-dtd="${i}"]`).value||null,due_time:(r.deadline_time&&r.deadline===body.querySelector(`[data-dtd="${i}"]`).value)?r.deadline_time:null,priority:+body.querySelector(`[data-dtp="${i}"]`).value||2,stage:t.stage==='draft'||t.stage==='review'?t.stage:null,memo:memo+(t.note?`\n메모: ${t.note}`:''),area:'work',sort:DB.tasks.length,important:+body.querySelector(`[data-dtp="${i}"]`).value===1,urgent:false,reminders:[]});n++}
  for(const [i,e] of (r.events||[]).entries()){if(!body.querySelector(`[data-de="${i}"]`)?.checked||!/^\d{4}-\d\d-\d\d$/.test(e.date))continue;const tm=/^\d\d:\d\d$/.test(e.time)?e.time:null;const s=new Date(`${e.date}T${tm||'09:00'}`);
   await upsert('events',{title:e.title,start_at:s.toISOString(),end_at:new Date(s.getTime()+36e5*(tm?1:0)).toISOString(),all_day:!tm,place:e.place||null,memo,reminders:tm?[60]:[],area:'work'});n++}
- if(DOCINB&&n){const x=DB.doc_inbox.find(z=>z.id===DOCINB.id);if(x)await upsert('doc_inbox',{...x,result:{...x.result,saved_at:new Date().toISOString()}})}DOCINB=null;
+ if(DOCINB){const x=DB.doc_inbox.find(z=>z.id===DOCINB.id);if(x)await upsert('doc_inbox',{...x,answers:{...(x.answers||{}),doc_plan:selectedDocPlan(),doc_policy:'conditional-v1'},result:{...x.result,deliverables:selectedDocPlan(),saved_at:new Date().toISOString()}})}DOCINB=null;
  dlg.close();render();toast(n?`업무에 ${n}개 넣었어요`:'넣은 항목이 없어요');if(n)celebrate&&celebrate();
 }
 /* ================= v11: 공문 파일 끌어다 놓기 · ZIP 풀기 · HWPX/DOCX 글자 읽기 · 붙임 서식 초안 ================= */
@@ -1772,6 +1834,7 @@ function attCard(a,i){
 }
 async function attDraft(i){
  const a=DOCR?.attachments?.[i],box=body.querySelector(`[data-att="${i}"]`);if(!a||!box)return;const out=box.querySelector('.att-out');
+ const plan=selectedDocPlan();if(plan.length&&!plan.some(d=>d.selected&&(d.attachment===i||d.title===a.name))){out.innerHTML='<p class="small muted">위 문서 제작 계획에서 이 서식을 선택해야 초안을 만들어요.</p>';toast('제작 계획에서 먼저 선택해 주세요');return}
  if(!aiReady()){if(DOCINB)return attRequest(i,box);out.innerHTML='<p class="small muted">받은 공문함에 넣으면 Claude 대화창에서 이 서식 초안을 써 드려요.</p>';return}
  const it=DOCITEMS.find(x=>x.name===a.name)||DOCITEMS.find(x=>!isMain(x.name)&&a.name&&x.name.includes(a.name.slice(0,8)));
  const qs=[...box.querySelectorAll('[data-attq]')].map((el,j)=>el.value.trim()?`${(a.questions||[])[j]}: ${el.value.trim()}`:'').filter(Boolean),ex=box.querySelector('[data-attx]').value.trim();if(ex)qs.push('추가: '+ex);
@@ -1824,15 +1887,34 @@ async function inboxPut(list){
   let path=null;if(mode==='sb'&&it.blob){say(`원본 보관 중 · ${it.name}`);const ext=(extOf(it.name)||'bin').replace(/[^a-z0-9]/g,'').slice(0,5);path=`${uid}/${stamp}/${k}.${ext}`;if(it.blob.size>50*1024*1024){path=null;notes.push(`${it.name}: 원본이 50MB를 넘어 보관하지 못했어요 (글자는 저장했어요)`)}else{const{error}=await sb.storage.from('docinbox').upload(path,it.blob,{contentType:it.blob.type||mimeOf(it.name),upsert:true});if(error){path=null;notes.push(`${it.name}: 원본을 보관하지 못했어요 (${error.message||error})`)}}}
   files.push({name:it.name,kind:it.kind,path,chars:t?t.length:0,main:isMain(it.name)})}
  const title=(text.match(/^\s*제\s*목\s*[:：]?\s*(.{4,})$/m)||[])[1]?.trim().slice(0,80)||items[0].name.replace(/\.[^.]+$/,'');
- const row=await upsert('doc_inbox',{title,files,text:text.slice(0,3000000),status:'waiting',note:notes.join('\n')||null,source:'app'});
+ const row=await upsert('doc_inbox',{title,files,text:text.slice(0,3000000),status:'waiting',note:notes.join('\n')||null,source:'app',answers:{doc_policy:'conditional-v1'}});
  if(dlg.open)dlg.close();render();toast('받은 공문함에 넣었어요. Claude 대화창에서 「공문 처리해 줘」라고 하면 분석해요');
  return row;
 }
+let INB_PICK=false,INB_SEL=new Set(),DOC_PICK=false,DOC_SEL=new Set();
+async function bulkDelete(table,ids,label){
+ ids=[...ids];if(!ids.length){toast('지울 항목을 먼저 골라 주세요');return false}
+ if(!confirm(`${label} ${ids.length}개를 한 번에 지울까요? 지운 뒤 되돌리기를 눌러 복원할 수 있어요.`))return false;
+ try{
+  await softDeleteMany(table,ids,true);
+  if(table==='doc_files')DOC_SEL.clear();else INB_SEL.clear();
+  render();
+  toast(`${label} ${ids.length}개를 지웠어요`,async()=>{try{await softDeleteMany(table,ids,false);render();toast('되돌렸어요')}catch(e){toast('되돌리지 못했어요: '+(e.message||e))}});
+  return true;
+ }catch(e){console.error(e);toast('지우지 못했어요: '+(e.message||e));render();return false}
+}
+function pickBarHTML(kind,total,selected){
+ const isDoc=kind==='doc';
+ return `<div class="pickbar"><b>${selected}개 선택</b><button class="btn sm" data-act="${isDoc?'docPickAll':'inbPickAll'}">${selected===total&&total?'선택 해제':'전체 선택'}</button><button class="btn sm danger" data-act="${isDoc?'docPickDel':'inbPickDel'}" ${selected?'':'disabled'}>선택한 것 지우기</button><button class="btn ghost sm" data-act="${isDoc?'docPick':'inbPick'}">취소</button></div>`;
+}
 function inbRow(x){const[st,sd]=INB_ST[x.status]||INB_ST.waiting;const n=(x.result?.tasks||[]).length,a=(x.result?.attachments||[]).filter(z=>z.fillable).length;
- return `<button class="inb ${x.status}" data-act="inbOpen" data-id="${x.id}"><span class="inb-st">${st}</span><span class="inb-t"><b>${esc(x.title||'제목 없음')}</b><small>${fmtDate((x.created_at||'').slice(0,10)||today())} · 파일 ${(x.files||[]).length}개${x.status==='done'?` · 할 일 ${n}개${a?` · 서식 ${a}개`:''}`:` · ${sd}`}${x.result?.deadline?` · 마감 ${fmtDate(x.result.deadline)}`:''}</small></span><span class="inb-go">›</span></button>`}
+ const inner=`<span class="inb-st">${st}</span><span class="inb-t"><b>${esc(x.title||'제목 없음')}</b><small>${fmtDate((x.created_at||'').slice(0,10)||today())} · 파일 ${(x.files||[]).length}개${x.status==='done'?` · 할 일 ${n}개${a?` · 서식 ${a}개`:''}`:` · ${sd}`}${x.result?.deadline?` · 마감 ${fmtDate(x.result.deadline)}`:''}</small></span><span class="inb-go">›</span>`;
+ if(INB_PICK)return `<div class="inb pick ${x.status}"><input class="pickchk" type="checkbox" data-inbpick="${x.id}" ${INB_SEL.has(x.id)?'checked':''} aria-label="선택"><button class="open" data-act="inbOpen" data-id="${x.id}">${inner}</button></div>`;
+ return `<button class="inb ${x.status}" data-act="inbOpen" data-id="${x.id}">${inner}</button>`}
 function vInbox(){
- const L2=(DB.doc_inbox||[]).filter(x=>!x.deleted_at).sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));const wait=L2.filter(x=>x.status==='waiting'||x.status==='draft_req').length;
- return `<div class="inbox"><div class="row"><h1 style="margin:0">받은 공문함</h1><span class="spacer"></span><button class="btn pri sm" data-act="docAI">+ 공문 넣기</button></div>
+ const L2=(DB.doc_inbox||[]).filter(x=>!x.deleted_at&&x.source!=='meeting').sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));const wait=L2.filter(x=>x.status==='waiting'||x.status==='draft_req').length;
+ return `<div class="inbox"><div class="row"><h1 style="margin:0">받은 공문함</h1><span class="spacer"></span><button class="btn sm" data-act="inbPick">${INB_PICK?'선택 취소':'선택 삭제'}</button><button class="btn pri sm" data-act="docAI">+ 공문 넣기</button></div>
+ ${INB_PICK?pickBarHTML('inb',L2.length,INB_SEL.size):''}
  <div class="inb-how"><div><b>1</b><span>여기(PC는 끌어다 놓기)에 공문·붙임·ZIP을 넣어요</span></div><div><b>2</b><span>Claude 대화창(Claude Duet이나 claude.ai)에 <em>「${INB_PHRASE}」</em>라고 말해요</span><button class="btn sm" data-act="inbCopy">문구 복사</button></div><div><b>3</b><span>결과가 여기 뜨면 확인하고 체크한 것만 업무·일정에 넣어요</span></div></div>
  ${wait?`<p class="inb-wait">⏳ Claude를 기다리는 공문 ${wait}건</p>`:''}
  <div class="card" style="padding:.4rem .9rem">${L2.map(inbRow).join('')||`<p class="small muted" style="margin:.8rem 0">아직 받은 공문이 없어요. 공문 파일을 이 화면에 끌어다 놓아 보세요.</p>`}</div>
@@ -1847,7 +1929,7 @@ function inbOpen(id){const x=(DB.doc_inbox||[]).find(z=>z.id===id);if(!x)return;
  <div id="docOut">${x.result?'':`<p class="small" style="margin:.8rem 0">Claude 대화창에 <b>「${INB_PHRASE}」</b>라고 말하면 분석해요.</p>`}</div>
  <div class="row" style="margin-top:.6rem"><button type="button" class="btn ghost sm danger" id="inbDel">지우기</button>${aiReady()&&x.status==='waiting'?`<button type="button" class="btn sm" id="inbApi">지금 API로 분석</button>`:''}<span class="spacer"></span><button class="btn sm" value="cancel">닫기</button></div>`,async()=>false);
  if(x.result){DOCITEMS=(x.files||[]).map(f=>({name:f.name,kind:'text',text:''}));docShow(x.result,x.source==='chat'?'Claude 대화창에서 분석':'Claude 분석',null,[])}
- body.querySelector('#inbDel').onclick=async()=>{if(!confirm('이 공문을 받은 공문함에서 지울까요? 이미 업무에 넣은 할 일은 그대로 남아요'))return;await upsert('doc_inbox',{...x,deleted_at:new Date().toISOString()});dlg.close();render();toast('지웠어요')};
+ body.querySelector('#inbDel').onclick=async()=>{if(!confirm('이 공문을 받은 공문함에서 지울까요? 이미 업무에 넣은 할 일은 그대로 남아요'))return;try{await softDeleteMany('doc_inbox',[x.id],true);dlg.close();render();toast('지웠어요',async()=>{await softDeleteMany('doc_inbox',[x.id],false);render()})}catch(e){toast('지우지 못했어요: '+(e.message||e))}};
  body.querySelector('#inbApi')?.addEventListener('click',async()=>{const out=$('#docOut');out.innerHTML='<div class="aiwait"><span>Claude가 읽고 있어요</span><i class="dots"><b></b><b></b><b></b></i></div>';const r=await aiCall({action:'doc',files:[{name:x.title||'공문',type:'text/plain',data:(x.text||'').slice(0,120000)}],today:today()});if(!r.data){out.innerHTML=`<p class="err">${esc(aiErrMsg(r.error))}</p>`;return}await upsert('doc_inbox',{...x,status:'done',result:r.data});DOCINB=DB.doc_inbox.find(z=>z.id===x.id);docShow(r.data,'Claude 분석(API)',null,[])});
  body.querySelectorAll('[data-inbdl]').forEach(b=>b.onclick=async()=>{const f=x.files[+b.dataset.inbdl];if(mode!=='sb'){toast('체험 모드에서는 원본을 보관하지 않아요');return}const{data,error}=await sb.storage.from('docinbox').createSignedUrl(f.path,120);if(error){toast('원본을 열지 못했어요');return}window.open(data.signedUrl,'_blank')});
 }
@@ -1855,7 +1937,7 @@ function inbOpen(id){const x=(DB.doc_inbox||[]).find(z=>z.id===id);if(!x)return;
 const RULE_DEFAULT=`· 문서 틀: 「250205_기준보고서_서식수정_최종」 양식 (제목 HY헤드라인M, 본문 휴먼명조 15pt, Ⅰ 장 상자, ● - · 글머리)
 · 참고 서식: 「명품보고서_각종서식모음」, 「문서작성 시 불필요한 시간을 줄이는 서식모음」
 · 파일 이름: YYMMDD 제목 V1 (예: 261219 제목 V1), 고칠 때마다 V2, V3
-· 공문서를 새로 만들 때: 계획 문서 · 1장 보고서 · 세부 계획서 · 일선 소방서 알림 문서 4종
+· 문서 제작은 공문 조건에 맞춰 필요한 것만: 제출·회신 서식이 요구되면 그 서식만, 계획 수립이 요구되면 계획 문서만, 실적·결과 보고가 요구되면 보고 문서만, 알림·공지 전파가 요구되면 알림 문서만 만든다. 조건이 없으면 문서를 만들지 않고 할 일·일정만 정리한다. 여러 종류를 기본값으로 한꺼번에 만들지 않는다
 · 회신·제출 서식: 받은 양식 그대로 채우고, 모르는 칸은 [  ]로 비워 두기
 · 애매한 것만 물어보고, 나머지는 이 기준대로 쓰기`;
 const writeRule=()=>prefs().writeRule||RULE_DEFAULT;
@@ -1869,10 +1951,11 @@ function vDocs(){
  const L2=(DB.doc_files||[]).filter(x=>!x.deleted_at&&(DOCK==='all'||x.kind===DOCK));const inb=Object.fromEntries((DB.doc_inbox||[]).map(x=>[x.id,x]));
  const groups={};for(const d of L2){const k=d.inbox_id||('g:'+(d.group_title||'따로 만든 문서'));(groups[k]=groups[k]||[]).push(d)}
  const gs=Object.entries(groups).sort((a,b)=>Math.max(...b[1].map(x=>+new Date(x.created_at||0)))-Math.max(...a[1].map(x=>+new Date(x.created_at||0))));
- return `<div class="docs"><div class="row"><h1 style="margin:0">문서함</h1><span class="spacer"></span><button class="btn pri sm" data-act="mtDocNew">+ 회의실 자료 넣기</button></div><p class="small muted" style="margin:.4rem 0 .6rem">Claude가 만든 문서가 공문별로 묶여 들어와요. AI 회의실 결과는 「회의실 자료」로 따로 저장돼요. 「한글」 표시가 있는 건 한글 파일로 미리 보고 받을 수 있어요.</p>
+ return `<div class="docs"><div class="row"><h1 style="margin:0">문서함</h1><span class="spacer"></span><button class="btn sm" data-act="docPick">${DOC_PICK?'선택 취소':'선택 삭제'}</button><button class="btn pri sm" data-act="mtDocNew">+ 회의실 자료 넣기</button></div>
+ ${DOC_PICK?pickBarHTML('doc',L2.length,DOC_SEL.size):''}<p class="small muted" style="margin:.4rem 0 .6rem">Claude가 만든 문서가 공문별로 묶여 들어와요. AI 회의실 결과는 「회의실 자료」로 따로 저장돼요. 「한글」 표시가 있는 건 한글 파일로 미리 보고 받을 수 있어요.</p>
  <div class="chips">${['all',...DOC_KINDS].map(k=>`<button class="chip ${DOCK===k?'on':''}" data-act="docK" data-v="${k}">${k==='all'?'전체':k}</button>`).join('')}</div>
- ${gs.map(([k,ds])=>{const ib=inb[k];return `<div class="card dgrp"><div class="dg-h"><b>📁 ${esc(ib?.title||ds[0].group_title||'따로 만든 문서')}</b>${ib?`<button class="btn ghost sm" data-act="inbOpen" data-id="${ib.id}">공문 보기</button>`:''}</div>
-  ${ds.sort((a,b)=>DOC_KINDS.indexOf(a.kind)-DOC_KINDS.indexOf(b.kind)).map(d=>`<button class="dfile" data-act="docOpen" data-id="${d.id}"><span class="tag">${esc(d.kind)}</span><span class="df-t">${esc(d.title)}</span>${d.file_b64?'<span class="tag hw">한글</span>':''}<small>V${d.version||1}</small></button>`).join('')}</div>`}).join('')||`<div class="card"><p class="small muted" style="margin:.4rem 0">아직 만든 문서가 없어요. 받은 공문함에 공문을 넣고 Claude 대화창에서 「공문 처리해 줘」라고 해 보세요.</p></div>`}</div>`}
+ ${gs.map(([k,ds])=>{const ib=inb[k];const allSel=ds.every(d=>DOC_SEL.has(d.id));return `<div class="card dgrp"><div class="dg-h">${DOC_PICK?`<input class="pickchk" type="checkbox" data-docgroup="${esc(k)}" ${allSel?'checked':''} aria-label="묶음 전체 선택">`:''}<b>📁 ${esc(ib?.title||ds[0].group_title||'따로 만든 문서')}</b>${ib?`<button class="btn ghost sm" data-act="inbOpen" data-id="${ib.id}">공문 보기</button>`:''}</div>
+  ${ds.sort((a,b)=>DOC_KINDS.indexOf(a.kind)-DOC_KINDS.indexOf(b.kind)).map(d=>{const inner=`<span class="tag">${esc(d.kind)}</span><span class="df-t">${esc(d.title)}</span>${d.file_b64?'<span class="tag hw">한글</span>':''}<small>V${d.version||1}</small>`;return DOC_PICK?`<div class="dfile pick"><input class="pickchk" type="checkbox" data-docpick="${d.id}" ${DOC_SEL.has(d.id)?'checked':''} aria-label="선택"><button class="open" data-act="docOpen" data-id="${d.id}">${inner}</button></div>`:`<button class="dfile" data-act="docOpen" data-id="${d.id}">${inner}</button>`}).join('')}</div>`}).join('')||`<div class="card"><p class="small muted" style="margin:.4rem 0">아직 만든 문서가 없어요. 받은 공문함에 공문을 넣고 Claude 대화창에서 「공문 처리해 줘」라고 해 보세요.</p></div>`}</div>`}
 function docOpen(id){const d=(DB.doc_files||[]).find(x=>x.id===id);if(!d)return;
  const fn=d.file_name||(d.title+'.hwpx');const hasF=!!d.file_b64;
  openDlg(`<h2>${esc(d.title)}</h2><p class="small muted" style="margin-top:0">${esc(d.kind)} · V${d.version||1} · ${fmtDate((d.created_at||'').slice(0,10)||today())}</p>
@@ -1886,7 +1969,7 @@ function docOpen(id){const d=(DB.doc_files||[]).find(x=>x.id===id);if(!d)return;
  body.querySelector('#dfCp').onclick=async()=>{try{await navigator.clipboard.writeText(body.querySelector('#dfTxt').value);toast('복사했어요')}catch(e){toast('복사하지 못했어요')}};
  if(hasF){body.querySelector('#dfHw').onclick=()=>docFileDl(d);body.querySelector('#dfPv').onclick=()=>docPreview(d)}
  else if(body.querySelector('#dfAsk'))body.querySelector('#dfAsk').onclick=async()=>{try{await navigator.clipboard.writeText('문서함 한글 파일로 만들어 줘');toast('복사했어요. Claude 대화창에 붙여 넣으세요')}catch(e){toast('문서함 한글 파일로 만들어 줘')}};
- body.querySelector('#dfDel').onclick=async()=>{if(!confirm('이 문서를 문서함에서 지울까요?'))return;await upsert('doc_files',{...d,deleted_at:new Date().toISOString()});dlg.close();render()};
+ body.querySelector('#dfDel').onclick=async()=>{if(!confirm('이 문서를 문서함에서 지울까요?'))return;try{await softDeleteMany('doc_files',[d.id],true);dlg.close();render();toast('지웠어요',async()=>{await softDeleteMany('doc_files',[d.id],false);render()})}catch(e){toast('지우지 못했어요: '+(e.message||e))}};
 }
 function b64bytes(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
 function docFileDl(d){const fn=d.file_name||(d.title+'.hwpx');const u=URL.createObjectURL(new Blob([b64bytes(d.file_b64)],{type:'application/hwp+zip'}));const l=document.createElement('a');l.href=u;l.download=fn;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('한글 파일을 내려받았어요')}
@@ -1901,6 +1984,7 @@ async function docPreview(d){const pg=await docPages(d);const fn=d.file_name||(d
  w.querySelector('[data-pv=x]').onclick=end;w.querySelector('[data-pv=dl]').onclick=()=>docFileDl(d);w.addEventListener('cancel',e=>{e.preventDefault();end()});w.showModal()}
 /* API 없이: 초안 요청을 받은 공문함에 남기기 */
 async function attRequest(i,box){const a=DOCR.attachments[i];const req={...(DOCINB.answers||{})};
+ req.doc_plan=selectedDocPlan();req.doc_policy='conditional-v1';
  req[i]={name:a.name,plan:box.querySelector('.att-plan').value,answers:[...box.querySelectorAll('[data-attq]')].map((el,j)=>({q:(a.questions||[])[j],a:el.value.trim()})),extra:box.querySelector('[data-attx]').value.trim(),styles:[...box.querySelectorAll('[data-atts]:checked')].map(x=>x.value)};
  await upsert('doc_inbox',{...DOCINB,answers:req,status:'draft_req'});DOCINB=DB.doc_inbox.find(z=>z.id===DOCINB.id);
  box.querySelector('.att-out').innerHTML=`<p class="ok-note">초안 요청을 남겼어요. Claude가 「작성 기준」대로 써서 문서함에 넣어요. 바로 받으려면 Claude 대화창에 「공문 처리해 줘」라고 하세요.</p>`}
@@ -2040,6 +2124,74 @@ function mtSetStep(n,auto){
 }
 setInterval(()=>{if(typeof S==='undefined'||S.view!=='meeting'){MT_IN=false;return}if(MT_AUTO&&document.querySelector('.mt-office'))mtSetStep(MT_STEP+1,true)},4500);
 const mtDocs=()=>(DB.doc_files||[]).filter(x=>!x.deleted_at&&x.kind==='회의실 자료').sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
+const mtReqs=()=>(DB.doc_inbox||[]).filter(x=>!x.deleted_at&&x.source==='meeting').sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
+let MT_SEL=null,MT_SIG='',MT_REFRESHING=false;
+const MT_STATUS={waiting:'접수 대기',working:'회의 중',done:'회의 끝',draft_req:'회의 중',error:'확인 필요'};
+const mtSpeeches=x=>x?.result?.meeting?.speeches||x?.result?.speeches||[];
+const mtSummary=x=>x?.result?.meeting?.summary||x?.result?.summary||'';
+function mtSpeakerMeta(name){
+ const key=String(name||'').toLowerCase();
+ const map={william:0,'윌리엄':0,gemini:1,chatgpt:2,antigravity:3,pickle:4,'피클':4,'뚜비':4,claude:5,system:-1};
+ const i=map[key]??MT_ORG.findIndex(o=>key.includes(o[0].toLowerCase()));
+ if(i<0)return{name:name||'시스템',title:'안내',color:'#868e96',initial:'!'}
+ const o=MT_ORG[i];return{name:o[0],title:o[1]+' · '+o[2],color:o[3],initial:o[0].slice(0,1)};
+}
+function mtLiveHTML(){
+ const reqs=mtReqs();
+ if(!MT_SEL||!reqs.some(x=>x.id===MT_SEL))MT_SEL=reqs[0]?.id||null;
+ const cur=reqs.find(x=>x.id===MT_SEL)||null;
+ const speeches=cur?mtSpeeches(cur):[];
+ const summary=cur?mtSummary(cur):'';
+ return `<div class="card"><div class="row"><h2 style="margin:0">실시간 회의</h2><span class="spacer"></span><button type="button" class="btn ghost sm" data-act="mtRefresh">새로고침</button></div>
+ <p class="small muted" style="margin:.35rem 0 .6rem">주제를 보내면 회의가 실제로 등록돼요. 윌리엄이 접수하면 발언이 이 화면에 실시간으로 쌓입니다.</p>
+ ${reqs.length?`<div class="mt-live-list">${reqs.slice(0,12).map(x=>`<button type="button" class="mt-req ${x.id===MT_SEL?'on':''}" data-act="mtSelect" data-id="${x.id}"><span class="mt-status ${x.status}">${MT_STATUS[x.status]||x.status}</span><b>${esc(x.title||'회의 주제')}</b><small>${fmtDate((x.created_at||'').slice(0,10)||today())} · 발언 ${mtSpeeches(x).length}개</small></button>`).join('')}</div>`:'<div class="mt-empty">아직 등록된 회의가 없어요. 위에서 주제를 보내 보세요.</div>'}
+ ${cur?`<h3 style="margin:.8rem 0 .2rem">${esc(cur.title||'회의 주제')}</h3><p class="small muted" style="margin:0">상태: ${MT_STATUS[cur.status]||cur.status}${cur.status==='waiting'?' · 윌리엄 접수 대기 중':cur.status==='working'?' · 발언이 쌓이는 중':''}</p>
+ <div class="mt-chat">${speeches.length?speeches.map(sp=>{const m=mtSpeakerMeta(sp.speaker||sp.name);return `<div class="mt-msg"><span class="mt-ava" style="background:${m.color}">${esc(m.initial)}</span><div class="mt-bub"><b>${esc(m.name)}</b><small>${esc(sp.stage||m.title)}</small><p>${esc(sp.content||sp.text||'')}</p></div></div>`}).join(''):`<div class="mt-empty">${cur.status==='waiting'?'접수 대기 중이에요. 회의가 시작되면 첫 발언이 여기에 떠요.':'아직 발언이 없어요. 잠시만 기다려 주세요.'}</div>`}</div>
+ ${summary?`<div class="dr-notes"><b>회의 요약</b><p style="white-space:pre-wrap">${esc(summary)}</p></div>`:''}`:''}
+ </div>`;
+}
+async function mtRefresh(force){
+ if(MT_REFRESHING||typeof S==='undefined'||S.view!=='meeting')return;
+ if(mode!=='sb'){const el=document.querySelector('#mtLive');if(el&&force)el.innerHTML=mtLiveHTML();return}
+ MT_REFRESHING=true;
+ try{
+  const [a,b]=await Promise.all([
+   sb.from('doc_inbox').select('*').eq('source','meeting').is('deleted_at',null).order('created_at',{ascending:false}).limit(30),
+   sb.from('doc_files').select('*').eq('kind','회의실 자료').is('deleted_at',null).order('created_at',{ascending:false}).limit(50)
+  ]);
+  if(a.error)throw a.error;
+  const others=(DB.doc_inbox||[]).filter(x=>x.source!=='meeting');
+  DB.doc_inbox=[...others,...(a.data||[])];
+  if(!b.error&&b.data){const od=(DB.doc_files||[]).filter(x=>x.kind!=='회의실 자료');DB.doc_files=[...od,...b.data]}
+  const sig=JSON.stringify((a.data||[]).map(x=>[x.id,x.status,x.updated_at,mtSpeeches(x).length,mtSummary(x)]));
+  if(force||sig!==MT_SIG){MT_SIG=sig;const el=document.querySelector('#mtLive');if(el)el.innerHTML=mtLiveHTML();
+   const docs=document.querySelector('#mtDocsList');if(docs)docs.innerHTML=mtDocsHTML();
+   const last=mtSpeeches(mtReqs().find(x=>x.id===MT_SEL)||{})?.slice(-1)[0];
+   if(last){const idx=MT_ORG.findIndex(o=>String(last.speaker||'').toLowerCase().includes(o[0].toLowerCase()));if(idx>=0){const step=MT_STEPS.findIndex(st=>st[0]===idx);if(step>=0)mtSetStep(step,true)}}
+  }
+ }catch(e){console.error(e);if(force)toast('회의 내용을 새로고침하지 못했어요: '+(e.message||e))}
+ finally{MT_REFRESHING=false}
+}
+setInterval(()=>{mtRefresh(false)},3000);
+async function mtSend(){
+ const topic=document.querySelector('#mtTopic')?.value.trim()||'';
+ const detail=document.querySelector('#mtDetail')?.value.trim()||'';
+ if(!topic){toast('회의 주제를 먼저 적어 주세요');document.querySelector('#mtTopic')?.focus();return}
+ const btn=document.querySelector('[data-act="mtAsk"]');if(btn){btn.disabled=true;btn.textContent='회의 등록 중…'}
+ try{
+  const req=await insertRowVerified('doc_inbox',{
+   title:topic.slice(0,120),files:[],source:'meeting',status:'waiting',
+   text:`[AI 회의실 주제]\n${topic}${detail?`\n\n[추가 설명]\n${detail}`:''}\n\n[회의 방식]\n윌리엄 정리 → Gemini 1차 주장 → ChatGPT 검토 → Antigravity 실행설계 → 피클 생활실행 → 서로 반박·질문 → Claude 핵심 검증·최종안 → 윌리엄 결론·배정. 아부 없이 솔직하고 직설적으로, 사용자를 위한 충신처럼 조언할 것.`,
+   note:'로또 플래너 AI 회의실에서 등록된 회의 요청',
+   answers:{meeting:{topic,detail,requested_at:new Date().toISOString()}},
+   result:{meeting:{status:'waiting',speeches:[],summary:''}}
+  });
+  MT_SEL=req.id;MT_SIG='';
+  try{await insertRowVerified('doc_files',{kind:'회의실 자료',group_title:topic.slice(0,80),inbox_id:req.id,title:topic.slice(0,120),content:`회의 주제: ${topic}\n${detail?`\n추가 설명: ${detail}\n`:''}\n상태: 접수 대기\n\n회의 발언은 AI 회의실 실시간 화면에 쌓이고, 끝나면 이 자료에 결론이 정리돼요.`,version:1,created_at:new Date().toISOString()})}catch(e){console.warn('회의실 자료 placeholder failed',e)}
+  render();toast('회의가 등록됐어요. 발언이 실시간으로 쌓여요');
+  setTimeout(()=>document.querySelector('#mtLive')?.scrollIntoView({behavior:'smooth',block:'start'}),80);
+ }catch(e){console.error(e);toast('회의를 등록하지 못했어요: '+(e.message||e));if(btn){btn.disabled=false;btn.textContent='회의 시작하기'}}
+}
 function mtDocDlg(title,content){
  openDlg(`<h2>회의실 자료로 저장</h2><p class="small muted" style="margin-top:0">문서함 「회의실 자료」에 저장돼요. 회의 결과를 붙여 넣거나 직접 적어 주세요.</p>
  <label class="f">제목<input name="t" required value="${esc(title||'')}" placeholder="예: 편도 수술 입원 방식 회의"></label>
@@ -2049,19 +2201,25 @@ function mtDocDlg(title,content){
   await upsert('doc_files',{kind:'회의실 자료',group_title:'회의실 자료',title:t,content:String(f.get('c')||''),version:1,created_at:new Date().toISOString()});
   DOCK='회의실 자료';toast('문서함 회의실 자료에 저장했어요');render()});
 }
-function vMeeting(){
+function mtDocsHTML(){
  const ds=mtDocs();
+ return ds.map(d=>`<button class="dfile" data-act="docOpen" data-id="${d.id}"><span class="tag">회의실 자료</span><span class="df-t">${esc(d.title)}</span><small>${fmtDate((d.created_at||'').slice(0,10)||today())}</small></button>`).join('')||'<p class="small muted" style="margin:.5rem 0 0">아직 저장된 회의실 자료가 없어요.</p>';
+}
+function vMeeting(){
+ setTimeout(()=>mtRefresh(false),60);
  return `<div class="meeting"><h1 style="margin:0 0 .5rem">AI 회의실</h1>
  ${mtOffice()}
+ <div class="card"><h2 style="margin:0 0 .5rem">회의 주제 보내기</h2>
+ <label class="f"><input id="mtTopic" placeholder="예: 편도 수술 당일입원 vs 1박2일" autocomplete="off"></label>
+ <label class="f">추가 설명 (선택)<textarea id="mtDetail" rows="3" placeholder="조건, 예산, 마감, 꼭 따져야 할 점을 적어 주세요"></textarea></label>
+ <div class="row" style="margin-top:.5rem"><button type="button" class="btn pri" data-act="mtAsk">회의 시작하기</button><span class="spacer"></span><button type="button" class="btn sm" data-act="mtSave">문서함에 저장</button></div>
+ <p class="small muted" style="margin:.5rem 0 0">보내면 회의가 바로 등록되고, 아래 실시간 회의 화면에서 발언을 볼 수 있어요. 복사해서 붙여 넣을 필요가 없어요.</p></div>
+ <div id="mtLive">${mtLiveHTML()}</div>
  <div class="card"><h2 style="margin:0 0 .5rem">조직도</h2>
  ${MT_ORG.map(([n,t,d])=>`<div class="row" style="padding:.3rem 0;border-bottom:1px solid var(--line,#eee)"><b>${esc(n)} ${esc(t)}</b><span class="spacer"></span><span class="small muted">${esc(d)}</span></div>`).join('')}
  <p class="small muted" style="margin:.6rem 0 0">회의 흐름: ${MT_FLOW}</p></div>
- <div class="card"><h2 style="margin:0 0 .5rem">회의 주제</h2>
- <label class="f"><input id="mtTopic" placeholder="예: 편도 수술 당일입원 vs 1박2일" autocomplete="off"></label>
- <div class="row" style="margin-top:.5rem"><button type="button" class="btn pri sm" data-act="mtAsk">윌리엄에게 보내기 (복사)</button><span class="spacer"></span><button type="button" class="btn sm" data-act="mtSave">문서함에 저장</button></div>
- <p class="small muted" style="margin:.5rem 0 0">복사한 문장을 윌리엄 채팅에 붙여 넣으면 회의가 시작돼요. 회의 결과는 문서함 「회의실 자료」에 저장할 수 있어요.</p></div>
  <div class="card"><div class="row"><h2 style="margin:0">회의실 자료</h2><span class="spacer"></span><button type="button" class="btn ghost sm" data-go="docs">문서함에서 보기</button></div>
- ${ds.map(d=>`<button class="dfile" data-act="docOpen" data-id="${d.id}"><span class="tag">회의실 자료</span><span class="df-t">${esc(d.title)}</span><small>${fmtDate((d.created_at||'').slice(0,10)||today())}</small></button>`).join('')||'<p class="small muted" style="margin:.5rem 0 0">아직 저장된 회의실 자료가 없어요.</p>'}</div></div>`;
+ <div id="mtDocsList">${mtDocsHTML()}</div></div></div>`;
 }
 
 function vAI(){
@@ -2069,6 +2227,7 @@ function vAI(){
  const chips=['오늘 뭐부터 하면 돼?','이번 주 마감 정리해 줘','내일 오후 3시 본부 회의 추가해 줘','다음 주 계획 세워 줘'];
  const log=AI.chat.map((m,i)=>m.role==='user'?`<div class="msg me"><p>${esc(m.text)}</p></div>`:`<div class="msg bot ${m.err?'err':''}">${chars()?`<span class="mb-pic">${lottoFace()}</span>`:''}<div><p>${esc(m.text)}</p>${(m.actions||[]).length?`<div class="acts2">${m.actions.map((a,j)=>`<div class="act2 ${a.done?'done':''}"><span class="a2-k">${ACT_L[a.kind]||''}</span><span class="a2-t">${esc(actLine(a))}</span>${a.done?'<span class="a2-ok">✓ 넣음</span>':`<button class="btn pri sm" data-act="aiApply" data-v="${i}:${j}">넣기</button>`}</div>`).join('')}${m.actions.filter(a=>!a.done).length>1?`<button class="btn sm" data-act="aiApplyAll" data-v="${i}">모두 넣기</button>`:''}</div>`:''}</div></div>`).join('');
  return `<div class="aiv"><div class="aihero"><div><h1>AI 비서</h1>${st}<p class="small" style="margin:.4rem 0 0;opacity:.85">공문을 찍으면 마감·할 일을 뽑아 주고, 말로 시키면 일정을 잡아 드려요. 넣기 전에는 꼭 한 번 물어봐요.</p></div>${chars()?`<span class="ah-pic">${lottoTag('work',3)}</span>`:''}</div>
+ <button class="mt-enter" data-go="meeting"><span><b>🏢 AI 회의실 입장</b><small>주제를 보내면 회의가 등록되고 발언이 실시간으로 쌓여요</small></span><span class="go">›</span></button>
  <div class="aitools"><button class="aitool" data-act="docAI"><b>📄 공문서 분석</b><small>사진·PDF → 마감·할 일</small></button><button class="aitool" data-act="aiBrief"><b>🧭 오늘 브리핑</b><small>무엇부터 할지 정리</small></button><button class="aitool" data-go="settings" data-v="ai"><b>⚙️ 연결 설정</b><small>${aiReady()?'Claude 연결됨':'Claude 연결하기'}</small></button></div>
 
  ${briefCard()}
@@ -2107,7 +2266,7 @@ async function aiKeySave(){
 function homeMode(){const p=prefs(),n=new Date(),t=today(),dw=n.getDay(),m=n.getHours()*60+n.getMinutes();const rest=dw===0||dw===6||!!HOLI[t];return!rest&&m>=toM(p.workStart)-30&&m<toM(p.off)?'work':'personal'}
 function miniBoard(){const ws=openTasks().filter(x=>areaOf(x)==='work');if(!ws.length)return'';const cols=STAGES.slice(0,3);
  return `<div class="card mboard"><div class="row"><h2 style="margin:0">문서 처리 보드</h2><span class="spacer"></span><button class="btn ghost sm" data-act="docAI">📄 공문 찍기</button><button class="btn ghost sm" data-act="boardGo">전체 보기</button></div><div class="mb-cols">${cols.map(([k,l,c])=>{const ts=ws.filter(x=>stageOf(x)===k).sort((a,b)=>(a.due_date||'9999').localeCompare(b.due_date||'9999'));return `<div class="mb-col"><p class="mb-h"><i style="background:${c}"></i>${esc(l)} <b>${ts.length}</b></p>${ts.slice(0,3).map(x=>`<button class="mb-card ${dueCls(x)}" data-act="editTask" data-id="${x.id}"><b>${flag(x)}${esc(x.title)}</b>${x.due_date?`<small>${ddayLab(x.due_date)}</small>`:''}</button>`).join('')||'<p class="mb-empty">비어 있어요</p>'}${ts.length>3?`<p class="mb-empty">외 ${ts.length-3}개</p>`:''}</div>`}).join('')}</div></div>`}
-const homeTools=()=>`<div class="htools"><button data-act="docAI">📄 공문서 분석</button><button data-go="ai">🤖 비서에게 묻기</button><button data-act="homeSwap" title="첫 화면 모양 바꾸기">⇄ ${(prefs().homeStyle||'1')==='2'?'하루 흐름':'커맨드 센터'}</button></div>`;
+const homeTools=()=>`<div class="htools"><button data-go="meeting">🏢 AI 회의실 입장</button><button data-act="docAI">📄 공문서 분석</button><button data-go="ai">🤖 비서에게 묻기</button><button data-act="homeSwap" title="첫 화면 모양 바꾸기">⇄ ${(prefs().homeStyle||'1')==='2'?'하루 흐름':'커맨드 센터'}</button></div>`;
 function vHome2(){
  const p=prefs(),t=today(),now=new Date(),m=now.getHours()*60+now.getMinutes(),MG=ctxMsg(msgOff),md=homeMode();
  const wx=p.showWeather&&WX&&WX.key===`${p.lat},${p.lon}`&&WX.t!=null?WX:null,[wn,wi]=wx?WCODE(wx.code):['',''];
@@ -2184,7 +2343,7 @@ function vDesk(){
  const ws=openTasks().filter(x=>areaOf(x)==='work');
  const boardC=dkCard('dk-board','문서 처리 보드',`<div class="db-cols">${STAGES.slice(0,3).map(([k,l,c])=>{const ts=ws.filter(x=>stageOf(x)===k).sort((a,b)=>(a.due_date||'9999').localeCompare(b.due_date||'9999'));return `<div class="db-col" data-stage="${k}"><p class="db-h">${esc(l)} <b>${ts.length}</b></p>${ts.slice(0,5).map(x=>`<button class="db-card ${dueCls(x)}" data-act="editTask" data-id="${x.id}" draggable="true" data-task="${x.id}"><b>${esc(x.title)}</b>${x.due_date?`<small>${ddayLab(x.due_date)}</small>`:''}</button>`).join('')||'<p class="dk-empty">—</p>'}${ts.length>5?`<p class="dk-empty">외 ${ts.length-5}개</p>`:''}</div>`}).join('')}</div>`,`<button class="dk-go" data-act="docAI" title="공문서 분석">📄</button><button class="dk-go" data-act="boardGo">→</button>`);
  // 8. 비서
- const aiC=dkCard('dk-ai','비서',`${nudgeStrip(4)||'<p class="dk-empty">지금 챙길 알림은 없어요 🐾</p>'}<form class="dk-q" id="quickForm"><input id="quickIn" placeholder="적기만 하세요 · 내일 3시 본부 회의" autocomplete="off"><button class="btn pri sm">추가</button></form><div class="dk-tools"><button data-act="docAI">📄 공문서 분석</button><button data-go="ai">🤖 비서와 대화</button></div>`,`<span class="dk-tag">${aiReady()?'Claude 연결됨':'기본 비서'}</span>`);
+ const aiC=dkCard('dk-ai','비서',`${nudgeStrip(4)||'<p class="dk-empty">지금 챙길 알림은 없어요 🐾</p>'}<form class="dk-q" id="quickForm"><input id="quickIn" placeholder="적기만 하세요 · 내일 3시 본부 회의" autocomplete="off"><button class="btn pri sm">추가</button></form><div class="dk-tools"><button data-go="meeting">🏢 AI 회의실 입장</button><button data-act="docAI">📄 공문서 분석</button><button data-go="ai">🤖 비서와 대화</button></div>`,`<span class="dk-tag">${aiReady()?'Claude 연결됨':'기본 비서'}</span>`);
  // 9. 균형 (이번 달)
  const mStart=`${ym}-01`,inM=d=>d&&d>=mStart&&d<=t;
  const bal=[['업무',allT.filter(x=>areaOf(x)==='work'&&x.done_at&&inM(x.done_at.slice(0,10))).length,'#9cc5ff'],['개인',allT.filter(x=>areaOf(x)!=='work'&&x.done_at&&inM(x.done_at.slice(0,10))).length,'#ffb38a'],['운동',DB.habit_logs.filter(l=>inM(l.date)).length,'#9be0b5'],['집중',Math.round(focM/25),'#c7b4ff']];const bs=bal.reduce((s,x)=>s+x[1],0)||1;
@@ -2293,7 +2452,7 @@ addEventListener('contextmenu',e=>{const b=e.target.closest('.chat .cm[data-mid]
 addEventListener('dblclick',e=>{const b=e.target.closest('.chat .cm[data-mid]');if(b)msgMenu(b.dataset.mid)});
 
 /* v11.5: 더보기 — 위 5개(일정·업무·살림·운동·AI 비서) 말고 나머지 기능을 설정 체크 없이 바로 */
-const MORE_ITEMS=[['family','가족','공유·채팅·쪽지','chat'],['cycle','달빛 노트','주기 기록·예측','cycle'],['focus','집중','25분 타이머·기록','focus'],['attend','출퇴근','출퇴근 기록·통계','attend'],['work','초과근무 수당','근무·수당 계산','work'],['personal','개인 일정','개인 일정만 모아 보기','calendar'],['dash','한눈에 보기','모든 기능을 한 화면에','home'],['settings','설정','화면·계정·Claude 연결','settings']];
+const MORE_ITEMS=[['meeting','AI 회의실','회의 입장·실시간 발언','chat'],['family','가족','공유·채팅·쪽지','chat'],['cycle','달빛 노트','주기 기록·예측','cycle'],['focus','집중','25분 타이머·기록','focus'],['attend','출퇴근','출퇴근 기록·통계','attend'],['work','초과근무 수당','근무·수당 계산','work'],['personal','개인 일정','개인 일정만 모아 보기','calendar'],['dash','한눈에 보기','모든 기능을 한 화면에','home'],['settings','설정','화면·계정·Claude 연결','settings']];
 function vAll(){const p=prefs(),off=k=>(k==='cycle'&&!p.showCycle)||HIDDEN().includes(k);
  return `<div class="drawer"><h1 style="margin:0 0 .2rem">더보기</h1><p class="small muted" style="margin:0 0 1rem">설정에서 꺼 둔 기능도 여기서 눌러 바로 들어갈 수 있어요. 설정의 체크는 첫 화면·달력에 보일지만 정해요.</p>
  <div class="tlgrid mo-all">${mOrd('more').filter(k=>!mHid('more').includes(k)&&!(k==='family'&&prefs().solo)).map(k=>{const[,,d,i]=MORE_ITEMS.find(x=>x[0]===k);return `<button class="tltile" data-go="${k}" data-dnd="more" data-k="${k}">${icon(i)}<span><b>${esc(mName('more',k))}${off(k)?' <em class="mo-off">꺼 둠</em>':''}${k==='family'&&chatUnreadAll()?` <span class="badge">${chatUnreadAll()}</span>`:''}</b><small>${d}</small></span></button>`}).join('')}</div>${mHiddenBar('more')}<p class="small muted mtip">${matchMedia('(pointer:coarse)').matches?'길게 누르면 순서 옮기기·숨기기·이름 바꾸기 메뉴가 열려요':'끌어서 순서 바꾸기 · 오른쪽 클릭으로 숨기기·이름 바꾸기'}</p>
@@ -2379,7 +2538,7 @@ function vRange(mode){
 const DESK_LAYOUTS=[['today','오늘 한 판','가운데 오늘 일정표, 오른쪽에 마감·공문함'],['deadline','마감 먼저','위에 마감 숫자, 가운데 마감 목록'],['flow','하루 흐름 줄','맨 위 08~18시 시간 줄, 지금 할 일'],['off','기존 일정표','주간 띠와 일정표']];
 function dkDue(){const t=today(),o=openTasks().filter(x=>x.due_date).sort((a,b)=>a.due_date.localeCompare(b.due_date)||(a.priority||9)-(b.priority||9));const we=ymd(addDays(parse(t),6));return{o,late:o.filter(x=>x.due_date<t),td:o.filter(x=>x.due_date===t),wk:o.filter(x=>x.due_date>t&&x.due_date<=we)}}
 const dkRow=x=>{const n=diffDays(today(),x.due_date);return `<div class="dk-row"><input type="checkbox" class="chk" data-act="toggleTask" data-id="${x.id}" aria-label="완료"><button class="dk-t" data-act="editTask" data-id="${x.id}"><b>${flag(x)}${esc(x.title)}</b><small>${fmtDate(x.due_date)}${x.due_time?' '+x.due_time.slice(0,5):''}</small></button><span class="dk-d ${n<0?'late':n<=1?'soon':''}">${n<0?`${-n}일 지남`:n===0?'오늘':'D-'+n}</span></div>`};
-function dkInbox(){const l=(DB.doc_inbox||[]).filter(x=>!x.deleted_at).sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||'')).slice(0,4),st={waiting:'기다림',draft_req:'초안 요청',working:'처리 중',done:'끝남',error:'문제'};
+function dkInbox(){const l=(DB.doc_inbox||[]).filter(x=>!x.deleted_at&&x.source!=='meeting').sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||'')).slice(0,4),st={waiting:'기다림',draft_req:'초안 요청',working:'처리 중',done:'끝남',error:'문제'};
  return `<section class="card dk-c"><div class="row"><h2>받은 공문함</h2><span class="spacer"></span><button class="btn ghost sm" data-go="inbox">열기 ›</button></div>${l.length?l.map(x=>`<button class="dk-in" data-act="inbOpen" data-id="${x.id}"><b>${esc(x.title||'제목 없음')}</b><span class="st-${x.status}">${st[x.status]||x.status}</span></button>`).join(''):`<p class="small muted">들어온 공문이 없어요. 공문 파일을 끌어다 놓으면 여기로 와요.</p>`}</section>`}
 function dkUpcoming(n=7){const t=today(),out=[];for(let i=1;i<=n;i++){const d=ymd(addDays(parse(t),i));for(const e of eventsOn(d))out.push([d,e])}
  return `<section class="card dk-c"><div class="row"><h2>다가오는 ${n}일</h2></div>${out.length?out.slice(0,6).map(([d,e])=>`<button class="dk-up" data-act="editEvent" data-id="${e.id}" data-day="${d}"><span>${parse(d).getMonth()+1}/${parse(d).getDate()} ${DOW[parse(d).getDay()]}</span><b>${esc(e.title)}</b><small>${e.all_day?'종일':timeOf(e.start_at)}</small></button>`).join(''):'<p class="small muted">잡힌 일정이 없어요</p>'}</section>`}
@@ -2392,7 +2551,7 @@ function dkFlowBar(){const t=today(),now=new Date(),S0=8,E0=18,pct=h=>Math.max(0
 function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours(),greet=hour<11?'좋은 아침이에요':hour<14?'점심 시간이에요':hour<18?'좋은 오후예요':'편안한 저녁이에요';
  const head=`<div class="dk-head"><div><h1>${L==='flow'?'오늘의 흐름':L==='deadline'?'마감부터 볼게요':'오늘'}</h1><p>${fmtDate(t)} · ${greet}</p></div><span class="spacer"></span>${schModes()}</div>`;
  const nxt=[...D.late,...D.td,...openTasks().filter(x=>areaOf(x)==='work').sort((a,b)=>(a.due_date||'9999').localeCompare(b.due_date||'9999'))][0];
- if(L==='deadline'){const inb=(DB.doc_inbox||[]).filter(x=>!x.deleted_at&&['waiting','draft_req'].includes(x.status)).length;
+ if(L==='deadline'){const inb=(DB.doc_inbox||[]).filter(x=>!x.deleted_at&&x.source!=='meeting'&&['waiting','draft_req'].includes(x.status)).length;
   const say=D.late.length?`기한이 지난 일 ${D.late.length}개부터 정리하면 좋아요.`:D.td.length?`오늘 마감 ${D.td.length}개가 있어요.`:'오늘 급한 마감은 없어요.';
   return `<div class="dk L-deadline">${head}<section class="dk-strip"><div><b>${D.late.length}</b><span>기한 지남</span></div><div><b>${D.td.length}</b><span>오늘 마감</span></div><div><b>${D.wk.length}</b><span>이번 주 마감</span></div><div><b>${inb}</b><span>공문 대기</span></div><p>${say}</p></section><div class="dk-grid g2">${dkDeadlines(12)}<div class="dk-col">${dkToday()}${dkAttend()}${dkInbox()}</div></div></div>`}
  if(L==='flow')return `<div class="dk L-flow">${head}${dkFlowBar()}<div class="dk-grid g3"><section class="card dk-c dk-nowc"><h2>지금 할 일</h2>${nxt?`<div class="dk-nx"><input type="checkbox" class="chk" data-act="toggleTask" data-id="${nxt.id}" aria-label="완료"><button data-act="editTask" data-id="${nxt.id}"><b>${esc(nxt.title)}</b><small>${nxt.due_date?fmtDate(nxt.due_date)+' 마감':'마감 없음'}</small></button></div>`:'<p>지금 급한 일은 없어요</p>'}<button class="btn sm" data-act="ftQuick">25분 집중 시작</button></section>${dkDeadlines(3)}<div class="dk-col">${dkInbox()}${dkUpcoming(5)}</div></div></div>`;
@@ -2400,7 +2559,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='12.2.0',CACHE_VER='lotto-planner-v12-2';
+const APP_VER='12.3.0',CACHE_VER='lotto-planner-v12-3';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -2469,7 +2628,7 @@ function vSched(){
   <h2 style="margin:1rem 0 .4rem">다가오는 7일</h2>${up.join('')||'<p class="small muted" style="margin:.2rem 0">7일 안에 잡힌 일정이 없어요</p>'}</section></div></div>`;
 }
 const dl=x=>{if(!x.due_date)return'';const n=diffDays(today(),x.due_date);return `<span class="wd-dd ${n<0?'late':n===0?'today':n<=3?'soon':''}">${n<0?`${-n}일 지남`:n===0?'오늘':`D-${n}`}</span>`};
-function inbBanner(){const L2=(DB.doc_inbox||[]).filter(x=>!x.deleted_at),w=L2.filter(x=>x.status==='waiting'||x.status==='draft_req').length,d=L2.filter(x=>x.status==='done'&&!x.result?.saved_at).length;if(!w&&!d)return '';
+function inbBanner(){const L2=(DB.doc_inbox||[]).filter(x=>!x.deleted_at&&x.source!=='meeting'),w=L2.filter(x=>x.status==='waiting'||x.status==='draft_req').length,d=L2.filter(x=>x.status==='done'&&!x.result?.saved_at).length;if(!w&&!d)return '';
  return `<button class="inbban" data-go="inbox"><span>📥</span><span>${d?`<b>Claude가 정리한 공문 ${d}건</b> · 확인하고 업무에 넣으세요`:`<b>Claude를 기다리는 공문 ${w}건</b> · 대화창에 「공문 처리해 줘」`}</span><span>›</span></button>`}
 function vWorkHome(){
  const p=prefs(),now=new Date(),t=today(),MG=ctxMsg(msgOff),ci=clockInfo();
@@ -2529,7 +2688,7 @@ const WG={
  attendWeek:{t:'이번 주 근무',go:'attend',f:()=>{const ds=wkDays(),v=ds.map(d=>{const a=DB.attendance.find(x=>x.date===d&&!x.deleted_at),r=attCalc(a);return r&&r.out?Math.round(r.work/6)/10:0});const tot=v.reduce((a,b)=>a+b,0);return `<div class="ch2">${svgBars(v,ds.map(d=>DOW[parse(d).getDay()]),'#4dabf7',{hi:ds.indexOf(today()),u:'시간'})}</div><p class="wg-sub">이번 주 ${Math.round(tot*10)/10}시간 근무</p>`}},
  ot:{t:'이번 달 초과근무',go:'work',f:()=>{const ym=today().slice(0,7),l=otMonth(ym),h=l.reduce((a,o)=>a+(+o.hours||0),0);return `<b class="wg-big">${Math.round(h*10)/10}<small>시간</small></b><p class="wg-sub">${l.length}건 기록</p>`}},
  focus:{t:'이번 주 집중',go:'focus',f:()=>{const ds=wkDays(),v=ds.map(d=>focusOn(d).m);return `<div class="ch2">${svgBars(v,ds.map(d=>DOW[parse(d).getDay()]),'#845ef7',{hi:ds.indexOf(today()),u:'분'})}</div><p class="wg-sub">${fmtM(v.reduce((a,b)=>a+b,0))}</p>`}},
- inbox:{t:'받은 공문함',go:'inbox',f:()=>{const l=(DB.doc_inbox||[]).filter(x=>!x.deleted_at),c=s=>l.filter(x=>s.includes(x.status)).length;const P=[['기다림',c(['waiting','draft_req']),'#fab005'],['처리 중',c(['working']),'#4dabf7'],['끝남',c(['done']),'#40c057'],['문제',c(['error']),'#fa5252']].filter(x=>x[1]);return P.length?`<div class="wg-dn">${svgDonut(P)}<ul class="wg-leg">${P.map(([l,v,cc])=>`<li><i style="background:${cc}"></i>${l} <span>${v}</span></li>`).join('')}</ul></div>`:'<p class="wg-emp">받은 공문이 없어요</p>'}},
+ inbox:{t:'받은 공문함',go:'inbox',f:()=>{const l=(DB.doc_inbox||[]).filter(x=>!x.deleted_at&&x.source!=='meeting'),c=s=>l.filter(x=>s.includes(x.status)).length;const P=[['기다림',c(['waiting','draft_req']),'#fab005'],['처리 중',c(['working']),'#4dabf7'],['끝남',c(['done']),'#40c057'],['문제',c(['error']),'#fa5252']].filter(x=>x[1]);return P.length?`<div class="wg-dn">${svgDonut(P)}<ul class="wg-leg">${P.map(([l,v,cc])=>`<li><i style="background:${cc}"></i>${l} <span>${v}</span></li>`).join('')}</ul></div>`:'<p class="wg-emp">받은 공문이 없어요</p>'}},
  clock:{t:'지금',go:'home',f:()=>{const ci=clockInfo();return `<b class="wg-big" data-clock>${hm(new Date())}</b><p class="wg-sub">${esc(ci.t)}</p>`}},
  weather:{t:'날씨',go:'home',f:()=>{const p=prefs(),wx=WX&&WX.key===`${p.lat},${p.lon}`&&WX.t!=null?WX:null;if(!wx)return '<p class="wg-emp">날씨를 불러오는 중이에요</p>';const[wn,wi]=WCODE(wx.code);return `<b class="wg-big">${wi} ${Math.round(wx.t)}°</b><p class="wg-sub">${esc(p.place)} · ${wn}${wx.rain!=null?` · 비 ${wx.rain}%`:''}</p>`}},
  timers:{t:'알림 타이머',go:'ai',f:()=>TIMERS.length?`<ul class="wg-list">${TIMERS.map(x=>`<li><span data-tleft="${x.at}">--:--</span>${esc(x.label)}</li>`).join('')}</ul>`:'<p class="wg-emp">돌아가는 타이머가 없어요</p>'},
@@ -4106,7 +4265,13 @@ document.addEventListener('click',async e=>{
   setSize:async()=>{await setPref('size',+v);render()},
   mTab:()=>{MS.tab=v;if(S.view!=='money')go('money');else render()},mWho:()=>{MS.who=v;render()},mPrev:()=>{MS.mon=monAdd(MS.mon,-1);render()},mNext:()=>{MS.mon=monAdd(MS.mon,1);render()},mThis:()=>{MS.mon=today().slice(0,7);render()},mKind:()=>{MS.kind=v;render()},
   newTx:()=>editTx(null),editTx:()=>editTx(id),editAsset:()=>editAsset(id),editFixed:()=>editFixed(id),mCats:()=>mCatsDlg(),editMCat:()=>editMCat(id,v),mExport:()=>exportMoney(),editCard:()=>editCard(v!=null&&v!==''?+v:null),mReportPrint:()=>mReportPrint(),
-  inbOpen:()=>inbOpen(id),inbCopy:async()=>{try{await navigator.clipboard.writeText(INB_PHRASE);toast('복사했어요. Claude 대화창에 붙여 넣으세요')}catch(e){toast(INB_PHRASE)}},docOpen:()=>docOpen(id),docK:()=>{DOCK=v;render()},mtDocNew:()=>mtDocDlg('',''),mtStep:()=>mtSetStep(+v),mtSave:()=>{const t=document.querySelector('#mtTopic')?.value.trim()||'';mtDocDlg(t,t?`회의 주제: ${t}\n\n[회의 결론]\n\n[배정]\n`:'')},mtAsk:async()=>{const t=document.querySelector('#mtTopic')?.value.trim()||'';if(!t){toast('회의 주제를 먼저 적어 주세요');document.querySelector('#mtTopic')?.focus();return}const msg=`AI 회의실에서 이 주제로 회의해줘: ${t}`;try{await navigator.clipboard.writeText(msg);toast('복사했어요. 윌리엄 채팅에 붙여 넣으세요')}catch(e){toast(msg)}},ruleEdit:()=>ruleEdit(),styleAdd:()=>styleEdit(null),habitLog:()=>habitLogDlg(id),shareDlg:()=>shareDlg(id),chatOpen:async()=>{S.chatConn=id;CHAT.tab=v||'chat';CHAT.q='';if(!CHAT.loaded[id])await chatLoad(id);if('Notification'in window&&Notification.permission==='default'){try{Notification.requestPermission()}catch(e){}}go('chat')},noteNew:()=>noteNew(id),chatTab:()=>{CHAT.tab=v;render()},chatSearch:()=>{const q=prompt('대화에서 찾을 말',CHAT.q||'');if(q!=null){CHAT.q=q.trim();render()}},chatSearchOff:()=>{CHAT.q='';render()},chatReplyOff:()=>{CHAT.reply=null;render()},chatJump:()=>{document.querySelector(`[data-mid="${id}"]`)?.scrollIntoView({block:'center',behavior:'smooth'})},deskHome:async()=>{await setPref('deskHome',v);toast('PC 첫 화면 배치를 바꿨어요')},bEdit:()=>{S.bEdit=!S.bEdit;render()},bAdd:()=>bAddDlg(),bReset:async()=>{await bSave(BOARD_DEF.map(x=>({...x})))},bDel:async()=>{const L=bLayout();L.splice(+v,1);await bSave(L)},bSize:async()=>{const L=bLayout(),x=L[+v],i=BW.findIndex(b=>b[0]===x.w&&b[1]===x.h),n=BW[(i+1)%BW.length];x.w=n[0];x.h=n[1];await bSave(L)},kakaoOpen:()=>kakaoOpen(),shareDay:()=>{const d=S.schDay||today();shareText('일정',dayText(d))},kakaoKey:async()=>{const k=prompt('카카오 개발자 사이트의 JavaScript 키를 붙여 넣으세요 (비우면 끄기)',prefs().kakaoKey||'');if(k==null)return;await setPref('kakaoKey',k.trim());KSDK=null;toast(k.trim()?'카카오 키를 넣었어요. 이제 카톡 카드로 공유돼요':'카카오 키를 뺐어요')},mShow:()=>mSave(v,{hide:mHid(v).filter(k=>k!==id)}),tmAdd:()=>{addTimer(+v,`${v}분 타이머`);toast(`${v}분 뒤에 알려 드릴게요`)},tmDel:()=>{TIMERS=TIMERS.filter(x=>x.id!==id);saveTimers();render()},styleEdit:()=>styleEdit(id),spGo:()=>spGo(v),schDay:()=>{S.schDay=v;render()},schMode:()=>{S.schMode=v;render()},schShift:()=>{S.schDay=shiftRange(S.schMode,S.schDay||today(),+v);render()},schPick:()=>{S.schDay=v;S.schMode='day';render()},schPick2:()=>{S.schDay=v;render()},schMonth:()=>{S.schDay=v;S.schMode='month';render()},schWk:()=>{S.schDay=ymd(addDays(parse(S.schDay||today()),+v));render()},
+  inbOpen:()=>inbOpen(id),inbCopy:async()=>{try{await navigator.clipboard.writeText(INB_PHRASE);toast('복사했어요. Claude 대화창에 붙여 넣으세요')}catch(e){toast(INB_PHRASE)}},docOpen:()=>docOpen(id),docK:()=>{DOCK=v;render()},mtDocNew:()=>mtDocDlg('',''),mtStep:()=>mtSetStep(+v),mtSave:()=>{const t=document.querySelector('#mtTopic')?.value.trim()||'';mtDocDlg(t,t?`회의 주제: ${t}\n\n[회의 결론]\n\n[배정]\n`:'')},mtAsk:()=>mtSend(),mtSelect:()=>{MT_SEL=id;const el=document.querySelector('#mtLive');if(el)el.innerHTML=mtLiveHTML()},mtRefresh:()=>mtRefresh(true),
+  inbPick:()=>{INB_PICK=!INB_PICK;if(!INB_PICK)INB_SEL.clear();render()},
+  inbPickAll:()=>{const ids=(DB.doc_inbox||[]).filter(x=>!x.deleted_at&&x.source!=='meeting').map(x=>x.id);const all=ids.length&&ids.every(x=>INB_SEL.has(x));INB_SEL=all?new Set():new Set(ids);render()},
+  inbPickDel:async()=>{if(await bulkDelete('doc_inbox',INB_SEL,'공문')){INB_PICK=false;render()}},
+  docPick:()=>{DOC_PICK=!DOC_PICK;if(!DOC_PICK)DOC_SEL.clear();render()},
+  docPickAll:()=>{const ids=(DB.doc_files||[]).filter(x=>!x.deleted_at&&(DOCK==='all'||x.kind===DOCK)).map(x=>x.id);const all=ids.length&&ids.every(x=>DOC_SEL.has(x));DOC_SEL=all?new Set():new Set(ids);render()},
+  docPickDel:async()=>{if(await bulkDelete('doc_files',DOC_SEL,'문서')){DOC_PICK=false;render()}},ruleEdit:()=>ruleEdit(),styleAdd:()=>styleEdit(null),habitLog:()=>habitLogDlg(id),shareDlg:()=>shareDlg(id),chatOpen:async()=>{S.chatConn=id;CHAT.tab=v||'chat';CHAT.q='';if(!CHAT.loaded[id])await chatLoad(id);if('Notification'in window&&Notification.permission==='default'){try{Notification.requestPermission()}catch(e){}}go('chat')},noteNew:()=>noteNew(id),chatTab:()=>{CHAT.tab=v;render()},chatSearch:()=>{const q=prompt('대화에서 찾을 말',CHAT.q||'');if(q!=null){CHAT.q=q.trim();render()}},chatSearchOff:()=>{CHAT.q='';render()},chatReplyOff:()=>{CHAT.reply=null;render()},chatJump:()=>{document.querySelector(`[data-mid="${id}"]`)?.scrollIntoView({block:'center',behavior:'smooth'})},deskHome:async()=>{await setPref('deskHome',v);toast('PC 첫 화면 배치를 바꿨어요')},bEdit:()=>{S.bEdit=!S.bEdit;render()},bAdd:()=>bAddDlg(),bReset:async()=>{await bSave(BOARD_DEF.map(x=>({...x})))},bDel:async()=>{const L=bLayout();L.splice(+v,1);await bSave(L)},bSize:async()=>{const L=bLayout(),x=L[+v],i=BW.findIndex(b=>b[0]===x.w&&b[1]===x.h),n=BW[(i+1)%BW.length];x.w=n[0];x.h=n[1];await bSave(L)},kakaoOpen:()=>kakaoOpen(),shareDay:()=>{const d=S.schDay||today();shareText('일정',dayText(d))},kakaoKey:async()=>{const k=prompt('카카오 개발자 사이트의 JavaScript 키를 붙여 넣으세요 (비우면 끄기)',prefs().kakaoKey||'');if(k==null)return;await setPref('kakaoKey',k.trim());KSDK=null;toast(k.trim()?'카카오 키를 넣었어요. 이제 카톡 카드로 공유돼요':'카카오 키를 뺐어요')},mShow:()=>mSave(v,{hide:mHid(v).filter(k=>k!==id)}),tmAdd:()=>{addTimer(+v,`${v}분 타이머`);toast(`${v}분 뒤에 알려 드릴게요`)},tmDel:()=>{TIMERS=TIMERS.filter(x=>x.id!==id);saveTimers();render()},styleEdit:()=>styleEdit(id),spGo:()=>spGo(v),schDay:()=>{S.schDay=v;render()},schMode:()=>{S.schMode=v;render()},schShift:()=>{S.schDay=shiftRange(S.schMode,S.schDay||today(),+v);render()},schPick:()=>{S.schDay=v;S.schMode='day';render()},schPick2:()=>{S.schDay=v;render()},schMonth:()=>{S.schDay=v;S.schMode='month';render()},schWk:()=>{S.schDay=ymd(addDays(parse(S.schDay||today()),+v));render()},
   docAI:()=>docAI(),aiChip:()=>aiSend(v),aiBrief:()=>aiSend('오늘 브리핑해 줘. 무엇부터 하면 좋을지 3가지로'),aiClear:()=>{AI.chat=[];aiSaveChat();render()},
   aiApply:async()=>{const[i,j]=v.split(':').map(Number);const ok=await aiApply(i,j);render();toast(ok?'넣었어요':'넣지 못했어요. 내용을 확인해 주세요')},aiApplyAll:async()=>{const i=+v;let n=0;for(const j of (AI.chat[i]?.actions||[]).keys())if(await aiApply(i,j))n++;render();toast(`${n}개 넣었어요`)},
   aiKeySave:()=>aiKeySave(),aiPing:async()=>{toast('확인하는 중이에요');const r=await aiCall({action:'ping'});toast(r.ok?`정상 연결 · ${r.name||r.model}`:aiErrMsg(r.error))},aiKeyClear:async()=>{if(!confirm('저장한 Claude 키를 지울까요? 지우면 기본 비서로 돌아가요'))return;await sb.rpc('ai_key_clear');AI.has=false;AI.model=null;render();toast('키를 지웠어요')},
@@ -4136,6 +4301,9 @@ document.addEventListener('click',async e=>{
 document.addEventListener('input',e=>{if(e.target.id==='tbSearch'){const q=e.target.value.trim();document.querySelectorAll('[data-tb-name]').forEach(el=>{el.style.display=!q||el.dataset.tbName.includes(q)?'':'none'});return}if(e.target.id==='mSearch'){MS.q=e.target.value;clearTimeout(window._mq);window._mq=setTimeout(()=>{const pos=e.target.selectionStart;render();const el=$('#mSearch');if(el){el.focus();el.setSelectionRange(pos,pos)}},350)}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches?.('.day[data-day]'))dayView(e.target.dataset.day);if((e.ctrlKey||e.metaKey)&&e.key==='k'&&mode){e.preventDefault();searchDlg()}});
 document.addEventListener('change',async e=>{
+ if(e.target.matches?.('[data-inbpick]')){e.target.checked?INB_SEL.add(e.target.dataset.inbpick):INB_SEL.delete(e.target.dataset.inbpick);render();return}
+ if(e.target.matches?.('[data-docpick]')){e.target.checked?DOC_SEL.add(e.target.dataset.docpick):DOC_SEL.delete(e.target.dataset.docpick);render();return}
+ if(e.target.matches?.('[data-docgroup]')){const k=e.target.dataset.docgroup;const ds=(DB.doc_files||[]).filter(x=>!x.deleted_at&&(DOCK==='all'||x.kind===DOCK)&&(x.inbox_id||('g:'+(x.group_title||'따로 만든 문서')))===k);ds.forEach(d=>e.target.checked?DOC_SEL.add(d.id):DOC_SEL.delete(d.id));render();return}
  const k=e.target.dataset.pref;if(k){await setPref(k,e.target.checked);if(k==='notify'&&e.target.checked&&'Notification'in window){try{await Notification.requestPermission()}catch(x){}}render();return}
  const ks=e.target.dataset.prefSel;if(ks){const val=e.target.value,p=prefs();if(ks==='weekStart')p.weekStart=+val;else if(ks==='place'){p.place=val;[p.lat,p.lon]=PLACES[val];setTimeout(()=>fetchWeather(true),100)}else p[ks]=val;await savePrefs(p);render();return}
  const smo=e.target.dataset.money;if(smo){await rpc('link_set_money',{conn:smo,on_:e.target.checked});render();toast(e.target.checked?'내 가계부를 보여 주기 시작했어요':'내 가계부를 숨겼어요');return}
@@ -4302,7 +4470,7 @@ async function start(){
  loginScreen();
 })();
 if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude\.(ai|site)|claudeusercontent/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__app={APP_VER,CACHE_VER,nextShift,nxHero,backupData,backupCheck,toolsHTML,tbFavs,docPreview,docFileDl,docPages,prefs,setPref,expandFiles,pdfText,officeText,loadTess,upsert,seedPensionLoan2027Q1,inbOpen,docOpen,inboxPut,vInbox,vDocs,ruleEdit,vSched,vWorkHome,SPACES,spGo,S,vDesk,isDesk,parseDocText,SAMPLE_DOC,nudges,localAssistant,vHome2,vAI,AI,docAI,toggleTask,payCalc,parseReceipt,editEvent,go,ymd,addDays,today,parse,FT,ctxMsg,widgetHTML,LSCENES,lottoScene,quickParse,periodKey,shiftOn,DB,ACC,SH,partners,sunTimes,textOn,contrast,spanHours,lotto,S};
+window.__app={APP_VER,CACHE_VER,nextShift,nxHero,backupData,backupCheck,toolsHTML,tbFavs,docPreview,docFileDl,docPages,prefs,setPref,expandFiles,pdfText,officeText,loadTess,upsert,seedPensionLoan2027Q1,inbOpen,docOpen,inboxPut,vInbox,vDocs,vMeeting,mtSend,mtRefresh,mtReqs,docPlanFor,selectedDocPlan,softDeleteMany,bulkDelete,ruleEdit,vSched,vWorkHome,SPACES,spGo,S,vDesk,isDesk,parseDocText,SAMPLE_DOC,nudges,localAssistant,vHome2,vAI,AI,docAI,toggleTask,payCalc,parseReceipt,editEvent,go,ymd,addDays,today,parse,FT,ctxMsg,widgetHTML,LSCENES,lottoScene,quickParse,periodKey,shiftOn,DB,ACC,SH,partners,sunTimes,textOn,contrast,spanHours,lotto,S};
 }
 </script>
 </body>
