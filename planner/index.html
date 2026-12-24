@@ -2336,7 +2336,7 @@ function vAI(){
  const log=AI.chat.map((m,i)=>m.role==='user'?`<div class="msg me"><p>${esc(m.text)}</p></div>`:`<div class="msg bot ${m.err?'err':''}">${chars()?`<span class="mb-pic">${lottoFace()}</span>`:''}<div><p>${esc(m.text)}</p>${(m.actions||[]).length?`<div class="acts2">${m.actions.map((a,j)=>`<div class="act2 ${a.done?'done':''}"><span class="a2-k">${ACT_L[a.kind]||''}</span><span class="a2-t">${esc(actLine(a))}</span>${a.done?'<span class="a2-ok">✓ 넣음</span>':`<button class="btn pri sm" data-act="aiApply" data-v="${i}:${j}">넣기</button>`}</div>`).join('')}${m.actions.filter(a=>!a.done).length>1?`<button class="btn sm" data-act="aiApplyAll" data-v="${i}">모두 넣기</button>`:''}</div>`:''}</div></div>`).join('');
  return `<div class="aiv"><div class="aihero"><div><h1>AI 비서</h1>${st}<p class="small" style="margin:.4rem 0 0;opacity:.85">공문을 찍으면 마감·할 일을 뽑아 주고, 말로 시키면 일정을 잡아 드려요. 넣기 전에는 꼭 한 번 물어봐요.</p></div>${chars()?`<span class="ah-pic">${lottoTag('work',3)}</span>`:''}</div>
  <button class="mt-enter" data-go="meeting"><span><b>🏢 AI 회의실 입장</b><small>주제를 보내면 회의가 등록되고 발언이 실시간으로 쌓여요</small></span><span class="go">›</span></button>
- <div class="aitools"><button class="aitool" data-act="docAI"><b>📄 공문서 분석</b><small>사진·PDF → 마감·할 일</small></button><button class="aitool" data-act="aiBrief"><b>🧭 오늘 브리핑</b><small>무엇부터 할지 정리</small></button><button class="aitool" data-go="settings" data-v="ai"><b>⚙️ 연결 설정</b><small>${aiReady()?'Claude 연결됨':'Claude 연결하기'}</small></button></div>
+ <div class="aitools"><button class="aitool" data-go="docs"><b>🗂 문서함</b><small>만든 문서·회의실 자료</small></button><button class="aitool" data-go="inbox"><b>📥 받은 공문함</b><small>자동 처리 결과 보기</small></button><button class="aitool" data-act="docAI"><b>📄 공문서 분석</b><small>사진·PDF → 마감·할 일</small></button><button class="aitool" data-act="aiBrief"><b>🧭 오늘 브리핑</b><small>무엇부터 할지 정리</small></button><button class="aitool" data-go="settings" data-v="ai"><b>⚙️ 연결 설정</b><small>${aiReady()?'Claude 연결됨':'Claude 연결하기'}</small></button></div>
 
  ${briefCard()}
  ${timerCard()}
@@ -2667,7 +2667,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='12.3.7',CACHE_VER='lotto-planner-v12-3-7';
+const APP_VER='12.3.8',CACHE_VER='lotto-planner-v12-3-8';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
