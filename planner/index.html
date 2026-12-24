@@ -1192,7 +1192,7 @@ progress{transition:width .5s ease}
 [data-pma]{transition:d .3s ease}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
-/* v13.12.2 레이아웃 깨짐 방지 */
+/* v13.12.3 레이아웃 깨짐 방지 */
 .vz-h{flex-wrap:wrap;row-gap:.35rem}.vz-chip{white-space:nowrap;flex:none}.vz-nav{flex:none}
 .ring-wrap{flex-wrap:wrap}.hb-row span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .board .wg{word-break:keep-all;overflow-wrap:anywhere}.wg-emp,.wg-sub{word-break:keep-all}
@@ -1201,6 +1201,19 @@ progress{transition:width .5s ease}
 .pm-q button{white-space:nowrap}
 img,svg{max-width:100%}
 @media(max-width:400px){.ds-c{gap:.55rem}.ds-x{padding:.8rem}.ds-x>b{font-size:1.35rem}.vz-card{padding:.85rem}}
+
+/* v13.12.3 반응형 보강: 휴대폰·태블릿·PC */
+img,svg,video,canvas{max-width:100%}
+.md table,.gnpg table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.item .t,.row>*{min-width:0}
+.tabbar button span,.tabbar button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:1400px){main{max-width:78rem}}
+@media(min-width:861px) and (max-width:1100px){.app{grid-template-columns:12.5rem minmax(0,1fr)}main{padding-left:1.2rem;padding-right:1.2rem}.board{gap:.65rem}}
+@media(min-width:761px) and (max-width:1024px){.board{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:6.6rem}.wg{grid-column:span 3}.wg[style*="--w:9"],.wg[style*="--w:10"],.wg[style*="--w:11"],.wg[style*="--w:12"]{grid-column:span 6}.vz{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.vz{grid-template-columns:minmax(0,1fr)}dialog{width:min(34rem,96vw)}.toast{max-width:92vw;text-align:center}}
+@media(max-width:480px){main{padding-left:.85rem;padding-right:.85rem}.vz-card{padding:.9rem}.wkg,.wkg-head,.wkg-all{grid-template-columns:1.55rem repeat(7,minmax(0,1fr))}.wkg-ev{font-size:.56rem;padding:.14rem .16rem}.slp-big{font-size:1.65rem}.board{gap:.55rem;grid-auto-rows:minmax(5.6rem,auto)}.wg-big{font-size:1.45rem}.tabbar{left:.4rem;right:.4rem}.tabbar button{font-size:.62rem;padding-left:.1rem;padding-right:.1rem}}
+@media(max-width:360px){main{padding-left:.65rem;padding-right:.65rem}.vz-card{padding:.75rem}.tabbar button{font-size:.58rem}}
+.shchip{display:inline-flex;align-items:center;gap:.32rem;border:1px solid var(--line);background:var(--soft);color:var(--sub);border-radius:999px;padding:.14rem .55rem;font:inherit;font-size:.72rem;font-weight:700;cursor:pointer;vertical-align:middle;white-space:nowrap}.shchip i{width:.5rem;height:.5rem;border-radius:50%;background:#9aa3b2;flex:none}.shchip.on{color:#137a4b;border-color:#bfe6d2;background:#e9f7ef}.shchip.on i{background:#22b573;box-shadow:0 0 0 3px rgba(34,197,115,.18)}
 </style>
 </head>
 <body>
@@ -1716,7 +1729,7 @@ const termHTML=h=>{h=String(h);return isGov()?h:h.replace(/<[^>]*>|[^<]+/g,x=>x[
 {const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');Object.defineProperty(Element.prototype,'innerHTML',{...d,set(v){d.set.call(this,typeof v==='string'&&mode?termHTML(v):v)}});const c=window.confirm.bind(window);window.confirm=m=>c(mode?termText(String(m)):m)}
 async function savePrefs(p){await upsert('settings',{user_id:user?.id||'demo',prefs:p})}
 async function setPref(k,v){const p=prefs();p[k]=v;await savePrefs(p)}
-/* v13.12.2 기기 간 동기화: 알림 읽음·타이머·스톱워치·공지 닫음을 settings.prefs에 함께 저장 */
+/* v13.12.3 기기 간 동기화: 알림 읽음·타이머·스톱워치·공지 닫음을 settings.prefs에 함께 저장 */
 let SYNC_APPLY=false,SYNC_T=null,SYNC_Q={},SYNC_BUSY=false;
 function syncQueue(part){if(mode!=='sb'||!user||SYNC_APPLY)return;Object.assign(SYNC_Q,part);clearTimeout(SYNC_T);SYNC_T=setTimeout(syncFlush,600)}
 async function syncFlush(){if(SYNC_BUSY||!Object.keys(SYNC_Q).length)return;SYNC_BUSY=true;const part=SYNC_Q;SYNC_Q={};
@@ -1915,7 +1928,7 @@ const M_WORK=['whome','inbox','docs','meeting','tasks','attend','work'];
 const mArea=()=>{const v=S.view;return v==='home'||v==='personal'||v==='gather'?'home':M_WORK.includes(v)?(tab2()==='work'?'tab2':'more'):v===TAB2[tab2()][0]||(v==='focus'&&tab2()==='study')?'tab2':v==='calendar'?'calendar':'more'};
 const tbTitle=()=>{const a=mArea();if(narrow()&&a!=='more')return{home:'오늘',tab2:esc(mName('app',tab2())),calendar:'달력'}[a];return S.view==='more'||S.view==='all'?'전체':esc(['chat','family','focus','trash','deco','study','pet'].includes(S.view)?({chat:'채팅',family:'메시지',focus:'집중',trash:'휴지통',deco:'꾸미기',study:'공부',pet:'로또 돌봄'})[S.view]:mName('app',curSp()))};
 const SVG_ALL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.6"/><rect x="14" y="4" width="6" height="6" rx="1.6"/><rect x="4" y="14" width="6" height="6" rx="1.6"/><rect x="14" y="14" width="6" height="6" rx="1.6"/></svg>';
-/* v13.12.2 하단 탭바 커스터마이징: settings.prefs에 계정 단위 저장(같은 계정 폰·PC 연동, 다른 계정과 분리) */
+/* v13.12.3 하단 탭바 커스터마이징: settings.prefs에 계정 단위 저장(같은 계정 폰·PC 연동, 다른 계정과 분리) */
 const TB_VIEWS=['home','whome','calendar','more','money','study','meeting','docs','work','pet','tasks','dash','ai','inbox','attend','habits','focus','family','personal','settings'];
 const TB_ICON={meeting:'chat',study:'tasks',pet:'home',family:'chat',gather:'dash',deco:'ai'};
 const tbDefault=()=>['home',TAB2[tab2()][0],'calendar','more'];
@@ -3253,6 +3266,8 @@ const TOOLS=[['talk','로또와 대화','말로 묻고 듣기','mic'],['appsDlg'
 const SHARE_ITEMS=[['pet','로또 돌봄','산책·밥·병원 기록. 처음부터 함께 보여요'],['events','일정','달력·일정표에 보여요'],['tasks','업무·할 일','할 일 목록'],['habits','운동','운동·산책 기록'],['shift','근무표','근무 종류·교대 패턴'],['overtime','초과근무','초과근무 시간'],['attend','출퇴근','출근·퇴근 시각'],['focus','집중 기록','집중한 시간'],['routines','정기 업무','정기 업무 체크'],['money','가계부','지출·자산 내역'],['cycle','달빛 노트','민감한 기록이에요. 꼭 필요할 때만 켜 주세요']];
 const myItems=c=>((c.a===ACC.me?.id?c.a_items:c.b_items)||{});
 const theirItems=c=>{const o=(c.a===ACC.me?.id?c.b_items:c.a_items)||{};return{...(theyShare(c)?{events:true}:{}),...(((c.a===ACC.me?.id)?c.b_money:c.a_money))?{money:true}:{},...o}};
+const shareState=k=>{const cs=(ACC.conns||[]).filter(c=>c.status==='accepted');const on=cs.filter(c=>{const mi=myItems(c);return k in mi?!!mi[k]:(k==='events'?!!iShare(c):k==='money'?!!iMoney(c):false)});return{cs,on,names:on.map(c=>nameOf(otherOf(c)))}};
+const shareChip=k=>{try{const st=shareState(k);const on=st.on.length>0;const label=on?esc(st.names.join('·'))+'와 공유 중':'나만 보기';return `<button type="button" class="shchip${on?' on':''}" data-act="shareGo" data-v="${k}" title="공유 설정 열기"><i></i>${label}</button>`}catch(e){return ''}};
 function shareDlg(cid){const c=ACC.conns.find(x=>x.id===cid);if(!c)return;const mi=myItems(c),leg={events:iShare(c),money:iMoney(c),pet:true};
  openDlg(`<h2>${esc(nameOf(otherOf(c)))}에게 보여 줄 것</h2><p class="small muted" style="margin-top:0">켜는 항목만 상대에게 보여요. 끄면 바로 안 보여요. 상대도 자기 쪽에서 따로 켜야 그 사람 것이 나에게 보여요.</p>
  <div class="list">${SHARE_ITEMS.map(([k,l,d])=>{const on=k in mi?!!mi[k]:!!leg[k];return `<label class="toggle"><span><b>${l}</b><small class="small muted" style="display:block">${d}</small></span><input type="checkbox" class="sw" data-item="${k}" ${on?'checked':''}></label>`}).join('')}</div>
@@ -3440,7 +3455,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.12.2',CACHE_VER='lotto-planner-v13-9-1';
+const APP_VER='13.12.3',CACHE_VER='lotto-planner-v13-9-1';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -4342,7 +4357,7 @@ function vWork(){
  const sumOf=per=>otMonth(ym,per).reduce((a,b)=>a+(+b.hours||0),0);
  const list=otMonth(ym).sort((a,b)=>b.date.localeCompare(a.date));
  const types=DB.shift_types.slice().sort((a,b)=>a.sort-b.sort);
- return `<div class="row"><h1 style="margin:0">${esc(L('work'))}</h1><span class="spacer"></span><button class="btn pri sm" data-act="editOT">+ 초과근무</button></div>
+ return `<div class="row"><h1 style="margin:0">${esc(L('work'))}</h1>${shareChip('shift')}<span class="spacer"></span><button class="btn pri sm" data-act="editOT">+ 초과근무</button></div>
  <div class="grid g2" style="margin-top:.9rem">
  ${payCard()}
  <div class="card"><div class="row"><h2 style="margin:0">초과근무 기록</h2><span class="spacer"></span><span style="display:inline-flex;align-items:center;white-space:nowrap"><button class="ib" data-act="otPrev" aria-label="이전 달">‹</button><b>${m}월</b><button class="ib" data-act="otNext" aria-label="다음 달">›</button></span></div>
@@ -4722,7 +4737,7 @@ function vMoney(){
  const ps=mpartners();
  const who=ps.length?`<div class="seg">${[['me','나'],...ps.map(id=>[id,nameOf(id)]),['all','가족']].map(([k,l])=>`<button data-act="mWho" data-v="${k}" aria-pressed="${MS.who===k}">${esc(l)}</button>`).join('')}</div>`:'';
  const body={home:mHome,list:mList,budget:mBudget,cards:mCards,assets:mAssets,fixed:mFixed,stats:mStats,report:mReport}[MS.tab]();
- return `<div class="row"><h1 style="margin:0">${esc(L('money'))}</h1><span class="spacer"></span>${who}<button class="btn sm" data-act="mCats">분류</button><label class="btn sm">📷 영수증<input type="file" id="mScan" accept="image/*,application/pdf,.csv,.xlsx,.xls" multiple hidden></label><button class="btn pri sm" data-act="newTx">+ 기록</button></div>
+ return `<div class="row"><h1 style="margin:0">${esc(L('money'))}</h1>${shareChip('money')}<span class="spacer"></span>${who}<button class="btn sm" data-act="mCats">분류</button><label class="btn sm">📷 영수증<input type="file" id="mScan" accept="image/*,application/pdf,.csv,.xlsx,.xls" multiple hidden></label><button class="btn pri sm" data-act="newTx">+ 기록</button></div>
  ${ps.length?'':`<p class="small muted" style="margin:.6rem 0 0">아내와 살림을 나눠 기록하고 가족 합계로 보려면, 더보기 → 가족 연결에서 서로 연결한 뒤 「보여 줄 것」에서 가계부를 켜 주세요. 켜면 위에 나 · 아내 · 가족 탭이 생겨요.</p>`}
  <form class="quick" id="mQuick" style="margin-top:.8rem"><input id="mQuickIn" placeholder="예: 점심 김밥천국 8000 · 어제 주유 5만" autocomplete="off" aria-label="빠른 기록"><button class="btn pri">기록</button></form>
  <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-act="mTab" data-v="${k}" aria-selected="${MS.tab===k}">${l}</button>`).join('')}</div>${body}`;
@@ -6406,7 +6421,7 @@ function editEvent(id,day,occ){
  const e=DB.events.find(x=>x.id===id)||{title:'',all_day:false,start_at:(()=>{const d=parse(day||today());d.setHours(9,0);return d.toISOString()})(),reminders:[10]};
  const s0=new Date(e.start_at),en0=e.end_at?new Date(e.end_at):new Date(s0.getTime()+36e5),startDay=ymd(s0);
  if(!e.rrule||occ===startDay)occ=e.rrule?occ:null;const shift=occ?diffDays(startDay,occ):0,s=addDays(s0,shift),en=addDays(en0,shift);
- openDlg(`<h2>${id?'일정 고치기':'새 일정'}</h2>${occ?`<p class="small" style="margin:0;color:var(--accink);font-weight:750">반복 일정 · ${fmtDate(occ)} 회차를 열었어요</p>`:''}<label class="f">제목<input name="title" required value="${esc(e.title)}" placeholder="예: 본부 회의"></label><div class="f">구분<div class="seg areaseg">${[['work','💼 업무'],['personal','🏠 개인']].map(([k,l])=>`<label><input type="radio" name="area" value="${k}" ${(e.area||(S.view==='personal'?'personal':'work'))===k?'checked':''}>${l}</label>`).join('')}</div></div>
+ openDlg(`<h2>${id?'일정 고치기':'새 일정'} ${shareChip('events')}</h2>${occ?`<p class="small" style="margin:0;color:var(--accink);font-weight:750">반복 일정 · ${fmtDate(occ)} 회차를 열었어요</p>`:''}<label class="f">제목<input name="title" required value="${esc(e.title)}" placeholder="예: 본부 회의"></label><div class="f">구분<div class="seg areaseg">${[['work','💼 업무'],['personal','🏠 개인']].map(([k,l])=>`<label><input type="radio" name="area" value="${k}" ${(e.area||(S.view==='personal'?'personal':'work'))===k?'checked':''}>${l}</label>`).join('')}</div></div>
  <label class="toggle" style="padding:.2rem 0;border:0"><span><b>하루 종일</b></span><input type="checkbox" class="sw" name="all_day" ${e.all_day?'checked':''}></label>
  <div class="two"><label class="f">시작 날짜<input type="date" name="date" value="${ymd(s)}" required></label><label class="f">시작 시간<input type="time" name="st" value="${hm(s)}"></label><label class="f">끝 날짜<input type="date" name="edate" value="${ymd(en)}"></label><label class="f">끝 시간<input type="time" name="et" value="${hm(en)}"></label></div>
  <div class="two">${comboField('category','분류',opt(e.category_id)?.label||'','cat')}${comboField('place','장소',e.place||'','place')}</div>
@@ -6646,7 +6661,7 @@ document.addEventListener('click',async e=>{
   calNext:()=>{const d=parse(S.cur);S.calMode==='month'||S.view==='habits'?d.setMonth(d.getMonth()+1,1):d.setDate(d.getDate()+(S.calMode==='week'?7:30));S.cur=ymd(d);render()},
   calToday:()=>{S.cur=today();render()},calMode:()=>{S.calMode=v;render()},taskTab:()=>{S.taskTab=v;render()},taskView:()=>{S.taskView=v;render()},cycle:()=>{S.cycle=v;render()},
   setSize:async()=>{await setPref('size',+v);render()},
-  mTab:()=>{MS.tab=v;if(S.view!=='money')go('money');else render()},mWho:()=>{MS.who=v;render()},mPrev:()=>{MS.mon=monAdd(MS.mon,-1);render()},mNext:()=>{MS.mon=monAdd(MS.mon,1);render()},mThis:()=>{MS.mon=today().slice(0,7);render()},mKind:()=>{MS.kind=v;render()},
+  mTab:()=>{MS.tab=v;if(S.view!=='money')go('money');else render()},shareGo:()=>{const c=(ACC.conns||[]).find(x=>x.status==='accepted');if(c)shareDlg(c.id);else go('family')},mWho:()=>{MS.who=v;render()},mPrev:()=>{MS.mon=monAdd(MS.mon,-1);render()},mNext:()=>{MS.mon=monAdd(MS.mon,1);render()},mThis:()=>{MS.mon=today().slice(0,7);render()},mKind:()=>{MS.kind=v;render()},
   newTx:()=>editTx(null),editTx:()=>editTx(id),editAsset:()=>editAsset(id),editFixed:()=>editFixed(id),mCats:()=>mCatsDlg(),editMCat:()=>editMCat(id,v),mExport:()=>exportMoney(),editCard:()=>editCard(v!=null&&v!==''?+v:null),mReportPrint:()=>mReportPrint(),
   inbOpen:()=>inbOpen(id),trash:()=>go('trash'),trashRestore:()=>trashRestore(v,id),trashEmpty:async()=>{if(!confirm('휴지통을 지금 비울까요? 복구할 수 없어요'))return;const n=await purgeTrash(true);render();toast(`${n}개를 완전히 지웠어요`)},inbCopy:async()=>{try{await navigator.clipboard.writeText(INB_PHRASE);toast('복사했어요. Claude 대화창에 붙여 넣으세요')}catch(e){toast(INB_PHRASE)}},docOpen:()=>docOpen(id),docK:()=>{DOCK=v;render()},docGroupToggle:()=>{DG_CLOSED.has(id)?DG_CLOSED.delete(id):DG_CLOSED.add(id);render()},docMake:()=>docMake(id,v.split('|')),mtDocNew:()=>{DOC_PICK=true;DOC_MT=true;DOC_SEL.clear();DG_CLOSED.clear();S.view='docs';render();scrollTo(0,0)},mtStep:()=>mtSetStep(+v),mtSave:()=>{const t=document.querySelector('#mtTopic')?.value.trim()||'';mtDocDlg(t,t?`회의 주제: ${t}\n\n[회의 결론]\n\n[배정]\n`:'')},mtAsk:()=>mtSend(),mtSelect:()=>{if(MT_SEL===id&&MT_OPEN.has(id))MT_OPEN.delete(id);else{MT_SEL=id;MT_OPEN.clear();MT_OPEN.add(id)}const el=document.querySelector('#mtLive');if(el){el.innerHTML=termHTML(mtLiveHTML());const r=el.querySelector(`.mt-req[data-id="${id}"]`);if(r&&(r.getBoundingClientRect().top<70||r.getBoundingClientRect().top>innerHeight))r.scrollIntoView({block:'center'})}},mtRefresh:()=>mtRefreshBtn(),mtToDoc:()=>mtToDoc(id),docToMeeting:()=>docToMeetingIds([...DOC_SEL]),
   inbPick:()=>{INB_PICK=!INB_PICK;if(!INB_PICK)INB_SEL.clear();render()},
