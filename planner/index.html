@@ -2903,7 +2903,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='12.7.0',CACHE_VER='lotto-planner-v12-7-0';
+const APP_VER='12.7.1',CACHE_VER='lotto-planner-v12-7-1';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -4774,8 +4774,13 @@ const idOf=e=>String(e||'').replace(ID_DOM,'');
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmbHp3b2JnZHJzYmJ3dm1oeW1uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NDk4MzMsImV4cCI6MjExMzMyNTgzM30.Y_6qRBWw-Bjhj7DU8DFDMYBnQxKdZ4c-pAx00RtU3Dg';
 async function accountApi(b,tok){let r,j;try{r=await fetch(`${SB_URL}/functions/v1/account`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(tok||SB_ANON),apikey:SB_KEY},body:JSON.stringify(b)});j=await r.json()}catch(e){throw new Error('서버에 연결하지 못했어요. 인터넷을 확인해 주세요')}if(!r.ok||!j.ok)throw new Error(j.error||'처리하지 못했어요. 잠시 뒤 다시 해 주세요')}
 async function logOut(ask=true){
- if(mode==='sb'){if(ask&&!confirm('로그아웃할까요?'))return;try{await sb.auth.signOut({scope:'local'})}catch(e){}sessionStorage.removeItem('lp-live');location.reload();return}
- mode='';user=null;loginScreen()}
+ if(mode!=='sb'){mode='';user=null;loginScreen();return}
+ if(ask){openDlg(`<h2>로그아웃할까요?</h2><p class="small muted" style="margin:0">이 기기에서만 로그아웃해요. 기록은 서버에 그대로 남아요.</p><div class="row" style="margin-top:1rem"><span class="spacer"></span><button class="btn" value="cancel" formnovalidate>취소</button><button class="btn pri" value="save">로그아웃</button></div>`,async()=>{const b=body.querySelector('[value=save]');if(b){b.disabled=true;b.textContent='로그아웃하는 중…'}await logOut(false);return false});return}
+ /* 서버 응답이 없거나 실패해도 이 기기의 로그인 정보는 반드시 지워요 */
+ try{await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+ for(const st of[localStorage,sessionStorage])try{for(const k of Object.keys(st))if(/^sb-.+-auth-token/.test(k)||k==='lp-live')st.removeItem(k)}catch(e){}
+ try{await navigator.credentials?.preventSilentAccess?.()}catch(e){}
+ location.replace(location.pathname+'?out='+Date.now())}
 function loginHead(t,sub){const night=isNight();document.documentElement.dataset.theme=night?'dark':'light';return `<div class="pic">${lotto(night?'sleep':'happy',night?'moon':'heart')}</div><h1 style="text-align:center;margin:0">${t}</h1><p class="muted" style="text-align:center;margin:0">${sub}</p>`}
 function loginScreen(msg=''){
  $('#root').innerHTML=`<div class="login"><form class="card" id="loginForm">${loginHead('로또 플래너','일정 · 할 일 · 근무 · 운동을 한곳에서')}
