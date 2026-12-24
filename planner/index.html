@@ -3456,7 +3456,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.12.8',CACHE_VER='lotto-planner-v13-9-1';
+const APP_VER='13.12.9',CACHE_VER='lotto-planner-v13-9-1';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -5981,14 +5981,26 @@ function vizWeek(){
  return `<section class="vz-card w"><div class="vz-h">🗓 주간 일정<span class="sp"></span>${chips}<button class="vz-nav" data-act="vizWk" data-v="-1" aria-label="지난주">‹</button><span class="small muted">${rng}</span><button class="vz-nav" data-act="vizWk" data-v="1" aria-label="다음주">›</button>${VZ.wk?`<button class="vz-chip" data-act="vizWk" data-v="0">이번 주</button>`:''}<button class="vz-chip" data-act="vizFull">${VZ.full?'접기':'시간 펼치기'}</button></div>
  <div class="wkg-head"><span></span>${head}</div>${ad}<div class="wkg"><div>${hrs}</div>${cols}</div></section>`;
 }
+const SLP_CHK_DEF=[{id:'coffee',label:'오후 2시 이후 커피 X'},{id:'wake',label:'같은 시간에 일어나기'}];
+function slpChkItems(){const v=prefs().sleepChkItems;if(Array.isArray(v))return v.filter(x=>x&&x.id&&String(x.label||'').trim()).map(x=>({id:String(x.id),label:String(x.label)}));return SLP_CHK_DEF.map(x=>({...x}))}
+function slpChkDlg(){let items=slpChkItems().map(x=>({...x}));
+ const draw=()=>{body.querySelector('#slpChkOrd').innerHTML=items.length?items.map((x,i)=>`<div class="item"><div class="t"><input type="text" data-slpl="${i}" value="${esc(x.label)}" maxlength="40" placeholder="체크 문구" aria-label="체크 문구" style="width:100%"></div><div class="acts" style="margin:0;align-items:center"><button type="button" class="ib" data-slpmv="${i}:-1" aria-label="위로">▲</button><button type="button" class="ib" data-slpmv="${i}:1" aria-label="아래로">▼</button><button type="button" class="ib" data-slpdel="${i}" aria-label="삭제">✕</button></div></div>`).join(''):'<p class="small muted" style="text-align:center;padding:.8rem 0">체크 문구가 없어요. 아래에서 추가할 수 있어요.</p>'};
+ const sync=()=>{body.querySelectorAll('[data-slpl]').forEach(inp=>{const i=+inp.dataset.slpl;if(items[i])items[i].label=inp.value})};
+ openDlg(`<h2>🌙 수면 체크 문구</h2><p class="small muted" style="margin:0">문구를 고치고, ▲▼로 순서를 바꾸고, ✕로 없앨 수 있어요. 내 계정에만 저장돼서 같은 계정 폰·PC에는 같이 적용되고 상대 계정 화면은 그대로예요. 체크한 기록은 날짜별로 그대로 남아요.</p><div class="list ordlist" id="slpChkOrd"></div><div class="row"><button type="button" class="btn sm" id="slpChkAdd">＋ 문구 추가</button><button type="button" class="btn sm" id="slpChkReset">기본 문구로 되돌리기</button></div>${btns(false)}`,async()=>{sync();const out=items.map(x=>({id:x.id,label:String(x.label||'').trim()})).filter(x=>x.label);await setPref('sleepChkItems',out);render();toast('수면 체크 문구를 바꿨어요')});
+ draw();const box=body.querySelector('#slpChkOrd');
+ box.onclick=e=>{const mv=e.target.closest('[data-slpmv]'),del=e.target.closest('[data-slpdel]');sync();
+  if(mv){const[i,d]=mv.dataset.slpmv.split(':').map(Number),j=i+d;if(j<0||j>=items.length)return;[items[i],items[j]]=[items[j],items[i]];draw()}
+  else if(del){items.splice(+del.dataset.slpdel,1);draw()}};
+ body.querySelector('#slpChkAdd').onclick=()=>{sync();if(items.length>=10){toast('체크 문구는 10개까지 넣을 수 있어요');return}items.push({id:'c'+Date.now().toString(36)+Math.floor(Math.random()*999),label:''});draw();const inps=body.querySelectorAll('[data-slpl]');inps[inps.length-1]?.focus()};
+ body.querySelector('#slpChkReset').onclick=()=>{items=SLP_CHK_DEF.map(x=>({...x}));draw()};}
 function vizSleep(){
  const t=today(),log=prefs().sleepLog||{},rec=log[t]||{min:0,chk:{}};
  const min=rec.min||0,h=Math.floor(min/60),m=min%60;
  const frac=Math.min(1,min/(10*60)),ang=-90+frac*180;
  const arcLen=Math.PI*84,off=arcLen*(1-frac);
  const grade=min>=7*60&&min<=9*60?['목표 달성 ✓','#1f7a4d']:min>=6*60?['보통','#995c00']:min>0?['부족','#c92a2a']:['기록해 보세요','var(--sub)'];
- const chk=(k,l)=>`<button class="slp-chk ${rec.chk?.[k]?'on':''}" data-act="slpChk" data-v="${k}"><i>${rec.chk?.[k]?'✓':''}</i><span>${l}</span></button>`;
- return `<section class="vz-card"><div class="vz-h">🌙 수면<span class="sp"></span><span class="small" style="color:${grade[1]};font-weight:800">${grade[0]}</span></div>
+ const chk=x=>`<button class="slp-chk ${rec.chk?.[x.id]?'on':''}" data-act="slpChk" data-v="${esc(x.id)}"><i>${rec.chk?.[x.id]?'✓':''}</i><span>${esc(x.label)}</span></button>`;
+ return `<section class="vz-card"><div class="vz-h">🌙 수면<span class="sp"></span><span class="small" style="color:${grade[1]};font-weight:800">${grade[0]}</span><button class="vz-chip" data-act="slpEdit" aria-label="수면 체크 문구 편집" title="체크 문구 편집">✏️ 문구</button></div>
  <div class="slp-g" data-act="slpAdd" role="button" aria-label="수면 30분 더하기" title="누르면 30분씩 채워져요">
  <svg viewBox="0 0 200 116" width="100%" style="max-width:230px;display:block;margin:0 auto">
   <path d="M16 100 A84 84 0 0 1 184 100" fill="none" stroke="var(--line)" stroke-width="13" stroke-linecap="round"/>
@@ -6001,7 +6013,7 @@ function vizSleep(){
  <div class="slp-sub">목표 7~9시간 · 게이지를 끌면 5분 단위, 누르면 30분씩</div></div>
  <div class="slp-presets">${[5,6,7,8].map(hh=>`<button class="vz-chip ${min===hh*60?'on':''}" data-act="slpSet" data-v="${hh*60}">${hh}시간</button>`).join('')}</div>
  <div class="slp-row"><button class="vz-chip" data-act="slpSub">−30분</button><button class="vz-chip" data-act="slpAdd">+30분</button><span class="sp" style="flex:1"></span><span class="small muted">어젯밤 수면</span></div>
- ${chk('coffee','오후 2시 이후 커피 X')}${chk('wake','같은 시간에 일어나기')}</section>`;
+ ${slpChkItems().map(chk).join('')}</section>`;
 }
 function vizRing(){
  const t=today(),a=tasksOn(t),d=a.filter(x=>x.done_at).length,tot=a.length;
@@ -6064,7 +6076,7 @@ document.addEventListener('pointerdown',e=>{
 function vDash(){const P=dashParts(),p=prefs(),t=today(),wx=p.showWeather&&WX&&WX.key===`${p.lat},${p.lon}`&&WX.t!=null?WX:null,late=openTasks().filter(x=>x.due_date&&x.due_date<t).length;
  return `<div class="ds"><header class="ds-h">${chars()?`<span class="ds-l">${lottoFace()}</span>`:''}<div><h1>한눈에 보기</h1><p>${fmtDate(t)}${wx?` · ${WCODE(wx.code)[1]} ${Math.round(wx.t)}°`:''}${late?` · <b>기한 지난 일 ${late}개</b>`:''}</p></div><button class="btn sm" data-act="dashFree">직접 배치</button></header>
  ${vizCards()}${P.length?`<div class="ds-c">${P.map(x=>`<button class="ds-x ${x.html?'':'sm'} ${x.w?'w':''}" data-go="${x.go}" style="--c:${x.c}"><span class="ds-n"><i>${icon(x.ic)}</i>${esc(x.n)}</span><b>${x.big}</b><small class="ds-u">${x.sub}</small>${x.html}</button>`).join('')}</div><p class="small muted ds-e">기록이 있는 것만 보여요. 새로 쓰기 시작하면 자동으로 나타나요.</p>`:`<div class="card td-e"><b>아직 보여 드릴 기록이 없어요</b><span>할 일이나 일정을 하나만 적어도 여기에 정리돼요</span><button class="btn pri" data-act="addSheet">새로 기록</button></div>`}</div>`}
-const ACT_DS=(id,v)=>({vizWk:()=>{VZ.wk=+v===0?0:VZ.wk+ +v;render()},vizFil:()=>{VZ.fil=v;render()},vizFull:()=>{VZ.full=!VZ.full;render()},slpAdd:()=>slpSave(r=>r.min=Math.min(14*60,(r.min||0)+30)),slpSub:()=>slpSave(r=>r.min=Math.max(0,(r.min||0)-30)),slpSet:()=>slpSave(r=>r.min=+v),slpChk:()=>slpSave(r=>{r.chk=r.chk||{};r.chk[v]=!r.chk[v]}),dashFree:()=>setPref('boardFree',true).then(()=>render()),dashAuto:()=>{S.bEdit=false;setPref('boardFree',false).then(()=>render())}});
+const ACT_DS=(id,v)=>({vizWk:()=>{VZ.wk=+v===0?0:VZ.wk+ +v;render()},vizFil:()=>{VZ.fil=v;render()},vizFull:()=>{VZ.full=!VZ.full;render()},slpAdd:()=>slpSave(r=>r.min=Math.min(14*60,(r.min||0)+30)),slpSub:()=>slpSave(r=>r.min=Math.max(0,(r.min||0)-30)),slpSet:()=>slpSave(r=>r.min=+v),slpChk:()=>slpSave(r=>{r.chk=r.chk||{};r.chk[v]=!r.chk[v]}),slpEdit:()=>slpChkDlg(),dashFree:()=>setPref('boardFree',true).then(()=>render()),dashAuto:()=>{S.bEdit=false;setPref('boardFree',false).then(()=>render())}});
 
 /* ================= v13.4 말로 시키면 바로 적용: 일정·할 일·살림·로또·출퇴근·공부·메시지·화면 이동 ================= */
 const CMD=(()=>{
