@@ -1348,7 +1348,23 @@ async function remove(t,id){
  const{error}=await sb.from(t).delete().eq('id',id);if(error)toast('지우지 못했어요: '+error.message);
 }
 const prefs=()=>({...DEFAULT_PREFS,...(DB.settings[0]?.prefs||{})});
-const L=k=>prefs().labels?.[k]||DEFAULT_LABELS[k];
+const L=k=>{if(k==='inbox'&&!isOwnerAccount())return'받은 업무함';return prefs().labels?.[k]||DEFAULT_LABELS[k]};
+const isOwnerAccount=()=>mode!=='sb'||!ACC.me||!!ACC.me.is_admin;
+function termText(t){if(isOwnerAccount()||typeof t!=='string')return t;return t
+ .replaceAll('받은 공문함','받은 업무함').replaceAll('공문함','업무함')
+ .replaceAll('공문서 분석','업무 문서 분석').replaceAll('공문 분석','업무 문서 분석')
+ .replaceAll('공문서 사진','업무 문서 사진').replaceAll('공문서','업무 문서')
+ .replaceAll('공문 찍기','업무 문서 찍기').replaceAll('공문 넣기','업무 자료 넣기')
+ .replaceAll('공문 보기','원본 보기').replaceAll('공문 처리해 줘','업무 문서 처리해 줘')
+ .replaceAll('공문 조건','업무 문서 조건').replaceAll('공문 요구','업무 요구')
+ .replaceAll('공문별로','업무별로').replaceAll('공문·업무 마감','업무 마감')
+ .replaceAll('공문 대기','업무 대기').replaceAll('협조 공문 회신','업무 회신')
+ .replaceAll('금요일 공문 회신','금요일 업무 회신').replaceAll('예시 공문','예시 업무 문서')
+ .replaceAll('[공문]','[업무 문서]').replaceAll('📄 공문','📄 업무 문서')
+ .replaceAll('공문을','업무 문서를').replaceAll('공문이','업무 문서가')
+ .replaceAll('공문은','업무 문서는').replaceAll('공문과','업무 문서와')
+ .replaceAll('공문','업무 문서')}
+const termHTML=html=>termText(String(html));
 async function savePrefs(p){await upsert('settings',{user_id:user?.id||'demo',prefs:p})}
 async function setPref(k,v){const p=prefs();p[k]=v;await savePrefs(p)}
 const opt=id=>DB.options.find(o=>o.id===id);
@@ -1960,7 +1976,7 @@ const DOC_KINDS=['계획 문서','1장 보고서','세부 계획서','알림 문
 let DOCK='all';
 function meetingVirtualDocs(){
  const have=new Set((DB.doc_files||[]).filter(x=>!x.deleted_at&&x.inbox_id).map(x=>x.inbox_id));
- return (DB.doc_inbox||[]).filter(x=>!x.deleted_at&&x.source==='meeting'&&!have.has(x.id)).map(x=>{
+ return (DB.doc_inbox||[]).filter(x=>!x.deleted_at&&x.source==='meeting'&&(mode!=='sb'||x.user_id===user?.id)&&!have.has(x.id)).map(x=>{
   const speeches=x.result?.meeting?.speeches||[],summary=x.result?.meeting?.summary||'';
   return{id:'meeting:'+x.id,inbox_id:x.id,kind:'회의실 자료',group_title:x.title||'AI 회의실',title:x.title||'회의 주제',version:1,created_at:x.created_at,updated_at:x.updated_at,
    content:[`회의 주제: ${x.title||''}`,`상태: ${x.status||''}`,'',...speeches.map(sp=>`[${sp.stage||'발언'}] ${sp.speaker||''}\n${sp.content||''}`),summary?`\n[회의 요약]\n${summary}`:''].join('\n\n').trim(),_meeting:true};
@@ -1974,8 +1990,8 @@ function vDocs(){
  return `<div class="docs"><div class="row"><h1 style="margin:0">문서함</h1><span class="spacer"></span><button class="btn sm" data-act="docPick">${DOC_PICK?'선택 취소':'선택 삭제'}</button><button class="btn pri sm" data-act="mtDocNew">+ 회의실 자료 넣기</button></div>
  ${DOC_PICK?pickBarHTML('doc',L2.length,DOC_SEL.size):''}<p class="small muted" style="margin:.4rem 0 .6rem">Claude가 만든 문서가 공문별로 묶여 들어와요. AI 회의실 결과는 「회의실 자료」로 따로 저장돼요. 문서를 꾹 누르면 여러 개 선택해서 지울 수 있어요. 「한글」 표시가 있는 건 한글 파일로 미리 보고 받을 수 있어요.</p>
  <div class="chips">${['all',...DOC_KINDS].map(k=>`<button class="chip ${DOCK===k?'on':''}" data-act="docK" data-v="${k}">${k==='all'?'전체':k}</button>`).join('')}</div>
- ${gs.map(([k,ds])=>{const ib=inb[k];const allSel=ds.every(d=>DOC_SEL.has(d.id));return `<div class="card dgrp"><div class="dg-h">${DOC_PICK?`<input class="pickchk" type="checkbox" data-docgroup="${esc(k)}" ${allSel?'checked':''} aria-label="묶음 전체 선택">`:''}<b>📁 ${esc(ib?.title||ds[0].group_title||'따로 만든 문서')}</b>${ib?`<button class="btn ghost sm" data-act="inbOpen" data-id="${ib.id}">공문 보기</button>`:''}</div>
-  ${ds.sort((a,b)=>DOC_KINDS.indexOf(a.kind)-DOC_KINDS.indexOf(b.kind)).map(d=>{const inner=`<span class="tag">${esc(d.kind)}</span><span class="df-t">${esc(d.title)}</span>${d.file_b64?'<span class="tag hw">한글</span>':''}<small>V${d.version||1}</small>`;return DOC_PICK?`<div class="dfile pick"><input class="pickchk" type="checkbox" data-docpick="${d.id}" ${DOC_SEL.has(d.id)?'checked':''} aria-label="선택"><button class="open" data-act="docOpen" data-id="${d.id}">${inner}</button></div>`:`<button class="dfile" data-act="docOpen" data-id="${d.id}">${inner}</button>`}).join('')}</div>`}).join('')||`<div class="card"><p class="small muted" style="margin:.4rem 0">아직 만든 문서가 없어요. 받은 공문함에 공문을 넣고 Claude 대화창에서 「공문 처리해 줘」라고 해 보세요.</p></div>`}</div>`}
+ ${gs.map(([k,ds])=>{const ib=inb[k];const allSel=ds.every(d=>DOC_SEL.has(d.id));return `<div class="card dgrp"><div class="dg-h">${DOC_PICK?`<input class="pickchk" type="checkbox" data-docgroup="${esc(k)}" ${allSel?'checked':''} aria-label="묶음 전체 선택">`:''}<button type="button" class="btn ghost sm" data-act="docGroupToggle" data-id="${esc(k)}" aria-expanded="${!DG_CLOSED.has(k)}"><b>📁 ${esc(ib?.title||ds[0].group_title||'따로 만든 문서')}</b> ${DG_CLOSED.has(k)?'펼치기 ▾':'접기 ▴'}</button>${ib?`<button class="btn ghost sm" data-act="inbOpen" data-id="${ib.id}">공문 보기</button>`:''}</div>
+  ${DG_CLOSED.has(k)?'':ds.sort((a,b)=>DOC_KINDS.indexOf(a.kind)-DOC_KINDS.indexOf(b.kind)).map(d=>{const inner=`<span class="tag">${esc(d.kind)}</span><span class="df-t">${esc(d.title)}</span>${d.file_b64?'<span class="tag hw">한글</span>':''}<small>V${d.version||1}</small>`;return DOC_PICK?`<div class="dfile pick"><input class="pickchk" type="checkbox" data-docpick="${d.id}" ${DOC_SEL.has(d.id)?'checked':''} aria-label="선택"><button class="open" data-act="docOpen" data-id="${d.id}">${inner}</button></div>`:`<button class="dfile" data-act="docOpen" data-id="${d.id}">${inner}</button>`}).join('')}}</div>`}).join('')||`<div class="card"><p class="small muted" style="margin:.4rem 0">아직 만든 문서가 없어요. 받은 공문함에 공문을 넣고 Claude 대화창에서 「공문 처리해 줘」라고 해 보세요.</p></div>`}</div>`}
 function docOpen(id){const d=allDocFiles().find(x=>x.id===id);if(!d)return;
  const fn=d.file_name||(d.title+'.hwpx');const hasF=!!d.file_b64;
  openDlg(`<h2>${esc(d.title)}</h2><p class="small muted" style="margin-top:0">${esc(d.kind)} · V${d.version||1} · ${fmtDate((d.created_at||'').slice(0,10)||today())}</p>
@@ -2145,8 +2161,8 @@ function mtSetStep(n,auto){
 }
 setInterval(()=>{if(typeof S==='undefined'||S.view!=='meeting'){MT_IN=false;return}if(MT_AUTO&&document.querySelector('.mt-office'))mtSetStep(MT_STEP+1,true)},4500);
 const mtDocs=()=>allDocFiles().filter(x=>x.kind==='회의실 자료').sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
-const mtReqs=()=>(DB.doc_inbox||[]).filter(x=>!x.deleted_at&&x.source==='meeting').sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
-let MT_SEL=null,MT_SIG='',MT_REFRESHING=false,MT_LAST='',MT_ERR='';
+const mtReqs=()=>(DB.doc_inbox||[]).filter(x=>!x.deleted_at&&x.source==='meeting'&&(mode!=='sb'||x.user_id===user?.id)).sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
+let MT_SEL=null,MT_SIG='',MT_REFRESHING=false,MT_LAST='',MT_ERR='';const MT_OPEN=new Set(),DG_CLOSED=new Set();
 const MT_STATUS={waiting:'접수 대기',working:'회의 중',done:'회의 끝',draft_req:'회의 중',error:'확인 필요'};
 const mtSpeeches=x=>x?.result?.meeting?.speeches||x?.result?.speeches||[];
 const mtSummary=x=>x?.result?.meeting?.summary||x?.result?.summary||'';
@@ -2160,14 +2176,15 @@ function mtSpeakerMeta(name){
 function mtLiveHTML(){
  const reqs=mtReqs();
  if(!MT_SEL||!reqs.some(x=>x.id===MT_SEL))MT_SEL=reqs[0]?.id||null;
+ if(MT_SEL&&!MT_OPEN.size)MT_OPEN.add(MT_SEL);
  const cur=reqs.find(x=>x.id===MT_SEL)||null;
  const speeches=cur?mtSpeeches(cur):[];
  const summary=cur?mtSummary(cur):'';
  return `<div class="card"><div class="row"><h2 style="margin:0">실시간 회의</h2><span class="spacer"></span><button type="button" class="btn ghost sm" data-act="mtRefresh">새로고침</button></div>
  <p class="small muted" style="margin:.35rem 0 .6rem">주제를 보내면 회의가 실제로 등록돼요. 윌리엄이 접수하면 발언이 이 화면에 실시간으로 쌓입니다.${MT_LAST?` · 마지막 확인 ${MT_LAST}`:''}</p>
  ${MT_ERR?`<p class="err">실시간 확인이 막혔어요: ${esc(MT_ERR)} 새로고침을 눌러 다시 확인해 주세요.</p>`:''}
- ${reqs.length?`<div class="mt-live-list">${reqs.slice(0,12).map(x=>`<button type="button" class="mt-req ${x.id===MT_SEL?'on':''}" data-act="mtSelect" data-id="${x.id}"><span class="mt-status ${x.status}">${MT_STATUS[x.status]||x.status}</span><b>${esc(x.title||'회의 주제')}</b><small>${fmtDate((x.created_at||'').slice(0,10)||today())} · 발언 ${mtSpeeches(x).length}개</small></button>`).join('')}</div>`:'<div class="mt-empty">아직 등록된 회의가 없어요. 위에서 주제를 보내 보세요.</div>'}
- ${cur?`<h3 style="margin:.8rem 0 .2rem">${esc(cur.title||'회의 주제')}</h3><p class="small muted" style="margin:0">상태: ${MT_STATUS[cur.status]||cur.status}${cur.status==='waiting'?' · 윌리엄 접수 대기 중':cur.status==='working'?' · 발언이 쌓이는 중':''}</p>
+ ${reqs.length?`<div class="mt-live-list">${reqs.slice(0,12).map(x=>`<button type="button" class="mt-req ${x.id===MT_SEL?'on':''}" data-act="mtSelect" data-id="${x.id}" aria-expanded="${MT_OPEN.has(x.id)}"><span class="mt-status ${x.status}">${MT_STATUS[x.status]||x.status}</span><b>${esc(x.title||'회의 주제')}</b><small>${fmtDate((x.created_at||'').slice(0,10)||today())} · 발언 ${mtSpeeches(x).length}개 · ${MT_OPEN.has(x.id)?'접기 ▴':'펼치기 ▾'}</small></button>`).join('')}</div>`:'<div class="mt-empty">아직 등록된 회의가 없어요. 위에서 주제를 보내 보세요.</div>'}
+ ${cur&&MT_OPEN.has(cur.id)?`<h3 style="margin:.8rem 0 .2rem">${esc(cur.title||'회의 주제')}</h3><p class="small muted" style="margin:0">상태: ${MT_STATUS[cur.status]||cur.status}${cur.status==='waiting'?' · 윌리엄 접수 대기 중':cur.status==='working'?' · 발언이 쌓이는 중':''}</p>
  <div class="mt-chat">${speeches.length?speeches.map(sp=>{const m=mtSpeakerMeta(sp.speaker||sp.name);return `<div class="mt-msg"><span class="mt-ava" style="background:${m.color}">${esc(m.initial)}</span><div class="mt-bub"><b>${esc(m.name)}</b><small>${esc(sp.stage||m.title)}</small><p>${esc(sp.content||sp.text||'')}</p></div></div>`}).join(''):`<div class="mt-empty">${cur.status==='waiting'?'접수 대기 중이에요. 회의가 시작되면 첫 발언이 여기에 떠요.':'아직 발언이 없어요. 잠시만 기다려 주세요.'}</div>`}</div>
  ${summary?`<div class="dr-notes"><b>회의 요약</b><p style="white-space:pre-wrap">${esc(summary)}</p></div>`:''}`:''}
  </div>`;
@@ -2178,8 +2195,8 @@ async function mtRefresh(force){
  MT_REFRESHING=true;
  try{
   const [a,b]=await Promise.all([
-   sb.from('doc_inbox').select('*').eq('source','meeting').is('deleted_at',null).order('created_at',{ascending:false}).limit(30),
-   sb.from('doc_files').select('id,user_id,kind,group_title,inbox_id,title,content,version,file_name,created_at,updated_at,deleted_at').eq('kind','회의실 자료').is('deleted_at',null).order('created_at',{ascending:false}).limit(50)
+   sb.from('doc_inbox').select('*').eq('source','meeting').eq('user_id',user.id).is('deleted_at',null).order('created_at',{ascending:false}).limit(30),
+   sb.from('doc_files').select('id,user_id,kind,group_title,inbox_id,title,content,version,file_name,created_at,updated_at,deleted_at').eq('kind','회의실 자료').eq('user_id',user.id).is('deleted_at',null).order('created_at',{ascending:false}).limit(50)
   ]);
   if(a.error)throw a.error;
   const others=(DB.doc_inbox||[]).filter(x=>x.source!=='meeting');
@@ -2210,7 +2227,7 @@ async function mtSend(){
    answers:{meeting:{topic,detail,requested_at:new Date().toISOString()}},
    result:{meeting:{status:'waiting',speeches:[],summary:''}}
   });
-  MT_SEL=req.id;MT_SIG='';
+  MT_SEL=req.id;MT_OPEN.add(req.id);MT_SIG='';
   try{await insertRowVerified('doc_files',{kind:'회의실 자료',group_title:topic.slice(0,80),inbox_id:req.id,title:topic.slice(0,120),content:`회의 주제: ${topic}\n${detail?`\n추가 설명: ${detail}\n`:''}\n상태: 접수 대기\n\n회의 발언은 AI 회의실 실시간 화면에 쌓이고, 끝나면 이 자료에 결론이 정리돼요.`,version:1,created_at:new Date().toISOString()})}catch(e){console.warn('회의실 자료 placeholder failed',e);toast('회의는 등록됐지만 문서함 자료를 만들지 못했어요. 회의방에서는 볼 수 있어요')}
   S.view='meeting';render();toast('회의가 등록됐어요. 회의방으로 들어왔어요');
   setTimeout(()=>{document.querySelector('#mtLive')?.scrollIntoView({behavior:'smooth',block:'start'});mtRefresh(true)},80);
@@ -2236,7 +2253,7 @@ function vMeeting(){
  <label class="f"><input id="mtTopic" placeholder="예: 편도 수술 당일입원 vs 1박2일" autocomplete="off"></label>
  <label class="f">추가 설명 (선택)<textarea id="mtDetail" rows="3" placeholder="조건, 예산, 마감, 꼭 따져야 할 점을 적어 주세요"></textarea></label>
  <div class="row" style="margin-top:.5rem"><button type="button" class="btn pri" data-act="mtAsk">회의 시작하기</button><span class="spacer"></span><button type="button" class="btn sm" data-act="mtSave">문서함에 저장</button></div>
- <p class="small muted" style="margin:.5rem 0 0">보내면 바로 아래 회의방에 등록되고, 발언이 실시간 채팅으로 쌓여요.</p></div>
+ <p class="small muted" style="margin:.5rem 0 0">보내면 바로 아래 회의방에 등록되고, 발언이 실시간 채팅으로 쌓여요. 가족 계정도 각자 로그인해 쓸 수 있고, 회의 주제와 내용은 본인 계정에만 보여요.</p></div>
  <div id="mtLive">${mtLiveHTML()}</div>
  ${mtOffice()}
  <div class="card"><h2 style="margin:0 0 .5rem">조직도</h2>
@@ -2583,7 +2600,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='12.3.3',CACHE_VER='lotto-planner-v12-3-3';
+const APP_VER='12.3.4',CACHE_VER='lotto-planner-v12-3-4';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -3994,7 +4011,7 @@ function applyTheme(){
  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=dark?'#201a29':'#fdfbf8';
 }
 const WMODE=new URLSearchParams(location.search).has('widget');
-function render(){if(!mode)return;if(VIEW_SP[S.view])S.sp=VIEW_SP[S.view];applyTheme();{const r0=document.documentElement,o0=SPACES[curSp()]||SPACES.sched;r0.dataset.sp=curSp();r0.style.setProperty('--sp',o0.c)}if(WMODE){$('#root').innerHTML=widgetHTML();return}refreshStages();$('#root').innerHTML=shell(VIEWS[S.view]())+(S.pick?pickBar():'');try{chatAfter()}catch(e){console.error(e)}}
+function render(){if(!mode)return;if(VIEW_SP[S.view])S.sp=VIEW_SP[S.view];applyTheme();{const r0=document.documentElement,o0=SPACES[curSp()]||SPACES.sched;r0.dataset.sp=curSp();r0.style.setProperty('--sp',o0.c)}if(WMODE){$('#root').innerHTML=termHTML(widgetHTML());return}refreshStages();$('#root').innerHTML=termHTML(shell(VIEWS[S.view]())+(S.pick?pickBar():''));try{chatAfter()}catch(e){console.error(e)}}
 setInterval(()=>{if(mode&&prefs().theme==='auto'){const was=document.documentElement.dataset.theme;applyTheme();if(was!==document.documentElement.dataset.theme)render()}},60000);
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(mode)render()})}catch(e){}
 
@@ -4003,7 +4020,7 @@ const dlg=$('#dlg'),body=$('#dlgBody');
 let LASTBTN=null;
 function dlgValid(){const bad=[...body.querySelectorAll('[required]')].find(i=>!String(i.value||'').trim());if(bad){const lb=bad.closest('label')?.childNodes[0]?.textContent?.trim()||'필수 칸';toast(`「${lb}」을(를) 먼저 적어 주세요`);bad.focus();bad.classList.add('need');setTimeout(()=>bad.classList.remove('need'),1600);return false}return true}
 function openDlg(html,onSave){
- body.innerHTML=html;
+ body.innerHTML=termHTML(html);
  if(!dlg.open){dlg.showModal();history.pushState({dlg:1},'');dlgPushed=true}
  body.onsubmit=async e=>{const btn=e.submitter?.value||LASTBTN;LASTBTN=null;if(btn==='cancel')return;e.preventDefault();if(btn!=='del'&&!dlgValid())return;if(btn==='del'){const r=await onSave('del');if(r!==false){dlg.close();render()}return}const r=await onSave('save');if(r!==false){dlg.close();render()}};
 }
@@ -4235,7 +4252,7 @@ let lastDel=null;
 async function softDel(t,row){await upsert(t,{...row,deleted_at:new Date().toISOString()});lastDel={t,row};toast('지웠어요',()=>restore())}
 async function restore(){if(!lastDel)return;await upsert(lastDel.t,{...lastDel.row,deleted_at:null});lastDel=null;render();toast('되돌렸어요')}
 let toastT;
-function toast(msg,undo,ulab){const b=$('#toastBox');b.innerHTML=`<div class="toast" role="status"><span>${esc(msg)}</span>${undo?`<button id="undoBtn">${esc(ulab||'되돌리기')}</button>`:''}</div>`;if(undo)$('#undoBtn').onclick=()=>{b.innerHTML='';undo()};clearTimeout(toastT);toastT=setTimeout(()=>b.innerHTML='',undo?6000:2600)}
+function toast(msg,undo,ulab){msg=termText(String(msg));const b=$('#toastBox');b.innerHTML=`<div class="toast" role="status"><span>${esc(msg)}</span>${undo?`<button id="undoBtn">${esc(ulab||'되돌리기')}</button>`:''}</div>`;if(undo)$('#undoBtn').onclick=()=>{b.innerHTML='';undo()};clearTimeout(toastT);toastT=setTimeout(()=>b.innerHTML='',undo?6000:2600)}
 function celebrate(){if(!chars())return;const d=document.createElement('div');d.className='celebrate';d.innerHTML=lotto('joy',Math.random()<.5?'confetti':'heart');document.body.append(d);setTimeout(()=>d.remove(),1900)}
 async function toggleTask(id,on){
  const t=DB.tasks.find(x=>x.id===id);
@@ -4303,7 +4320,7 @@ document.addEventListener('click',async e=>{
   setSize:async()=>{await setPref('size',+v);render()},
   mTab:()=>{MS.tab=v;if(S.view!=='money')go('money');else render()},mWho:()=>{MS.who=v;render()},mPrev:()=>{MS.mon=monAdd(MS.mon,-1);render()},mNext:()=>{MS.mon=monAdd(MS.mon,1);render()},mThis:()=>{MS.mon=today().slice(0,7);render()},mKind:()=>{MS.kind=v;render()},
   newTx:()=>editTx(null),editTx:()=>editTx(id),editAsset:()=>editAsset(id),editFixed:()=>editFixed(id),mCats:()=>mCatsDlg(),editMCat:()=>editMCat(id,v),mExport:()=>exportMoney(),editCard:()=>editCard(v!=null&&v!==''?+v:null),mReportPrint:()=>mReportPrint(),
-  inbOpen:()=>inbOpen(id),inbCopy:async()=>{try{await navigator.clipboard.writeText(INB_PHRASE);toast('복사했어요. Claude 대화창에 붙여 넣으세요')}catch(e){toast(INB_PHRASE)}},docOpen:()=>docOpen(id),docK:()=>{DOCK=v;render()},mtDocNew:()=>mtDocDlg('',''),mtStep:()=>mtSetStep(+v),mtSave:()=>{const t=document.querySelector('#mtTopic')?.value.trim()||'';mtDocDlg(t,t?`회의 주제: ${t}\n\n[회의 결론]\n\n[배정]\n`:'')},mtAsk:()=>mtSend(),mtSelect:()=>{MT_SEL=id;const el=document.querySelector('#mtLive');if(el)el.innerHTML=mtLiveHTML()},mtRefresh:()=>mtRefresh(true),
+  inbOpen:()=>inbOpen(id),inbCopy:async()=>{try{await navigator.clipboard.writeText(INB_PHRASE);toast('복사했어요. Claude 대화창에 붙여 넣으세요')}catch(e){toast(INB_PHRASE)}},docOpen:()=>docOpen(id),docK:()=>{DOCK=v;render()},docGroupToggle:()=>{DG_CLOSED.has(id)?DG_CLOSED.delete(id):DG_CLOSED.add(id);render()},mtDocNew:()=>mtDocDlg('',''),mtStep:()=>mtSetStep(+v),mtSave:()=>{const t=document.querySelector('#mtTopic')?.value.trim()||'';mtDocDlg(t,t?`회의 주제: ${t}\n\n[회의 결론]\n\n[배정]\n`:'')},mtAsk:()=>mtSend(),mtSelect:()=>{if(MT_SEL===id&&MT_OPEN.has(id))MT_OPEN.delete(id);else{MT_SEL=id;MT_OPEN.add(id)}const el=document.querySelector('#mtLive');if(el)el.innerHTML=termHTML(mtLiveHTML())},mtRefresh:()=>mtRefresh(true),
   inbPick:()=>{INB_PICK=!INB_PICK;if(!INB_PICK)INB_SEL.clear();render()},
   inbPickAll:()=>{const ids=(DB.doc_inbox||[]).filter(x=>!x.deleted_at&&x.source!=='meeting').map(x=>x.id);const all=ids.length&&ids.every(x=>INB_SEL.has(x));INB_SEL=all?new Set():new Set(ids);render()},
   inbPickDel:async()=>{if(await bulkDelete('doc_inbox',INB_SEL,'공문')){INB_PICK=false;render()}},
