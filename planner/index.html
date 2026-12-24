@@ -1163,6 +1163,32 @@ dialog.nc{width:min(30rem,100vw);height:100dvh;max-height:100dvh;max-width:100vw
 .hb-dots i.td{outline:2px solid var(--acc);outline-offset:1px}
 @media(max-width:640px){.vz{grid-template-columns:1fr}.vz-card{animation-duration:.45s}}
 @media(prefers-reduced-motion:reduce){.vz-card,.wg-ev,.wg-ad,.vz-bars .b i{animation:none}.slp-needle,.slp-arc,.ring-fg{transition:none}}
+
+/* v13.12 마이크로 인터랙션 */
+@keyframes lp-pop{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes lp-fade{from{opacity:0}to{opacity:1}}
+@keyframes lp-sheet{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes lp-toast{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes lp-check{0%{transform:scale(.6)}55%{transform:scale(1.18)}100%{transform:scale(1)}}
+button,.btn,.chip,[data-act],[data-go]{transition:transform .13s ease,background-color .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease,opacity .18s ease}
+button:active,.btn:active,.chip:active,[data-act]:active{transform:scale(.955)}
+.card{transition:transform .18s ease,box-shadow .18s ease}
+main .card{animation:lp-pop .34s cubic-bezier(.22,.9,.3,1) both}
+main .card:nth-of-type(2){animation-delay:.03s}main .card:nth-of-type(3){animation-delay:.06s}main .card:nth-of-type(4){animation-delay:.09s}main .card:nth-of-type(5){animation-delay:.12s}main .card:nth-of-type(n+6){animation-delay:.15s}
+dialog[open]{animation:lp-sheet .26s cubic-bezier(.22,.9,.3,1) both}
+dialog::backdrop{animation:lp-fade .2s ease both}
+.toast{animation:lp-toast .28s cubic-bezier(.22,.9,.3,1) both}
+input[type=checkbox],input[type=radio]{transition:transform .15s ease,background-color .18s ease,border-color .18s ease}
+input[type=checkbox]:checked,input[type=radio]:checked{animation:lp-check .28s ease}
+.sw,.switch{transition:background-color .2s ease}
+progress{transition:width .5s ease}
+[class*="bar"]>i,[class*="bar"]>span,[class*="fill"],[class*="gauge"]{transition:width .55s cubic-bezier(.22,.9,.3,1),transform .55s cubic-bezier(.22,.9,.3,1)}
+.tabbar button{transition:transform .16s ease,color .18s ease,background-color .18s ease}
+.tabbar button[aria-pressed="true"],.tabbar button.on{transform:translateY(-2px)}
+.pm-q button{transition:transform .15s ease,background-color .2s ease,color .2s ease}
+.pm-q button[aria-pressed="true"]{transform:scale(1.06)}
+[data-pma]{transition:d .3s ease}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -1678,7 +1704,7 @@ const termHTML=h=>{h=String(h);return isGov()?h:h.replace(/<[^>]*>|[^<]+/g,x=>x[
 {const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');Object.defineProperty(Element.prototype,'innerHTML',{...d,set(v){d.set.call(this,typeof v==='string'&&mode?termHTML(v):v)}});const c=window.confirm.bind(window);window.confirm=m=>c(mode?termText(String(m)):m)}
 async function savePrefs(p){await upsert('settings',{user_id:user?.id||'demo',prefs:p})}
 async function setPref(k,v){const p=prefs();p[k]=v;await savePrefs(p)}
-/* v13.11.1 기기 간 동기화: 알림 읽음·타이머·스톱워치·공지 닫음을 settings.prefs에 함께 저장 */
+/* v13.12.0 기기 간 동기화: 알림 읽음·타이머·스톱워치·공지 닫음을 settings.prefs에 함께 저장 */
 let SYNC_APPLY=false,SYNC_T=null,SYNC_Q={},SYNC_BUSY=false;
 function syncQueue(part){if(mode!=='sb'||!user||SYNC_APPLY)return;Object.assign(SYNC_Q,part);clearTimeout(SYNC_T);SYNC_T=setTimeout(syncFlush,600)}
 async function syncFlush(){if(SYNC_BUSY||!Object.keys(SYNC_Q).length)return;SYNC_BUSY=true;const part=SYNC_Q;SYNC_Q={};
@@ -1877,7 +1903,7 @@ const M_WORK=['whome','inbox','docs','meeting','tasks','attend','work'];
 const mArea=()=>{const v=S.view;return v==='home'||v==='personal'||v==='gather'?'home':M_WORK.includes(v)?(tab2()==='work'?'tab2':'more'):v===TAB2[tab2()][0]||(v==='focus'&&tab2()==='study')?'tab2':v==='calendar'?'calendar':'more'};
 const tbTitle=()=>{const a=mArea();if(narrow()&&a!=='more')return{home:'오늘',tab2:esc(mName('app',tab2())),calendar:'달력'}[a];return S.view==='more'||S.view==='all'?'전체':esc(['chat','family','focus','trash','deco','study','pet'].includes(S.view)?({chat:'채팅',family:'메시지',focus:'집중',trash:'휴지통',deco:'꾸미기',study:'공부',pet:'로또 돌봄'})[S.view]:mName('app',curSp()))};
 const SVG_ALL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.6"/><rect x="14" y="4" width="6" height="6" rx="1.6"/><rect x="4" y="14" width="6" height="6" rx="1.6"/><rect x="14" y="14" width="6" height="6" rx="1.6"/></svg>';
-/* v13.11.1 하단 탭바 커스터마이징: settings.prefs에 계정 단위 저장(같은 계정 폰·PC 연동, 다른 계정과 분리) */
+/* v13.12.0 하단 탭바 커스터마이징: settings.prefs에 계정 단위 저장(같은 계정 폰·PC 연동, 다른 계정과 분리) */
 const TB_VIEWS=['home','whome','calendar','more','money','study','meeting','docs','work','pet','tasks','dash','ai','inbox','attend','habits','focus','family','personal','settings'];
 const TB_ICON={meeting:'chat',study:'tasks',pet:'home',family:'chat',gather:'dash',deco:'ai'};
 const tbDefault=()=>['home',TAB2[tab2()][0],'calendar','more'];
@@ -1909,6 +1935,14 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('.tabbar'))re
  const up=()=>{clearTimeout(TB_LP);cleanup()};
  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)});
 document.addEventListener('click',e=>{if(Date.now()<TB_SUPPRESS&&e.target.closest?.('.tabbar')){e.preventDefault();e.stopPropagation()}},true);
+let PM_LP=null,PM_SUPPRESS=0;
+document.addEventListener('pointerdown',e=>{const c=e.target.closest?.('[data-pmp]');if(!c)return;const x=e.clientX,y=e.clientY;clearTimeout(PM_LP);PM_LP=setTimeout(()=>{PM_SUPPRESS=Date.now()+700;if(navigator.vibrate)navigator.vibrate(30);const[k,i]=c.dataset.pmp.split(':');pmPresetEdit(k,+i)},550);
+ const mv=ev=>{if(Math.hypot(ev.clientX-x,ev.clientY-y)>10){clearTimeout(PM_LP);cleanup()}};
+ const cleanup=()=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up)};
+ const up=()=>{clearTimeout(PM_LP);cleanup()};
+ document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)});
+document.addEventListener('click',e=>{if(Date.now()<PM_SUPPRESS&&e.target.closest?.('[data-pmp]')){e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener('contextmenu',e=>{const c=e.target.closest?.('[data-pmp]');if(c){e.preventDefault();const[k,i]=c.dataset.pmp.split(':');pmPresetEdit(k,+i)}});
 document.addEventListener('contextmenu',e=>{if(e.target.closest?.('.tabbar')){e.preventDefault();tbEditDlg()}});
 /* v13: 휴대폰 첫 화면 — 한 정보는 한 번만 */
 function vToday(){
@@ -3394,7 +3428,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.11.1',CACHE_VER='lotto-planner-v13-9-1';
+const APP_VER='13.12.0',CACHE_VER='lotto-planner-v13-9-1';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -5798,10 +5832,13 @@ const PM_FACE=(()=>{let t='';for(let i=0;i<60;i++){const b=i%5===0,[a,c]=pmXY(i*
 const pmDial=big=>{const m=ftLeft()/6e4,brk=FT.mode==='break';return `<svg class="pm-d" viewBox="0 0 240 240" role="slider" tabindex="0" aria-label="타이머 시간" aria-valuemin="1" aria-valuemax="60" aria-valuenow="${Math.ceil(m)}" aria-valuetext="${Math.ceil(m)}분"><rect x="6" y="9" width="228" height="228" rx="46" fill="#2b2040" opacity=".1"/><rect x="5" y="4" width="230" height="230" rx="46" class="pm-b"/><rect x="14" y="13" width="212" height="212" rx="38" fill="#fffdfb"/>${PM_FACE}<path data-pma class="${brk?'brk':''}" d="${pmArc(m)}"/><g data-pmk transform="rotate(${Math.min(60,m)*6} 120 120)"><circle cx="120" cy="120" r="25" fill="#fff" stroke="#e3d6dc" stroke-width="2"/><circle cx="120" cy="120" r="19" class="pm-c"/><rect x="117" y="92" width="6" height="25" rx="3" fill="#fff" stroke="#e3d6dc" stroke-width="1.500"/></g></svg>`};
 const TOM='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9c9-4 13 2 13 8 0 7-6 12-13 12S3 24 3 17c0-6 4-12 13-8z" fill="#f0506e"/><path d="M16 10q-6 1-8-3 5-1 7 0-1-3 1-5 2 2 1 5 3-2 7 0-3 4-8 3z" fill="#4e9a5b"/><path d="M7 16q0-4 4-4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/></svg>';
 const pmN=()=>FT.nd===today()?FT.nn||0:0,pmSay=()=>FT.mode==='break'?(FT.endAt?'쉬는 시간':'쉬기'):FT.endAt?'집중하는 중':FT.remain!=null?'잠깐 멈췄어요':'시계판을 돌려 맞춰요';
+const pmPresets=()=>{const p=prefs().pmPresets||{};const f=(Array.isArray(p.focus)&&p.focus.length?p.focus:[30,45,60]).slice(0,3),b=(Array.isArray(p.break)&&p.break.length?p.break:[10,20,30]).slice(0,3);return[...f.map((m,i)=>[+m||30,'focus',i]),...b.map((m,i)=>[+m||10,'break',i])]};
+function pmPresetEdit(k,i){const cur=pmPresets().find(x=>x[1]===k&&x[2]===i)?.[0]||30;openDlg(`<h2>${k==='break'?'쉬기':'공부'} 시간 수정</h2><p class="muted">이 칸의 시간을 분 단위로 바꿔요. 저장하면 다음에도 그대로 유지돼요.</p><label>분<input name="min" type="number" min="1" max="180" step="1" value="${cur}" inputmode="numeric" required></label><div class="row"><button type="button" class="btn ghost" data-pmstep="-5">-5분</button><button type="button" class="btn ghost" data-pmstep="-1">-1분</button><button type="button" class="btn ghost" data-pmstep="1">+1분</button><button type="button" class="btn ghost" data-pmstep="5">+5분</button></div><div class="row end"><button value="cancel" class="btn ghost">취소</button><button value="save" class="btn primary">저장</button></div>`,async ()=>{const m=Math.max(1,Math.min(180,Math.round(+document.querySelector('#dlgBody input[name=min]')?.value||cur)));const p={...(prefs().pmPresets||{})};const arr=(Array.isArray(p[k])&&p[k].length?[...p[k]]:(k==='break'?[10,20,30]:[30,45,60]));arr[i]=m;p[k]=arr;await setPref('pmPresets',p);ftReset(k,m);if(k==='focus')FT.fd=m;saveFT();render();toast(`${k==='break'?'쉬기':'공부'} ${m}분으로 바꿨어요`)});
+ document.querySelectorAll('[data-pmstep]').forEach(b=>b.onclick=()=>{const inp=document.querySelector('#dlgBody input[name=min]');if(inp)inp.value=Math.max(1,Math.min(180,(+inp.value||cur)+ +b.dataset.pmstep))})}
 function pmCard(){const run=!!FT.endAt,free=pmFree(),L=stSubs(),n=pmN(),brk=FT.mode==='break';
  return `<section class="card pm ${run?'run':''}" id="pmCard"><div class="row"><h2 class="st-h"><span class="pm-t">${TOM}</span>뽀모도로 타이머</h2><span class="spacer"></span><span class="pm-n" aria-label="오늘 ${n}번 집중했어요">${[0,1,2,3].map(i=>`<i class="${i<(n&&n%4===0?4:n%4)?'on':''}">${TOM}</i>`).join('')}</span></div>
  <div class="pm-g"><div class="pm-w">${pmDial()}</div><div class="pm-r"><b data-pmt>${ftText()}</b><small data-pms>${pmSay()}</small>
- ${free?`<div class="pm-q" role="group" aria-label="시간 고르기">${[[10,'focus'],[25,'focus'],[50,'focus'],[5,'break'],[15,'break']].map(([m,k])=>`<button data-act="pmSet" data-v="${k}:${m}" aria-pressed="${FT.mode===k&&FT.dur===m}">${k==='break'?'쉬기 ':''}${m}분</button>`).join('')}</div>`:''}
+ ${free?`<div class="pm-q" role="group" aria-label="시간 고르기">${pmPresets().map(([m,k,i])=>`<button data-act="pmSet" data-v="${k}:${m}" data-pmp="${k}:${i}" title="꾹 누르면 시간 수정" aria-pressed="${FT.mode===k&&FT.dur===m}">${k==='break'?'쉬기 ':''}${m}분</button>`).join('')}</div>`:''}
  ${!brk&&L.length?`<label class="pm-s"><span>과목</span><select data-pmsub ${run?'disabled':''}><option value="">고르지 않음</option>${L.map(x=>`<option value="${x.id}" ${FT.sub===x.id?'selected':''}>${esc(x.data.n)}</option>`).join('')}</select></label>`:''}
  <div class="row pm-a">${run?`<button class="btn pri" data-act="pmPause">잠깐 멈추기</button><button class="btn" data-act="pmBig">크게</button>`:`<button class="btn pri" data-act="pmGo">${free?'시작':'이어서'}</button>`}${free?'':`<button class="btn" data-act="pmReset">${brk?'그만 쉬기':'처음으로'}</button>`}</div></div></div>
  <p class="small muted pm-f">${n?`오늘 ${n}번 집중했어요. `:''}끝나면 소리로 알리고 ${n%4===3?15:5}분 쉬어요. 고른 과목의 공부 시간에 저절로 더해져요.</p></section>`}
