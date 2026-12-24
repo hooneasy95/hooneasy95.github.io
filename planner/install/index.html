@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>로또 플래너 설치</title><meta name="description" content="단추 하나만 누르면 설치돼요">
+<meta property="og:title" content="로또 플래너 설치하기"><meta property="og:description" content="눌러서 열고, 큰 단추 하나만 누르세요"><meta property="og:image" content="https://hooneasy95.github.io/planner/install/og.png">
+<meta name="theme-color" content="#fdf3e7"><meta name="apple-mobile-web-app-title" content="로또 플래너">
+<link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><link rel="icon" href="../icons/icon-192.png">
+<style>
+@font-face{font-family:P;src:url(../fonts/PretendardVariable.woff2);font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:#fdf3e7;color:#2b2018;font:500 1.3rem/1.5 P,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;display:grid;place-items:center;padding:1.2rem 1.2rem calc(1.4rem + env(safe-area-inset-bottom))}
+main{width:min(100%,27rem);text-align:center}img.l{width:min(52vw,13rem);display:block;margin:0 auto}h1{font-size:2.1rem;line-height:1.25;margin:.4rem 0 .5rem}p{margin:.3rem 0 1.2rem}
+.b{display:flex;align-items:center;justify-content:center;width:100%;min-height:5rem;border:0;border-radius:1.4rem;background:#1f4e8c;color:#fff;font-family:inherit;font-weight:800;font-size:1.75rem;line-height:1.2;text-decoration:none;cursor:pointer}.b:active{transform:scale(.98)}.b2{min-height:3.8rem;font-size:1.25rem;background:#fff;color:#1f4e8c;border:2px solid #1f4e8c;margin-top:.9rem}
+ol{list-style:none;margin:0 0 1rem;padding:0;text-align:left;display:grid;gap:.7rem}li{display:flex;gap:.8rem;align-items:center;background:#fff;border-radius:1.1rem;padding:.9rem 1rem}li>i{flex:none;font-style:normal;font-weight:800;width:2.3rem;height:2.3rem;border-radius:50%;background:#1f4e8c;color:#fff;display:grid;place-items:center}li svg{flex:none;width:2rem;height:2rem;margin-left:auto;color:#1f4e8c}[hidden]{display:none!important}
+</style></head><body><main>
+<img class="l" src="lotto.png" alt="강아지 로또">
+<section id="wait"><h1>잠시만요</h1><p>설치 단추를 준비하고 있어요</p></section>
+<section id="ready" hidden><h1>로또 플래너</h1><p>아래 단추를 누르고<br><b>「설치」</b>를 한 번 더 누르면 끝이에요</p><button class="b" id="go">설치하기</button></section>
+<section id="done" hidden><h1>설치가 끝났어요</h1><p>휴대폰 첫 화면에서<br>강아지 그림을 누르세요</p><a class="b" href="../">지금 열기</a></section>
+<section id="and" hidden><h1>두 번만 누르면 돼요</h1><ol><li><i>1</i><span>오른쪽 위(또는 아래)의<br><b>점 세 개·줄 세 개</b> 누르기</span><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg></li><li><i>2</i><span><b>「앱 설치」</b> 또는<br><b>「홈 화면에 추가」</b> 누르기</span></li></ol><a class="b b2" id="chrome" href="#">크롬으로 열어 단추로 설치</a></section>
+<section id="ios" hidden><h1>세 번만 누르면 돼요</h1><ol><li><i>1</i><span>화면 아래(또는 위)의<br><b>공유 단추</b> 누르기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg></li><li><i>2</i><span><b>「홈 화면에 추가」</b> 누르기<br><small>안 보이면 아래로 밀어요</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/></svg></li><li><i>3</i><span>오른쪽 위 <b>「추가」</b> 누르기</span></li></ol></section>
+<section id="pc" hidden><h1>로또 플래너</h1><p>휴대폰에서 이 주소를 열면<br>설치 단추가 나와요</p></section>
+<a class="b b2" id="use" href="../">설치하지 않고 바로 쓰기</a>
+</main><script>
+var U=navigator.userAgent,here=location.origin+location.pathname,And=/Android/i.test(U),Ios=/iPhone|iPad|iPod/i.test(U)||(/Macintosh/.test(U)&&navigator.maxTouchPoints>1),ask=null,set=0;
+function show(k){set=k;['wait','ready','done','and','ios','pc'].forEach(function(x){document.getElementById(x).hidden=x!==k});document.getElementById('use').hidden=k==='done'}
+var chromeUrl='intent://'+here.replace(/^https:\/\//,'')+'?c=1#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(here+'?c=1')+';end';document.getElementById('chrome').href=chromeUrl;
+var inApp=/KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\//i.test(U),moved=/[?&]c=1/.test(location.search);
+// 카카오톡 안에서 열리면 설치가 안 되므로 진짜 인터넷 앱으로 넘긴다
+if(inApp&&!moved){if(And)location.href=chromeUrl;else if(/KAKAOTALK/i.test(U))location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(here+'?c=1')}
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();ask=e;if(set!=='done')show('ready')});
+addEventListener('appinstalled',function(){show('done')});
+document.getElementById('go').onclick=function(){if(!ask){show('and');return}ask.prompt();ask.userChoice.then(function(r){ask=null;if(r.outcome==='accepted')show('done');else show('and')})};
+if(matchMedia('(display-mode:standalone)').matches)location.replace('../');
+else if(Ios)show('ios');else setTimeout(function(){if(!ask&&set!=='done')show(And?'and':'pc')},And?3500:1200);
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){});
+</script></body></html>
