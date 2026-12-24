@@ -3233,8 +3233,8 @@ function parseTimer(q){const m=q.match(/(\d+)\s*(시간|분)\s*(?:뒤|후|있다
 /* AI 회의실: 조직도·회의 요청, 결과는 문서함 「회의실 자료」에 저장 */
 /* [이름,직함,담당 파트,색,영문직함,업무 비중%] — Claude는 심층연구 담당으로 다른 파트의 약 5배 */
 const MT_ORG=[['Muse','경영기획 총괄책임자','경영기획 · 의사결정 · 담당 배정','#3556a8','Chief of Staff',null,10],['Gemini','사업전략·리서치 리드','시장조사 · 자료분석 · 선택지 기획','#4c6ef5','Strategy & Research Lead',null,10],['ChatGPT','품질관리·검토 리드','논리검토 · 리스크 · 문서 품질','#0f9d7a','QA & Review Lead',null,10],['Antigravity','제품개발 리드','제품개발 · 자동화 · 기술 구현','#f08c00','Engineering Lead',null,10],['피클','운영지원 매니저','예약 · 신청 · 생활 업무 대행','#66a80f','Operations Manager',null,10],['Claude','심층연구·전략분석 책임자','심층연구 · 전략분석 · 최종안 작성','#d97757','Head of Research & Strategy',null,50]];
-const MT_FLOW='Muse 안건·결정 기준 → Gemini 시장·자료조사 → Antigravity 기술·구현 설계 → ChatGPT 논리·리스크 검토 → 피클 예약·대행 확인 → 전원 반박·피드백 → Claude 심층연구 5단계(심층연구·전략분석·리스크 검증·최종안·최종 검수) → Muse 결론·담당 배정';
-const MT_STEPS=[[0,'Muse · 안건·결정 기준','쟁점과 판단 기준을 세워요'],[1,'Gemini · 시장·자료조사','자료를 모아 선택지를 펼쳐요'],[3,'Antigravity · 기술·구현 설계','가능한 방법과 순서를 설계해요'],[2,'ChatGPT · 논리·리스크 검토','근거와 빈틈을 따져요'],[4,'피클 · 예약·대행 확인','실제로 가능한지 확인해요'],[2,'전원 · 반박·피드백','서로 묻고 답하며 다듬어요'],[5,'Claude ① 심층연구','핵심 쟁점을 깊이 파요'],[5,'Claude ② 전략분석','대안을 비교해 방향을 정해요'],[5,'Claude ③ 리스크 검증','실패 요인과 대책을 봐요'],[5,'Claude ④ 최종안 작성','실행 가능한 안을 써요'],[5,'Claude ⑤ 최종 검수','숫자와 논리를 검수해요'],[0,'Muse · 결론·담당 배정','결론과 담당을 확정해요']];
+const MT_FLOW='Muse 안건·결정 기준 → Gemini 시장·자료조사 → Claude ① 심층연구 → Antigravity 기술·구현 설계 → ChatGPT 논리·리스크 검토 → Claude ② 전략분석 → 피클 예약·대행 확인 → 전원 반박·피드백 → Claude ③ 리스크 검증 → Claude ④ 최종안 작성 → ChatGPT·Gemini 독립 검수 → Claude ⑤ 검수 반영·최종 확정 → Muse 결론·담당 배정';
+const MT_STEPS=[[0,'Muse · 안건·결정 기준','쟁점과 판단 기준을 세워요'],[1,'Gemini · 시장·자료조사','자료를 모아 선택지를 펼쳐요'],[5,'Claude ① 심층연구','핵심 쟁점을 깊이 파요'],[3,'Antigravity · 기술·구현 설계','연구를 실행 순서로 바꿔요'],[2,'ChatGPT · 논리·리스크 검토','근거와 빈틈을 따져요'],[5,'Claude ② 전략분석','대안을 비교해 방향을 정해요'],[4,'피클 · 예약·대행 확인','실제로 가능한지 확인해요'],[2,'전원 · 반박·피드백','서로 묻고 답하며 다듬어요'],[5,'Claude ③ 리스크 검증','반박을 받아 실패 요인을 봐요'],[5,'Claude ④ 최종안 작성','실행 가능한 안을 써요'],[2,'ChatGPT·Gemini · 독립 검수','작성자와 따로 숫자를 봐요'],[5,'Claude ⑤ 검수 반영·확정','검수를 반영해 최종 확정해요'],[0,'Muse · 결론·담당 배정','결론과 담당을 확정해요']];
 function mtOrgIdx(name){const k=String(name||'').toLowerCase();const map={muse:0,william:0,'윌리엄':0,gemini:1,chatgpt:2,antigravity:3,pickle:4,'피클':4,'뚜비':4,claude:5};if(k in map)return map[k];const i=MT_ORG.findIndex(o=>k.includes(o[0].toLowerCase()));return i}
 const MT_MOTIONS=['typing','coffee','papers','nod','hand','board','phone','stand','memo','think','stretch','clap'];
 let MT_STEP=0,MT_AUTO=true,MT_IN=false;
@@ -3402,7 +3402,7 @@ async function mtSend(topicOverride,detailOverride,docIds){
  try{
   const req=await insertRowVerified('doc_inbox',{
    title:topic.slice(0,120),files:[],source:'meeting',status:'waiting',
-   text:`[AI 회의실 주제]\n${topic}${detail?`\n\n[추가 설명]\n${detail}`:''}\n\n[회의 방식]\nMuse(경영기획 총괄책임자) 안건 정리 → Gemini(사업전략·리서치) 조사·기획 → Antigravity(제품개발) 기술·실행 설계 → ChatGPT(품질관리·검토) 근거·리스크 검토와 반박 → 피클(운영지원) 예약·대행 가능 여부 확인 → 전원 반박·피드백 라운드(서로 질문·반박·답변) → Claude(심층연구·전략분석 책임자) 심층연구 5단계: ①심층연구 ②전략분석 ③리스크 검증 ④최종안 작성 ⑤최종 검수 → Muse 결론·배정. Claude는 심층 연구가 가능하므로 다른 파트보다 약 5배의 업무 영역과 분량을 맡아 각 단계를 별도 발언으로 충분히 깊이 있게 진행할 것. 아첨 없이 근거로 말하고, 솔직하고 직설적으로 조언할 것. Muse가 처음 정리하고 마지막에 결론·배정을 확정할 것.`,
+   text:`[AI 회의실 주제]\n${topic}${detail?`\n\n[추가 설명]\n${detail}`:''}\n\n[회의 방식]\n회의는 13단계로 진행: 1 Muse 안건·결정 기준 → 2 Gemini 시장·자료조사 → 3 Claude ① 심층연구 → 4 Antigravity 기술·구현 설계 → 5 ChatGPT 논리·리스크 검토 → 6 Claude ② 전략분석 → 7 피클 예약·대행 확인 → 8 전원 반박·피드백 → 9 Claude ③ 리스크 검증 → 10 Claude ④ 최종안 작성 → 11 ChatGPT·Gemini 독립 검수(작성자와 분리해 숫자·근거 확인) → 12 Claude ⑤ 검수 반영·최종 확정 → 13 Muse 결론·담당 배정. Claude 5단계는 연속으로 몰지 않고 다른 파트 발언 사이에 분산해, 앞 단계 결과를 받아 깊이 있게 진행할 것. Claude는 다른 파트보다 약 5배의 업무 영역과 분량을 맡을 것. 아첨 없이 근거로 말하고, 솔직하고 직설적으로 조언할 것. Muse가 처음 정리하고 마지막에 결론·배정을 확정할 것.`,
    note:'로또 플래너 AI 회의실에서 등록된 회의 요청',
    answers:{meeting:{topic,detail,docs:docIds||[],...(topicOverride==null&&MTF.length&&MT_IMGS.length?{images:MT_IMGS}:{}),requested_at:new Date().toISOString()}},
    result:{meeting:{status:'waiting',speeches:[],summary:''}}
@@ -3787,7 +3787,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.12.37',CACHE_VER='lotto-planner-13-12-37';
+const APP_VER='13.12.38',CACHE_VER='lotto-planner-13-12-38';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
