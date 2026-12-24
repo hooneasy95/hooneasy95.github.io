@@ -154,7 +154,7 @@ input.chk:checked::after{content:"";width:28%;height:52%;border:solid #fff;borde
 .ev.task.done{text-decoration:line-through;color:var(--sub)}
 .ev.ot{background:var(--warnsoft);color:var(--ink)}
 .ev.extc{background:color-mix(in srgb,var(--c) 13%,var(--cardsolid));color:var(--ink);border:0;border-left:3px solid var(--c)}a.btn{text-decoration:none;color:inherit}a.btn.pri{color:#fff}#caColor{height:2.75rem;padding:.25rem}.callink{display:flex;align-items:center;gap:.6rem;padding:.6rem 0;border-top:1px solid var(--line)}.callink .t{flex:1;min-width:0}.callink b{display:block;overflow-wrap:anywhere}.how{margin:.3rem 0;padding-left:1.2rem;font-size:.88rem;line-height:1.6}
-.ev.shared{background:transparent;color:var(--ink);border:1px dashed var(--sub);border-left-width:3px}
+.ev.shared{background:color-mix(in srgb,var(--c,#ec4899) 18%,transparent);color:var(--ink);border:1px dashed var(--c,#ec4899);border-left-width:3px}
 .more{font-size:.7rem;color:var(--sub);padding-left:.2rem;line-height:1.2}
 .day.drop{outline:2px dashed var(--acc);outline-offset:-3px}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
@@ -3456,7 +3456,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.12.6',CACHE_VER='lotto-planner-v13-9-1';
+const APP_VER='13.12.7',CACHE_VER='lotto-planner-v13-9-1';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -3685,7 +3685,7 @@ function shiftBadges(d,full){const p=prefs();if(!p.showShift)return'';return per
 function vCalendar(){
  const p=prefs(),cur=parse(S.cur);
  const head=`<div class="cal-head"><h1>${cur.getFullYear()}년 ${cur.getMonth()+1}월</h1><button class="ib" data-act="calPrev" aria-label="이전">‹</button><button class="btn sm" data-act="calToday">오늘</button><button class="ib" data-act="calNext" aria-label="다음">›</button><span class="spacer"></span>
-  <div class="seg">${[['month','월'],['week','주'],['list','목록']].map(([k,l])=>`<button data-act="calMode" data-v="${k}" aria-pressed="${S.calMode===k}">${l}</button>`).join('')}</div><span class="lgnd"><i class="w"></i>업무 <i class="l"></i>개인</span><button class="btn sm" data-act="pickStart">선택</button><button class="btn pri sm" data-act="newEvent" data-day="${S.cur}">+ 일정</button></div>`;
+  <div class="seg">${[['month','월'],['week','주'],['list','목록']].map(([k,l])=>`<button data-act="calMode" data-v="${k}" aria-pressed="${S.calMode===k}">${l}</button>`).join('')}</div><span class="lgnd"><i style="background:${evColors().me}"></i>내 일정 <i style="background:${evColors().wife}"></i>아내</span><button class="btn sm" data-act="pickStart">선택</button><button class="btn pri sm" data-act="newEvent" data-day="${S.cur}">+ 일정</button></div>`;
  const cellInner=(d,dd,full)=>{const ev=p.showEvents?eventsOn(d):[],ts=p.showTasks?tasksOn(d).filter(x=>full||!x.done_at):[],ot=p.showOvertime?otOn(d):[],hb=p.showHabits?habitsOn(d):[];
   const sh=sharedOn(d);const all=[...ev.map(e=>evChip(e,d)),...sh.map(shChip),...ts.map(tChip),...ot.map(o=>`<div class="ev ot" data-act="editOT" data-id="${o.id}">초과 ${esc(o.person)} ${Math.round(o.hours*10)/10}h</div>`)];const lim=full?99:(narrow()?2:3);
   const hdot=!full&&hb.length?`<i class="hdot" title="${esc(hb.map(x=>x.name).join(', '))}" style="background:${esc(hb[0].color)}"></i>`:'';
@@ -3699,11 +3699,22 @@ function vCalendar(){
  const dows=[...Array(7)].map((_,i)=>(i+p.weekStart)%7),ps=p.showShift?personsWithShift():[];
  return head+`<div class="calwrap"><div class="cal">${dows.map(k=>`<div class="dow" style="${k===0?'color:var(--sun)':k===6?'color:var(--sat)':''}">${DOW[k]}</div>`).join('')}${cells}</div></div>
  <div class="card" style="margin-top:1rem">${dayBody(S.sel||today(),false)}</div>
- <p class="muted small" style="margin-top:.6rem">날짜를 누르면 아래에 그날 내용이 보여요.${ps.includes('나')?' 테두리만 있는 근무 표시는 내 근무예요.':''}</p>${narrow()?'<div class="row" style="margin-bottom:.6rem"><button class="btn sm" data-act="rangeGo" data-v="quarter">분기로 보기</button><button class="btn sm" data-act="rangeGo" data-v="half">반기로 보기</button></div>':''}<button class="btn sm" data-act="calLinks">🔗 구글·애플 캘린더 연결${EXT.links.length?` · ${EXT.links.length}개`:''}</button>`;
+ <p class="muted small" style="margin-top:.6rem">날짜를 누르면 아래에 그날 내용이 보여요.${ps.includes('나')?' 테두리만 있는 근무 표시는 내 근무예요.':''}</p>${narrow()?'<div class="row" style="margin-bottom:.6rem"><button class="btn sm" data-act="rangeGo" data-v="quarter">분기로 보기</button><button class="btn sm" data-act="rangeGo" data-v="half">반기로 보기</button></div>':''}<button class="btn sm" data-act="evColors">🎨 일정 색상</button><button class="btn sm" data-act="calLinks">🔗 구글·애플 캘린더 연결${EXT.links.length?` · ${EXT.links.length}개`:''}</button>`;
 }
-function shChip(e){if(e.ext)return `<div class="ev extc" style="--c:${esc(e.color)}" title="${esc(e.cal)} · ${esc(e.title)}">${e.all_day?'':timeOf(e.start_at)+' '}${esc(e.title)}</div>`;return `<div class="ev shared" title="${esc(nameOf(e.user_id))} 공유 일정">${e.all_day?'':timeOf(e.start_at)+' '}${esc(nameOf(e.user_id).slice(0,2))} · ${esc(e.title)}</div>`}
-function shRow(e){if(e.ext)return `<div class="item"><span class="dot" style="background:${esc(e.color)}"></span><div class="t"><span class="tt">${esc(e.title)}</span><div class="meta"><span>${e.all_day?'하루 종일':timeOf(e.start_at)+(e.end_at?' – '+timeOf(e.end_at):'')}</span>${e.place?`<span>${esc(e.place)}</span>`:''}<span class="tag" style="background:var(--hover);color:var(--ink)">${esc(e.cal)}</span></div></div></div>`;return `<div class="item"><span class="dot" style="background:var(--sub)"></span><div class="t"><span class="tt">${esc(e.title)}</span><div class="meta"><span>${e.all_day?'하루 종일':timeOf(e.start_at)+(e.end_at?' – '+timeOf(e.end_at):'')}</span><span class="tag" style="background:var(--hover);color:var(--ink)">${esc(nameOf(e.user_id))} 공유</span></div></div></div>`}
-function evChip(e,d){const o=opt(e.category_id),c=e.color||o?.color||'#3b5bdb';return `<div class="ev ${areaOf(e)==='personal'?'pl':'wkc'}" style="--c:${esc(c)}" data-act="editEvent" data-id="${e.id}" data-day="${typeof d==='string'?d:''}">${e.all_day?'':`<span class="ev-t">${timeOf(e.start_at)} </span>`}${esc(e.title)}</div>`}
+/* v13.12.7 일정 색상: 내 일정 파랑·아내 일정 핑크 기본, 설정에서 변경 */
+const EV_COL_DEF={me:'#2563eb',wife:'#ec4899'};
+function evColors(){const c=prefs().evColors||{};const ok=v=>/^#[0-9a-fA-F]{6}$/.test(v||'');return{me:ok(c.me)?c.me:EV_COL_DEF.me,wife:ok(c.wife)?c.wife:EV_COL_DEF.wife}}
+function evColorDlg(){const cur=evColors();const pal=['#2563eb','#1c7ed6','#0ca678','#2b8a3e','#f08c00','#e8590c','#e03131','#c2255c','#ec4899','#9775fa','#7048e8','#495057'];
+ const row=(k,label)=>`<div style="margin:.7rem 0"><b>${label}</b><div class="row" style="flex-wrap:wrap;gap:.4rem;margin:.45rem 0">${pal.map(c=>`<button type="button" class="evc-sw" data-evc="${k}:${c}" aria-label="${label} ${c}" style="width:2rem;height:2rem;border-radius:50%;border:3px solid ${cur[k]===c?'var(--ink)':'transparent'};background:${c};cursor:pointer"></button>`).join('')}<input type="color" id="evc-${k}" value="${cur[k]}" style="width:2.6rem;height:2rem;padding:.1rem" aria-label="${label} 직접 고르기"></div><div class="ev" id="evc-prev-${k}" style="--c:${cur[k]};display:inline-block">미리보기 · ${label}</div></div>`;
+ openDlg(`<h2>🎨 일정 색상</h2><p class="small muted" style="margin-top:0">달력에서 내 일정과 아내(연결 계정) 일정을 색으로 구분해요. 구글 등 외부 캘린더 일정은 그 캘린더 색 그대로예요. 같은 계정이면 폰·PC에 같이 적용돼요.</p>${row('me','내 일정')}${row('wife','아내 일정')}<div class="row" style="margin-top:1rem"><button type="button" class="btn sm" id="evcReset">기본값으로 (파랑·핑크)</button><span class="spacer"></span><button class="btn" value="cancel">닫기</button><button class="btn pri" value="save">저장</button></div>`,async()=>{await setPref('evColors',{me:body.querySelector('#evc-me').value,wife:body.querySelector('#evc-wife').value});toast('일정 색상을 바꿨어요')});
+ const sync=k=>{const v=body.querySelector('#evc-'+k).value;body.querySelector('#evc-prev-'+k).style.setProperty('--c',v)};
+ body.querySelectorAll('[data-evc]').forEach(b=>b.onclick=()=>{const[k,c]=b.dataset.evc.split(':');body.querySelector('#evc-'+k).value=c;sync(k)});
+ ['me','wife'].forEach(k=>body.querySelector('#evc-'+k).oninput=()=>sync(k));
+ body.querySelector('#evcReset').onclick=()=>{body.querySelector('#evc-me').value=EV_COL_DEF.me;body.querySelector('#evc-wife').value=EV_COL_DEF.wife;sync('me');sync('wife')};
+}
+function shChip(e){if(e.ext)return `<div class="ev extc" style="--c:${esc(e.color)}" title="${esc(e.cal)} · ${esc(e.title)}">${e.all_day?'':timeOf(e.start_at)+' '}${esc(e.title)}</div>`;return `<div class="ev shared" style="--c:${evColors().wife}" title="${esc(nameOf(e.user_id))} 공유 일정">${e.all_day?'':timeOf(e.start_at)+' '}${esc(nameOf(e.user_id).slice(0,2))} · ${esc(e.title)}</div>`}
+function shRow(e){if(e.ext)return `<div class="item"><span class="dot" style="background:${esc(e.color)}"></span><div class="t"><span class="tt">${esc(e.title)}</span><div class="meta"><span>${e.all_day?'하루 종일':timeOf(e.start_at)+(e.end_at?' – '+timeOf(e.end_at):'')}</span>${e.place?`<span>${esc(e.place)}</span>`:''}<span class="tag" style="background:var(--hover);color:var(--ink)">${esc(e.cal)}</span></div></div></div>`;return `<div class="item"><span class="dot" style="background:${evColors().wife}"></span><div class="t"><span class="tt">${esc(e.title)}</span><div class="meta"><span>${e.all_day?'하루 종일':timeOf(e.start_at)+(e.end_at?' – '+timeOf(e.end_at):'')}</span><span class="tag" style="background:var(--hover);color:var(--ink)">${esc(nameOf(e.user_id))} 공유</span></div></div></div>`}
+function evChip(e,d){const c=e.color||evColors().me;return `<div class="ev ${areaOf(e)==='personal'?'pl':'wkc'}" style="--c:${esc(c)}" data-act="editEvent" data-id="${e.id}" data-day="${typeof d==='string'?d:''}">${e.all_day?'':`<span class="ev-t">${timeOf(e.start_at)} </span>`}${esc(e.title)}</div>`}
 function tChip(t){return `<div class="ev task ${t.done_at?'done':''}" draggable="true" data-task="${t.id}" data-act="editTask" data-id="${t.id}">${esc(t.title)}</div>`}
 
 /* ---------- 할 일 (정기 업무 포함) ---------- */
@@ -5937,14 +5948,14 @@ function vizWeek(){
    if(en&&en>sn)dur=Math.min(600,Math.max(30,(en-sn)/6e4));
    const top=Math.max(0,(h+m/60-H0)*RH),ht=Math.max(22,dur/60*RH-3);
    if(h>=H1)return'';
-   const c=(VZ_AREA[e.area]||VZ_AREA.personal)[1];
+   const c=e.color||evColors().me;
    return `<button class="wkg-ev" style="top:${top}px;height:${ht}px;background:linear-gradient(160deg,${c},${c}cc);animation-delay:${(n++)*45}ms" data-act="editEvent" data-id="${e.id}" data-day="${d}" title="${esc(e.title)} ${st}">${esc(e.title)}<small>${st}</small></button>`}).join('');
   const now=new Date(),nh=now.getHours()+now.getMinutes()/60;
   const nowLine=d===t&&nh>=H0&&nh<H1?`<div class="wkg-now" style="top:${(nh-H0)*RH}px"></div>`:'';
   return `<div class="wkg-col ${d===t?'td':''}" style="height:${(H1-H0)*RH}px">${nowLine}${blocks}</div>`}).join('');
  const hrs=[...Array(H1-H0)].map((_,i)=>`<div class="wkg-hr" style="height:${RH}px">${H0+i}</div>`).join('');
  const head=days.map(d=>{const x=parse(d);return `<div class="${d===t?'td':''} ${x.getDay()===0?'sun':x.getDay()===6?'sat':''}">${DOW[x.getDay()]}<b>${x.getDate()}</b></div>`}).join('');
- const ad=allday.some(l=>l.length)?`<div class="wkg-all"><span class="lb">종일</span>${allday.map((l,di)=>`<div>${l.map(e=>`<button class="wkg-ad" data-act="editEvent" data-id="${e.id}" data-day="${days[di]}">${esc(e.title)}</button>`).join('')}</div>`).join('')}</div>`:'';
+ const ad=allday.some(l=>l.length)?`<div class="wkg-all"><span class="lb">종일</span>${allday.map((l,di)=>`<div>${l.map(e=>`<button class="wkg-ad" style="background:color-mix(in srgb,${evColors().me} 22%,transparent);border-left:3px solid ${evColors().me}" data-act="editEvent" data-id="${e.id}" data-day="${days[di]}">${esc(e.title)}</button>`).join('')}</div>`).join('')}</div>`:'';
  const rng=`${+days[0].slice(5,7)}.${+days[0].slice(8)} – ${+days[6].slice(5,7)}.${+days[6].slice(8)}`;
  const chips=[['all','전체'],['work','업무'],['personal','개인']].map(([k,l])=>`<button class="vz-chip ${VZ.fil===k?'on':''}" data-act="vizFil" data-v="${k}">${l}</button>`).join('');
  return `<section class="vz-card w"><div class="vz-h">🗓 주간 일정<span class="sp"></span>${chips}<button class="vz-nav" data-act="vizWk" data-v="-1" aria-label="지난주">‹</button><span class="small muted">${rng}</span><button class="vz-nav" data-act="vizWk" data-v="1" aria-label="다음주">›</button>${VZ.wk?`<button class="vz-chip" data-act="vizWk" data-v="0">이번 주</button>`:''}<button class="vz-chip" data-act="vizFull">${VZ.full?'접기':'시간 펼치기'}</button></div>
@@ -6694,7 +6705,7 @@ document.addEventListener('click',async e=>{
   linkDecline:async()=>{await rpc('link_respond',{conn:id,accept:false});render()},
   linkRemove:async()=>{await rpc('link_remove',{conn:id});render();toast('연결을 끊었어요')},
   editName:()=>{openDlg(`<h2>내 이름</h2><label class="f">연결된 사람에게 보이는 이름<input name="n" maxlength="20" required value="${esc(ACC.me?.display_name||'')}"></label>${btns(false)}`,async()=>{await rpc('set_display_name',{name:new FormData(body).get('n')})})},
-  back:goBack,search:searchDlg,logout:()=>logOut(),calLinks:()=>calLinksDlg(),acctEdit:()=>acctDlg(),adminGive:()=>adminGive(id),adminDel:()=>adminDel(id),adminManage:()=>adminManage(id),adminNew:()=>adminNew(),adminCfg:()=>adminCfg(),noticeX:()=>{try{localStorage.setItem('lp-notice',ACC.cfg?.notice_at||'')}catch(e){}syncQueue({syncNoticeSeen:ACC.cfg?.notice_at||''});render()},
+  back:goBack,search:searchDlg,logout:()=>logOut(),calLinks:()=>calLinksDlg(),evColors:()=>evColorDlg(),acctEdit:()=>acctDlg(),adminGive:()=>adminGive(id),adminDel:()=>adminDel(id),adminManage:()=>adminManage(id),adminNew:()=>adminNew(),adminCfg:()=>adminCfg(),noticeX:()=>{try{localStorage.setItem('lp-notice',ACC.cfg?.notice_at||'')}catch(e){}syncQueue({syncNoticeSeen:ACC.cfg?.notice_at||''});render()},
   icsOut:icsExport,backupOut:backupExport,tbFav:async()=>{const f=tbFavs().slice(),i=f.indexOf(v);if(i>=0)f.splice(i,1);else f.push(v);await setPref('toolFavs',f);render()}};
  if(A[act])A[act]();else toast('이 버튼은 아직 연결되지 않았어요. 윌리엄에게 알려 주세요');
 });
