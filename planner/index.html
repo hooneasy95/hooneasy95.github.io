@@ -1098,7 +1098,7 @@ main{padding-top:1rem}
 .s-far{animation:sFa 9s linear infinite}.s-near{animation:sFa 3.200s linear infinite}.s-tie{animation:sTi 1s linear infinite}.s-clk{animation:dRot 60s linear infinite;transform-origin:0 0}.s-train{animation:sTn 16s cubic-bezier(.3,0,.3,1) infinite}.s-eq rect{transform-box:fill-box;transform-origin:50% 50%;animation:sEq 1.300s ease-in-out infinite alternate}
 @keyframes sBr{0%,100%{transform:scale(1)}45%{transform:scale(1.008,.987)}}@keyframes sWv{0%,45%,100%{transform:rotate(0)}8%,24%{transform:rotate(-11deg)}16%,32%{transform:rotate(5deg)}}@keyframes sUp{0%,100%{transform:rotate(0)}50%{transform:rotate(-5deg)}}@keyframes sBk{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.500px)}}@keyframes sFr{0%,60%,100%{transform:translateY(0) scale(1)}68%{transform:scale(1.050,.93)}78%{transform:translateY(-6px) scale(.98,1.030)}88%{transform:scale(1.030,.96)}}@keyframes sFa{from{transform:translateX(0)}to{transform:translateX(60px)}}@keyframes sTi{0%{transform:translateY(-3px)}100%{transform:translateY(5px)}}@keyframes sTn{0%{transform:translateX(370px)}22%,72%{transform:translateX(0)}100%{transform:translateX(-400px)}}@keyframes sEq{to{transform:scaleY(.4)}}
 .j1{animation:hop .8s cubic-bezier(.3,1.500,.5,1)}.j2{animation:sWig 1s ease-in-out}.j3{animation:hop .55s cubic-bezier(.3,1.500,.5,1) 2}.j4{animation:sNod 1.100s ease-in-out}@keyframes sWig{0%,100%{transform:rotate(0)}20%,60%{transform:rotate(-7deg)}40%,80%{transform:rotate(7deg)}}@keyframes sNod{0%,100%{transform:translateY(0) scale(1)}25%,70%{transform:scale(1.050,.92)}48%{transform:translateY(-5px) scale(.98,1.030)}}
-.scn.tapm:not(.play) *{animation-play-state:paused!important}.scn.tapm:not(.play) .s-train{animation:none}
+.scn.tapm:not(.play) *{animation-play-state:paused!important}.scn.tapm:not(.play) .dpx i{animation-play-state:running!important}.scn.sd .sd-n{position:relative;z-index:2}.scn.tapm:not(.play) .s-train{animation:none}
 /* 뽀모도로 */
 .pm-t,.pm-t svg{width:1.700rem;height:1.700rem;display:inline-block;vertical-align:middle}.pm .st-h{display:flex;align-items:center;gap:.5rem}.pm-n{display:flex;gap:.15rem}.pm-n i{width:1.350rem;height:1.350rem;filter:grayscale(1);opacity:.3}.pm-n i.on{filter:none;opacity:1}
 .pm-g{display:grid;gap:.9rem;justify-items:center;margin-top:.6rem}.pm-w{width:min(100%,17.500rem)}.pm-d{display:block;width:100%;height:auto;touch-action:pan-y;cursor:grab;border-radius:3rem;user-select:none;-webkit-user-select:none}.pm.run .pm-d{cursor:default}.pm-d text{font-family:var(--ffb,var(--ff))}.pm-d:not(.run){touch-action:none}.pm.run .pm-d{touch-action:auto}.pm-b{fill:var(--accbg)}.pm-d [data-pma]{fill:#e8364f}.pm-d [data-pma].brk{fill:#3f9d74}.pm-c{fill:var(--accbg)}
@@ -1251,17 +1251,17 @@ dialog.nc{width:min(30rem,100vw);height:100dvh;max-height:100dvh;max-width:100vw
 
 
 /* 배너 파티클 HTML 레이어: SVG/CSS 애니메이션이 기기 설정에 막혀도 확실히 움직인다 */
-.dood .dpx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
-.dood .dpx i{position:absolute;top:-14%;display:block;border-radius:99px;will-change:transform,opacity}
-.dood .dpx.rain i{width:2px;background:linear-gradient(180deg,rgba(140,190,235,0),rgba(140,190,235,.9));animation:dpxRain var(--dur,.7s) linear infinite!important}
+:is(.dood,.scn) .dpx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;border-radius:1.150rem}
+:is(.dood,.scn) .dpx i{position:absolute;top:-14%;display:block;border-radius:99px;will-change:transform,opacity}
+:is(.dood,.scn) .dpx.rain i{width:2px;background:linear-gradient(180deg,rgba(140,190,235,0),rgba(140,190,235,.9));animation:dpxRain var(--dur,.7s) linear infinite!important}
 @keyframes dpxRain{0%{transform:translate(18px,-30px) rotate(11deg);opacity:0}12%{opacity:var(--op,.8)}88%{opacity:var(--op,.8)}100%{transform:translate(-26px,300px) rotate(11deg);opacity:0}}
-.dood .dpx.snow i{background:#fff;box-shadow:0 0 0 1px rgba(150,190,230,.55);animation:dpxSnow var(--dur,5s) linear infinite!important}
+:is(.dood,.scn) .dpx.snow i{background:#fff;box-shadow:0 0 0 1px rgba(150,190,230,.55);animation:dpxSnow var(--dur,5s) linear infinite!important}
 @keyframes dpxSnow{0%{transform:translate(0,-24px);opacity:0}12%{opacity:.95}30%{transform:translate(16px,70px)}55%{transform:translate(-14px,150px)}80%{transform:translate(12px,230px);opacity:.9}100%{transform:translate(-6px,310px);opacity:0}}
-.dood .dpx.fall i{border-radius:70% 0 70% 0;animation:dpxFall var(--dur,6s) linear infinite!important}
+:is(.dood,.scn) .dpx.fall i{border-radius:70% 0 70% 0;animation:dpxFall var(--dur,6s) linear infinite!important}
 @keyframes dpxFall{0%{transform:translate(0,-24px) rotate(0);opacity:0}12%{opacity:.95}50%{transform:translate(20px,140px) rotate(220deg)}100%{transform:translate(-12px,310px) rotate(430deg);opacity:0}}
-.dood .dpx.rise i{top:auto;bottom:-8%;animation:dpxRise var(--dur,5s) ease-in infinite!important}
+:is(.dood,.scn) .dpx.rise i{top:auto;bottom:-8%;animation:dpxRise var(--dur,5s) ease-in infinite!important}
 @keyframes dpxRise{0%{transform:translateY(16px) scale(.7);opacity:0}22%{opacity:.95}100%{transform:translate(12px,-300px) scale(1.1);opacity:0}}
-.dood .dpx.tw i{animation:dpxTw var(--dur,2.4s) ease-in-out infinite!important}
+:is(.dood,.scn) .dpx.tw i{animation:dpxTw var(--dur,2.4s) ease-in-out infinite!important}
 @keyframes dpxTw{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1.2)}}
 .dood svg :is(.d-rain,.d-pt,.d-rs,.d-sw2,.d-sp,.d-zg,.d-ff,.d-bf,.d-twk){display:none}
 
@@ -3634,7 +3634,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.12.21',CACHE_VER='lotto-planner-v13-9-1';
+const APP_VER='13.12.22',CACHE_VER='lotto-planner-v13-9-1';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -6196,12 +6196,12 @@ stScene=function(pct,run,at){const old=LK;LK={...LSTY.cute,fill:'#fff'};KIT.star
  const back=B?(B.ex&&SC[B.ex]?BG.plain[1](q)+`<g transform="translate(0 30)">${SC[B.ex][3]()}</g>`:(BG[B.bg]||BG.park)[1](q)):PLACE(o.bg)[1](q);
  const arm=quiet?'salute':run?'read':B?'wave':D[2],it=quiet?'':run?'book':B?'':D[0],hat=deco().hat||(B?B.hat||'crew':o.hat),m=quiet?'sleep':goal?'joy':late?'sleep':run?'happy':o.md;
  const say=quiet?'':run?['집중 모드!','같이 읽는 중','한 장 더!'][Math.floor(stSec()/60)%3]:goal?'오늘 목표 도착!':late?'이제 자요…':LINE[pct>50?50:pct>0?1:0],w=say.length*10.500+22,ex=stMain(),dd=ex?dN(ex.date):'';
- const fx=o.sn==='겨울'&&!B&&!NB[o.bg]&&!INN.includes(o.bg)?[...Array(22)].map((_,i)=>`<circle class="d-sn" style="animation-delay:${-(i*.83%7).toFixed(1)}s" cx="${i*17}" cy="${i*41%90-10}" r="${1.500+i%3*.8}" fill="#fff"/>`).join(''):(o.sn==='봄'||o.sn==='가을')&&!B&&!NB[o.bg]&&!INN.includes(o.bg)&&o.k%2?[...Array(12)].map((_,i)=>`<path class="d-sn" style="animation-delay:${-(i*.91%7).toFixed(1)}s" d="M${i*31} ${i*37%80-10}q6-3 7 3-5 3-7-3z" fill="${o.sn==='봄'?'#ff9dbf':['#f08a3c','#ffcf70'][i%2]}"/>`).join(''):'';
+ const fx='';
  const up=goal?[[60,70],[120,40],[250,46],[300,84]].map(([x,y],i)=>`<path class="sc-up" style="animation-delay:${i*.5}s" transform-origin="${x} ${y}" d="M${x} ${y+9}c-9-6-9-13-4-14 2 0 4 1 4 4 0-3 2-4 4-4 5 1 5 8-4 14z" fill="#ff6f9f"/>`).join(''):'';
  const g=B?'':A4(96,154,.95,D2[o.pr]())+(FR[o.fr]?`<g transform="translate(268 155)"><g class="s-fr">${FR[o.fr]()}</g></g>`:'');
  const dg=`<ellipse cx="180" cy="157" rx="36" ry="4.500" fill="#2b2040" opacity=".18"/><g transform="translate(180 72) scale(.755)"><g class="s-hop"><g class="s-br">${dog(m,hat,B?COAT[0]:COAT[o.coat],arm,it)}</g></g></g>`;
  const nm=B?B.n:o.n,cap=nm.length*9.200+20;LK=old;
- return `<button class="scn sd ${scnAuto()?'':'tapm'} ${run?'run':''}" data-act="scnTap" aria-label="오늘의 정거장, ${esc(nm)}. ${dd} ${say} 누르면 로또가 움직여요"><svg viewBox="0 0 360 168" aria-hidden="true"><defs>${KIT.defs()}</defs>${back}${g}${dg}${fx}${up}${say?`<g class="s-say" transform="translate(${Math.max(w/2+8,118-w/2)} 26)"><rect x="${-w/2}" y="-14" width="${w}" height="25" rx="12.500" fill="#fff" stroke="var(--accbg)" stroke-width="2"/><path d="M${w/2-20} 9l14 9-3-11z" fill="#fff"/><text y="3.500" text-anchor="middle" font-size="12.500" font-weight="700" fill="#4a3340">${say}</text></g>`:''}</svg><span class="sd-n">${esc(nm)}</span></button>`};
+ return `<button class="scn sd ${scnAuto()?'':'tapm'} ${run?'run':''}" data-act="scnTap" aria-label="오늘의 정거장, ${esc(nm)}. ${dd} ${say} 누르면 로또가 움직여요"><svg viewBox="0 0 360 168" aria-hidden="true"><defs>${KIT.defs()}</defs>${back}${g}${dg}${fx}${up}${say?`<g class="s-say" transform="translate(${Math.max(w/2+8,118-w/2)} 26)"><rect x="${-w/2}" y="-14" width="${w}" height="25" rx="12.500" fill="#fff" stroke="var(--accbg)" stroke-width="2"/><path d="M${w/2-20} 9l14 9-3-11z" fill="#fff"/><text y="3.500" text-anchor="middle" font-size="12.500" font-weight="700" fill="#4a3340">${say}</text></g>`:''}</svg>${quiet?'':bannerFx(B?{...B,dk:ymd(now)}:{sn:o.sn,bg:o.bg,dk:ymd(now)})}<span class="sd-n">${esc(nm)}</span></button>`};
 /* 설치한 휴대폰 앱에서는 누를 때, 웹에서는 저절로 움직인다 */
 const scnAuto=()=>!(isMobile()&&(matchMedia('(display-mode:standalone)').matches||matchMedia('(display-mode:fullscreen)').matches||navigator.standalone));
 let T=0,N=0;function scnTap(){const b=document.querySelector('.scn.sd');if(!b)return;const p=S.tapXY||[innerWidth/2,200],o=stInfo();b.classList.add('play');clearTimeout(T);T=setTimeout(()=>document.querySelector('.scn.sd')?.classList.remove('play'),9000);
