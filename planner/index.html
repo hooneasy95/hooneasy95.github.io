@@ -1935,7 +1935,7 @@ async function inboxPut(list,opt={}){
   files.push({name:it.name,kind:it.kind,path,chars:t?t.length:0,main:isMain(it.name)})}
  const title=(text.match(/^\s*제\s*목\s*[:：]?\s*(.{4,})$/m)||[])[1]?.trim().slice(0,80)||items[0].name.replace(/\.[^.]+$/,'');
  const req=opt.request??docReqText();const fullText=(req?`[사용자 요청·명령]\n${req}\n\n`:'')+text;const row=await upsert('doc_inbox',{title,files,text:fullText.slice(0,3000000),status:'waiting',note:[req?`사용자 요청·명령: ${req}`:'',...notes].filter(Boolean).join('\n')||null,source:'app',answers:{doc_policy:'conditional-v1',request:req||null}});row.text=fullText;
- if(!opt.keepOpen){if(dlg.open)dlg.close();render();toast('받은 공문함에 넣었어요. Claude 대화창에서 「공문 처리해 줘」라고 하면 분석해요')}
+ if(!opt.keepOpen){if(dlg.open)dlg.close();render();toast('받은 공문함에 넣었어요. 자동 처리 맡기기를 누르면 윌리엄이 알아서 처리해요')}
  return row;
 }
 let INB_PICK=false,INB_SEL=new Set(),DOC_PICK=false,DOC_SEL=new Set();
@@ -1956,15 +1956,28 @@ function pickBarHTML(kind,total,selected){
  return `<div class="pickbar"><b>${selected}개 선택</b><button class="btn sm" data-act="${isDoc?'docPickAll':'inbPickAll'}">${selected===total&&total?'선택 해제':'전체 선택'}</button><button class="btn sm danger" data-act="${isDoc?'docPickDel':'inbPickDel'}" ${selected?'':'disabled'}>선택한 것 지우기</button><button class="btn ghost sm" data-act="${isDoc?'docPick':'inbPick'}">취소</button></div>`;
 }
 function inbRow(x){const[st,sd]=INB_ST[x.status]||INB_ST.waiting;const n=(x.result?.tasks||[]).length,a=(x.result?.attachments||[]).filter(z=>z.fillable).length;
- const inner=`<span class="inb-st">${st}</span><span class="inb-t"><b>${esc(x.title||'제목 없음')}</b><small>${fmtDate((x.created_at||'').slice(0,10)||today())} · 파일 ${(x.files||[]).length}개${x.status==='done'?` · 할 일 ${n}개${a?` · 서식 ${a}개`:''}`:` · ${sd}`}${x.result?.deadline?` · 마감 ${fmtDate(x.result.deadline)}`:''}</small></span><span class="inb-go">›</span>`;
+ const sd2=x.answers?.auto_process&&x.status==='waiting'?'윌리엄 자동 처리 대기':sd;const inner=`<span class="inb-st">${st}</span><span class="inb-t"><b>${esc(x.title||'제목 없음')}</b><small>${fmtDate((x.created_at||'').slice(0,10)||today())} · 파일 ${(x.files||[]).length}개${x.status==='done'?` · 할 일 ${n}개${a?` · 서식 ${a}개`:''}`:` · ${sd2}`}${x.result?.deadline?` · 마감 ${fmtDate(x.result.deadline)}`:''}</small></span><span class="inb-go">›</span>`;
  if(INB_PICK)return `<div class="inb pick ${x.status}"><input class="pickchk" type="checkbox" data-inbpick="${x.id}" ${INB_SEL.has(x.id)?'checked':''} aria-label="선택"><button class="open" data-act="inbOpen" data-id="${x.id}">${inner}</button></div>`;
  return `<button class="inb ${x.status}" data-act="inbOpen" data-id="${x.id}">${inner}</button>`}
+async function inbAuto(id){
+ const x=(DB.doc_inbox||[]).find(z=>z.id===id);if(!x)return false;
+ const req=x.answers?.request||'';
+ await upsert('doc_inbox',{...x,status:'waiting',answers:{...(x.answers||{}),auto_process:true,auto_requested_at:new Date().toISOString(),doc_policy:'conditional-v1'},note:[x.note,req?`사용자 요청·명령: ${req}`:''].filter(Boolean).join('\n')||null});
+ render();toast('윌리엄에게 자동 처리를 맡겼어요. 끝나면 여기에 결과가 떠요');return true;
+}
+async function inbAutoAll(){
+ const list=(DB.doc_inbox||[]).filter(x=>!x.deleted_at&&x.source!=='meeting'&&['waiting','error'].includes(x.status));
+ if(!list.length){toast('자동 처리할 공문이 없어요. 먼저 공문을 넣어 주세요');return}
+ if(!confirm(`대기 중인 공문 ${list.length}건을 윌리엄에게 자동 처리 맡길까요?`))return;
+ for(const x of list)await inbAuto(x.id);
+ toast(`공문 ${list.length}건을 자동 처리 맡겼어요`);
+}
 function vInbox(){
  const L2=(DB.doc_inbox||[]).filter(x=>!x.deleted_at&&x.source!=='meeting').sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));const wait=L2.filter(x=>x.status==='waiting'||x.status==='draft_req').length;
- return `<div class="inbox"><div class="row"><h1 style="margin:0">받은 공문함</h1><span class="spacer"></span><button class="btn sm" data-act="inbPick">${INB_PICK?'선택 취소':'선택 삭제'}</button><button class="btn pri sm" data-act="docAI">+ 공문 넣기</button></div>
+ return `<div class="inbox"><div class="row"><h1 style="margin:0">받은 공문함</h1><span class="spacer"></span><button class="btn sm" data-act="inbPick">${INB_PICK?'선택 취소':'선택 삭제'}</button><button class="btn sm" data-act="inbAutoAll">🤖 자동 처리 맡기기</button><button class="btn pri sm" data-act="docAI">+ 공문 넣기</button></div>
  ${INB_PICK?pickBarHTML('inb',L2.length,INB_SEL.size):''}
- <div class="inb-how"><div><b>1</b><span>여기(PC는 끌어다 놓기)에 공문·붙임·ZIP을 넣어요</span></div><div><b>2</b><span>Claude 대화창(Claude Duet이나 claude.ai)에 <em>「${INB_PHRASE}」</em>라고 말해요</span><button class="btn sm" data-act="inbCopy">문구 복사</button></div><div><b>3</b><span>결과가 여기 뜨면 확인하고 체크한 것만 업무·일정에 넣어요</span></div></div>
- ${wait?`<p class="inb-wait">⏳ Claude를 기다리는 공문 ${wait}건</p>`:''}
+ <div class="inb-how"><div><b>1</b><span>여기(PC는 끌어다 놓기)에 공문·붙임·ZIP을 넣어요</span></div><div><b>2</b><span><b>자동 처리 맡기기</b>를 누르면 윌리엄이 알아서 읽고 처리해요. 대화창에 말할 필요 없어요</span></div><div><b>3</b><span>결과가 여기 뜨면 확인하고 체크한 것만 업무·일정에 넣어요</span></div></div>
+ ${wait?`<p class="inb-wait">⏳ 자동 처리를 기다리는 공문 ${wait}건</p>`:''}
  <div class="card" style="padding:.4rem .9rem">${L2.map(inbRow).join('')||`<p class="small muted" style="margin:.8rem 0">아직 받은 공문이 없어요. 공문 파일을 이 화면에 끌어다 놓아 보세요.</p>`}</div>
  <p class="small muted" style="margin-top:.6rem">공문을 꾹 누르면 여러 개 선택해서 지울 수 있어요. 추가 요금 없이 쓰는 방식이에요. 앱 안에서 바로 분석하고 싶으면 설정 → AI 비서에서 API 키를 넣을 수 있어요(쓴 만큼 요금).</p></div>`;
 }
@@ -1975,9 +1988,10 @@ function inbOpen(id){const x=(DB.doc_inbox||[]).find(z=>z.id===id);if(!x)return;
  <div class="docfiles">${(x.files||[]).map((f,i)=>`<span class="docf">${f.main?'📄':'📎'} ${esc(f.name.slice(0,28))}${f.path?`<button type="button" data-inbdl="${i}" title="원본 받기">⬇</button>`:''}</span>`).join('')}</div>
  ${x.note?`<div class="dr-notes">${esc(x.note).replace(/\n/g,'<br>')}</div>`:''}
  <div id="docOut">${x.result?'':`<p class="small" style="margin:.8rem 0">Claude 대화창에 <b>「${INB_PHRASE}」</b>라고 말하면 분석해요.</p>`}</div>
- <div class="row" style="margin-top:.6rem"><button type="button" class="btn ghost sm danger" id="inbDel">지우기</button>${aiReady()&&x.status==='waiting'?`<button type="button" class="btn sm" id="inbApi">지금 API로 분석</button>`:''}<span class="spacer"></span><button class="btn sm" value="cancel">닫기</button></div>`,async()=>false);
+ <div class="row" style="margin-top:.6rem"><button type="button" class="btn ghost sm danger" id="inbDel">지우기</button><button type="button" class="btn pri sm" id="inbAuto">🤖 자동 처리 맡기기</button>${aiReady()&&x.status==='waiting'?`<button type="button" class="btn sm" id="inbApi">지금 API로 분석</button>`:''}<span class="spacer"></span><button class="btn sm" value="cancel">닫기</button></div>`,async()=>false);
  if(x.result){DOCITEMS=(x.files||[]).map(f=>({name:f.name,kind:'text',text:''}));docShow(x.result,x.source==='chat'?'Claude 대화창에서 분석':'Claude 분석',null,[])}
  body.querySelector('#inbDel').onclick=async()=>{if(!confirm('이 공문을 받은 공문함에서 지울까요? 이미 업무에 넣은 할 일은 그대로 남아요'))return;try{await softDeleteMany('doc_inbox',[x.id],true);dlg.close();render();toast('지웠어요',async()=>{await softDeleteMany('doc_inbox',[x.id],false);render()})}catch(e){toast('지우지 못했어요: '+(e.message||e))}};
+ body.querySelector('#inbAuto')?.addEventListener('click',async()=>{await inbAuto(x.id);dlg.close()});
  body.querySelector('#inbApi')?.addEventListener('click',async()=>{const out=$('#docOut');out.innerHTML='<div class="aiwait"><span>Claude가 읽고 있어요</span><i class="dots"><b></b><b></b><b></b></i></div>';const r=await aiCall({action:'doc',files:[{name:x.title||'공문',type:'text/plain',data:(x.text||'').slice(0,120000)}],today:today()});if(!r.data){out.innerHTML=`<p class="err">${esc(aiErrMsg(r.error))}</p>`;return}await upsert('doc_inbox',{...x,status:'done',result:r.data});DOCINB=DB.doc_inbox.find(z=>z.id===x.id);docShow(r.data,'Claude 분석(API)',null,[])});
  body.querySelectorAll('[data-inbdl]').forEach(b=>b.onclick=async()=>{const f=x.files[+b.dataset.inbdl];if(mode!=='sb'){toast('체험 모드에서는 원본을 보관하지 않아요');return}const{data,error}=await sb.storage.from('docinbox').createSignedUrl(f.path,120);if(error){toast('원본을 열지 못했어요');return}window.open(data.signedUrl,'_blank')});
 }
@@ -2621,7 +2635,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='12.3.5',CACHE_VER='lotto-planner-v12-3-5';
+const APP_VER='12.3.6',CACHE_VER='lotto-planner-v12-3-6';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -4341,7 +4355,7 @@ document.addEventListener('click',async e=>{
   setSize:async()=>{await setPref('size',+v);render()},
   mTab:()=>{MS.tab=v;if(S.view!=='money')go('money');else render()},mWho:()=>{MS.who=v;render()},mPrev:()=>{MS.mon=monAdd(MS.mon,-1);render()},mNext:()=>{MS.mon=monAdd(MS.mon,1);render()},mThis:()=>{MS.mon=today().slice(0,7);render()},mKind:()=>{MS.kind=v;render()},
   newTx:()=>editTx(null),editTx:()=>editTx(id),editAsset:()=>editAsset(id),editFixed:()=>editFixed(id),mCats:()=>mCatsDlg(),editMCat:()=>editMCat(id,v),mExport:()=>exportMoney(),editCard:()=>editCard(v!=null&&v!==''?+v:null),mReportPrint:()=>mReportPrint(),
-  inbOpen:()=>inbOpen(id),inbCopy:async()=>{try{await navigator.clipboard.writeText(INB_PHRASE);toast('복사했어요. Claude 대화창에 붙여 넣으세요')}catch(e){toast(INB_PHRASE)}},docOpen:()=>docOpen(id),docK:()=>{DOCK=v;render()},docGroupToggle:()=>{DG_CLOSED.has(id)?DG_CLOSED.delete(id):DG_CLOSED.add(id);render()},mtDocNew:()=>mtDocDlg('',''),mtStep:()=>mtSetStep(+v),mtSave:()=>{const t=document.querySelector('#mtTopic')?.value.trim()||'';mtDocDlg(t,t?`회의 주제: ${t}\n\n[회의 결론]\n\n[배정]\n`:'')},mtAsk:()=>mtSend(),mtSelect:()=>{if(MT_SEL===id&&MT_OPEN.has(id))MT_OPEN.delete(id);else{MT_SEL=id;MT_OPEN.add(id)}const el=document.querySelector('#mtLive');if(el)el.innerHTML=termHTML(mtLiveHTML())},mtRefresh:()=>mtRefresh(true),
+  inbOpen:()=>inbOpen(id),inbAutoAll:()=>inbAutoAll(),inbCopy:async()=>{try{await navigator.clipboard.writeText(INB_PHRASE);toast('복사했어요. Claude 대화창에 붙여 넣으세요')}catch(e){toast(INB_PHRASE)}},docOpen:()=>docOpen(id),docK:()=>{DOCK=v;render()},docGroupToggle:()=>{DG_CLOSED.has(id)?DG_CLOSED.delete(id):DG_CLOSED.add(id);render()},mtDocNew:()=>mtDocDlg('',''),mtStep:()=>mtSetStep(+v),mtSave:()=>{const t=document.querySelector('#mtTopic')?.value.trim()||'';mtDocDlg(t,t?`회의 주제: ${t}\n\n[회의 결론]\n\n[배정]\n`:'')},mtAsk:()=>mtSend(),mtSelect:()=>{if(MT_SEL===id&&MT_OPEN.has(id))MT_OPEN.delete(id);else{MT_SEL=id;MT_OPEN.add(id)}const el=document.querySelector('#mtLive');if(el)el.innerHTML=termHTML(mtLiveHTML())},mtRefresh:()=>mtRefresh(true),
   inbPick:()=>{INB_PICK=!INB_PICK;if(!INB_PICK)INB_SEL.clear();render()},
   inbPickAll:()=>{const ids=(DB.doc_inbox||[]).filter(x=>!x.deleted_at&&x.source!=='meeting').map(x=>x.id);const all=ids.length&&ids.every(x=>INB_SEL.has(x));INB_SEL=all?new Set():new Set(ids);render()},
   inbPickDel:async()=>{if(await bulkDelete('doc_inbox',INB_SEL,'공문')){INB_PICK=false;render()}},
