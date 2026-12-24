@@ -883,7 +883,7 @@ const FONTS=[['','기본 (프리텐다드)','"Pretendard Variable",Pretendard,-a
 const PLACES={창원:[35.2279,128.6811],마산:[35.2131,128.5811],진해:[35.1333,128.7104],고성:[34.973,128.3223],김해:[35.2285,128.8894],양산:[35.335,129.0373],함안:[35.2725,128.4065],창녕:[35.5446,128.4924],밀양:[35.5038,128.7467],진주:[35.1798,128.1076],통영:[34.8544,128.4331],거제:[34.8806,128.6211],부산:[35.1796,129.0756],서울:[37.5665,126.978]};
 const DEFAULT_LABELS={app:'로또 플래너',whome:'업무',inbox:'받은 공문함',docs:'문서함',dash:'한눈에 보기',ai:'AI 비서',meeting:'AI 회의실',home:'오늘',calendar:'달력',tasks:'업무',personal:'개인',cycle:'달빛 노트',money:'살림',focus:'집중',work:'근무',habits:'운동',settings:'설정',routines:'정기 업무',attend:'출퇴근',more:'더보기'};
 const DEFAULT_PREFS={showShift:true,showOvertime:true,showHolidays:true,showEvents:true,showTasks:true,showRoutines:true,showHabits:true,showCharacters:true,showPartners:true,showWeather:true,keepOcrText:false,showClock:true,dashFocus:false,dashAttend:true,accent:'pink',bg:'pastel',tabs:['home','calendar','tasks','money'],layoutVer:6,deskLook:'glass',homeStyle:'1',aiPop:true,showPeek:true,style:'pro',showQuote:true,showCycle:false,focusSets:'25,50',breakSets:'5,15',stageNames:'할 일,작성 중,검토·결재,완료',workStart:'09:00',lunch:'12:00',lunchEnd:'13:00',off:'18:00',
- dashStats:false,dashToday:true,dashWork:true,dashHabits:false,dashRoutines:false,dashMatrix:false,notify:false,weekStart:0,theme:'light',
+ dashStats:false,homeMe:true,homeWife:false,homeTasks:true,homeMoney:true,homeOt:true,homeTools:true,myDuty:'일근',dashToday:true,dashWork:true,dashHabits:false,dashRoutines:false,dashMatrix:false,notify:false,weekStart:0,theme:'light',
  size:1,font:'',bold:false,bigChk:false,lat:35.2279,lon:128.6811,place:'창원',labels:{}};
 const HOLI={'2026-01-01':'신정','2026-02-16':'설날 연휴','2026-02-17':'설날','2026-02-18':'설날 연휴','2026-03-01':'삼일절','2026-03-02':'대체공휴일','2026-05-05':'어린이날','2026-05-24':'부처님오신날','2026-05-25':'대체공휴일','2026-06-03':'지방선거','2026-06-06':'현충일','2026-08-15':'광복절','2026-08-17':'대체공휴일','2026-09-24':'추석 연휴','2026-09-25':'추석','2026-09-26':'추석 연휴','2026-09-28':'대체공휴일','2026-10-03':'개천절','2026-10-05':'대체공휴일','2026-10-09':'한글날','2026-12-25':'성탄절','2027-01-01':'신정','2027-02-06':'설날 연휴','2027-02-07':'설날','2027-02-08':'설날 연휴','2027-02-09':'대체공휴일','2027-03-01':'삼일절','2027-05-05':'어린이날','2027-05-13':'부처님오신날','2027-06-06':'현충일','2027-08-15':'광복절','2027-08-16':'대체공휴일','2027-09-14':'추석 연휴','2027-09-15':'추석','2027-09-16':'추석 연휴','2027-10-03':'개천절','2027-10-04':'대체공휴일','2027-10-09':'한글날','2027-10-11':'대체공휴일','2027-12-25':'성탄절','2027-12-27':'대체공휴일'};
 
@@ -2400,7 +2400,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='12.0.0',CACHE_VER='lotto-planner-v12-0';
+const APP_VER='12.1.0',CACHE_VER='lotto-planner-v12-1';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -2413,6 +2413,7 @@ function nxShiftCard(person,label){
  if(!n)return `<button class="nx-shift" data-go="work"><small>${label} 다음 근무</small><b>${todayS?esc(todayS.label):'근무표 없음'}</b><span>${todayS?'오늘 · 다음 근무 미정':'근무 패턴을 넣어 주세요'}</span></button>`;
  const when=n.i===0?'오늘':n.i===1?'내일':`${parse(n.day).getMonth()+1}/${parse(n.day).getDate()} ${DOW[parse(n.day).getDay()]}`;
  return `<button class="nx-shift" data-go="work"><small>${label} 다음 근무</small><b>${esc(n.s.label)} · ${when}</b><span>${shiftTime(n.s)||fmtDate(n.day)}</span></button>`}
+function nxMeCard(){const p=prefs();if(p.myDuty==='일근'){const d=new Date(),w=d.getDay(),wd=w>=1&&w<=5;const hol=HOLI[today()];return `<button class="nx-shift" data-go="work"><small>나 · 일근 확정</small><b>${wd&&!hol?'일근 · 오늘':hol?esc(hol)+' · 휴무':'휴무 · 주말'}</b><span>${wd&&!hol?'평일 근무':(w===6?'월요일 일근':w===0?'내일 월요일 일근':'다음 평일 일근')}</span></button>`}return nxShiftCard('나','나')}
 function nxHero(){
  const t=today(),p=prefs(),hour=new Date().getHours();
  const greet=hour<5?'늦은 밤이에요':hour<11?'좋은 아침이에요':hour<14?'점심 시간이에요':hour<18?'좋은 오후예요':'편안한 저녁이에요';
@@ -2421,16 +2422,16 @@ function nxHero(){
  const ym=t.slice(0,7);
  const spend=DB.money_txns.filter(x=>!x.deleted_at&&x.kind===0&&!x.exclude&&(x.date||'').startsWith(ym)).reduce((a,x)=>a+(+x.amount||0),0);
  const otH=otMonth(ym).reduce((a,o)=>a+(+o.hours||0),0);
- const showWife=!p.solo;
+ const showWife=!p.solo&&p.homeWife!==false,showMe=p.homeMe!==false;
  return `<section class="nx-hero">
   <div class="nx-top">${chars()?`<span class="nx-face">${lottoFace()}</span>`:''}<div><div class="nx-greet">로또가 인사해요 · ${greet}</div><div class="nx-date">${fmtDate(t)} · 우리 집 플래너</div></div></div>
-  <div class="nx-shifts" style="${showWife?'':'grid-template-columns:1fr'}">${nxShiftCard('나','나')}${showWife?nxShiftCard('아내','아내'):''}</div>
-  <div class="nx-tasks"><h2>오늘 할 일 ${open.length?`${open.length}개 남음`:'다 끝냈어요'}${done.length?` · 완료 ${done.length}`:''}</h2>
-  ${ts.length?ts.slice(0,4).map(x=>`<label class="${x.done_at?'done':''}"><input type="checkbox" class="chk" data-act="toggleTask" data-id="${x.id}" ${x.done_at?'checked':''}><span data-act="editTask" data-id="${x.id}">${flag(x)}${esc(x.title)}${x.due_date<t?' <em>'+ddayLab(x.due_date)+'</em>':''}</span></label>`).join('')+(ts.length>4?`<p class="nx-empty">외 ${ts.length-4}개 · 아래 목록에서 봐요</p>`:''):'<p class="nx-empty">오늘 할 일이 없어요. 아래에 적기만 하면 들어가요.</p>'}</div>
+  ${(showMe||showWife)?`<div class="nx-shifts" style="${showMe&&showWife?'':'grid-template-columns:1fr'}">${showMe?nxMeCard():''}${showWife?nxShiftCard('아내','아내'):''}</div>`:''}
+  ${p.homeTasks===false?'':`<div class="nx-tasks"><h2>오늘 할 일 ${open.length?`${open.length}개 남음`:'다 끝냈어요'}${done.length?` · 완료 ${done.length}`:''}</h2>
+  ${ts.length?ts.slice(0,4).map(x=>`<label class="${x.done_at?'done':''}"><input type="checkbox" class="chk" data-act="toggleTask" data-id="${x.id}" ${x.done_at?'checked':''}><span data-act="editTask" data-id="${x.id}">${flag(x)}${esc(x.title)}${x.due_date<t?' <em>'+ddayLab(x.due_date)+'</em>':''}</span></label>`).join('')+(ts.length>4?`<p class="nx-empty">외 ${ts.length-4}개 · 아래 목록에서 봐요</p>`:''):'<p class="nx-empty">오늘 할 일이 없어요. 아래에 적기만 하면 들어가요.</p>'}</div>`}
   <div class="nx-line">
-   <button data-go="money">이번 달 지출 ${spend.toLocaleString()}원<small>살림에서 자세히</small></button>
-   <button data-go="work">이번 달 초과근무 ${Math.round(otH*10)/10}시간<small>근무에서 자세히</small></button>
-   <button data-go="all">🧰 도구함<small>필요할 때만 열어요</small></button>
+   ${p.homeMoney===false?'':`<button data-go="money">이번 달 지출 ${spend.toLocaleString()}원<small>살림에서 자세히</small></button>`}
+   ${p.homeOt===false?'':`<button data-go="work">이번 달 초과근무 ${Math.round(otH*10)/10}시간<small>근무에서 자세히</small></button>`}
+   ${p.homeTools===false?'':`<button data-go="all">🧰 도구함<small>필요할 때만 열어요</small></button>`}
   </div></section>`}
 const TB_DEF_FAV=['docAI','search','exportDlg'];
 const tbFavs=()=>{const f=prefs().toolFavs;return Array.isArray(f)?f:TB_DEF_FAV};
@@ -3313,7 +3314,7 @@ function vSettings(){
   <label class="f" style="margin-top:.4rem">한 주 시작<select data-pref-sel="weekStart"><option value="0" ${p.weekStart==0?'selected':''}>일요일</option><option value="1" ${p.weekStart==1?'selected':''}>월요일</option></select></label></div>
  <div class="card"><h2>카카오톡 공유</h2><p class="small muted" style="margin:.2rem 0 .6rem">키가 없어도 휴대폰 공유 창에서 카톡을 골라 보낼 수 있어요. 카카오 개발자 사이트에서 받은 JavaScript 키를 넣으면 카톡 카드 모양으로 보내져요.</p><div class="row"><span class="small">${kakaoKeyOf()?'카카오 카드 공유 켜짐 ✓':'키 없음 (공유 창 방식)'}</span><span class="spacer"></span><button class="btn sm" data-act="kakaoKey">${prefs().kakaoKey?'키 바꾸기':'키 넣기'}</button></div></div>
  <div class="card"><h2>화면에 보일 것</h2>${tg('showShift','근무 배지')}${tg('showOvertime','초과근무')}${tg('showHolidays','공휴일','2026~2027년, 참고용')}${tg('showEvents','일정')}${tg('showTasks','달력에 할 일')}${tg('showHabits','운동 표시')}${tg('showRoutines',esc(L('routines')))}${tg('keepOcrText','영수증 글자 메모에 남기기','사진에서 읽은 글자를 내역 메모에 함께 저장해요. 사진 자체는 저장하지 않아요')}${tg('showWeather','날씨·미세먼지','오늘 화면 위에 보여요. 지역은 「글씨 · 화면」의 지역을 따라가요')}${tg('showPartners','연결 계정 일정','상대가 공유를 켠 일정만 보여요')}${tg('showQuote','오늘의 명언','오늘 화면 가운데에 나와요. 누르면 다음 명언')}${tg('showCycle',esc(L('cycle')),'켜면 「앱」 화면과 달력에 나와요. 꺼도 「더보기」에서 바로 들어갈 수 있어요')}${tg('showPeek','화면 아래 로또 한마디')}${tg('showCharacters','로또 캐릭터')}
-  <h2 style="margin-top:1rem">첫 화면</h2>${tg('dashStats','숫자 요약')}${tg('dashToday','오늘 할 일·일정')}${tg('dashWork','근무 미리보기')}${tg('dashHabits','운동 체크')}${tg('dashRoutines',esc(L('routines'))+' 요약')}${tg('dashFocus','집중 타이머')}${tg('dashAttend','출퇴근 버튼')}${tg('dashMatrix','중요·급함 나눠 보기')}
+  <h2 style="margin-top:1rem">첫 화면 카드</h2><p class="small muted">켜고 끄면 첫 화면에 바로 반영돼요. 아내 근무는 일 시작하면 켜세요.</p>${tg('homeMe','내 근무 카드')}${tg('homeWife','아내 근무 카드','일 시작 전에는 꺼 두세요')}${tg('homeTasks','오늘 할 일')}${tg('homeMoney','이번 달 지출')}${tg('homeOt','이번 달 초과근무')}${tg('homeTools','도구함 입구')}<h2 style="margin-top:1rem">첫 화면</h2>${tg('dashStats','숫자 요약')}${tg('dashToday','오늘 할 일·일정')}${tg('dashWork','근무 미리보기')}${tg('dashHabits','운동 체크')}${tg('dashRoutines',esc(L('routines'))+' 요약')}${tg('dashFocus','집중 타이머')}${tg('dashAttend','출퇴근 버튼')}${tg('dashMatrix','중요·급함 나눠 보기')}
   ${tg('notify','알림','앱이 열려 있을 때만 (휴대폰 앱 버전에서 꺼져 있어도 오게 할 예정)')}</div>
  <div class="card"><h2>메뉴 이름</h2><p class="small muted">원하는 이름으로 바꿀 수 있어요. 비우면 기본 이름으로 돌아가요.</p>
   <div class="two">${Object.keys(DEFAULT_LABELS).map(k=>`<label class="f">${k==='app'?'앱 이름':DEFAULT_LABELS[k]}<input data-label="${k}" value="${esc(p.labels?.[k]||'')}" placeholder="${esc(DEFAULT_LABELS[k])}"></label>`).join('')}</div></div>
