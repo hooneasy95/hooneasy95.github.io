@@ -594,6 +594,7 @@ html.dropping body::after{content:'📄 여기에 놓으면 공문 분석을 시
 dialog.docfull{width:min(860px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:auto}dialog.docfull .dlg{padding:0;height:100%;max-height:none;overflow:hidden}#dvBox{display:flex;flex-direction:column;height:100%;min-height:0}
 .dv-h{display:flex;align-items:center;gap:.5rem;padding:.6rem .7rem;border-bottom:1px solid var(--line)}.dv-t{min-width:0;flex:1}.dv-t b{display:block;font-size:.95rem;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}.dv-b{flex:1;min-height:0;overflow:auto;background:#dfe3ea;padding:.7rem}.dv-b .gnpg{margin:0 auto;box-shadow:0 1px 8px rgba(0,0,0,.15)}.dv-b textarea{width:100%;height:100%;min-height:50vh;box-sizing:border-box;line-height:1.6;font-size:1rem}
 .dv-f{display:flex;flex-wrap:wrap;gap:.5rem;padding:.6rem .7rem calc(.6rem + env(safe-area-inset-bottom));border-top:1px solid var(--line)}.dv-f>.btn{flex:1;white-space:nowrap}.dv-f>.btn.pri{flex:1.6}.dv-f>.btn{padding-left:.5rem;padding-right:.5rem}.dv-f>[data-dv=more]{flex:0 0 2.9rem}.sh-t{font-weight:750;margin:.9rem 0 0!important}.sh-t small{display:block;font-weight:400}.shdlg .two{gap:.5rem}.dv-m{flex-basis:100%;display:grid;grid-template-columns:1fr 1fr;gap:.5rem;order:-1}.dv-m[hidden]{display:none}
+.gnpg .g-s{display:block;border-left:0;border-right:0;border-radius:0}.dvz{margin:.9rem 0}.dvz svg{display:block;width:100%;height:auto}.dvz.pre .dva{opacity:0;transform:translateY(10px)}.dvz.pre.on .dva{opacity:1;transform:none;transition:opacity .45s ease-out calc(var(--i)*90ms),transform .45s ease-out calc(var(--i)*90ms)}.dvz.pre circle.dva{transform:rotate(-90deg);transform-origin:90px 86px}.dvz.pre.on circle.dva{transform:rotate(-90deg)}.dvz.pre .dvb{transform:scaleX(0);transform-box:fill-box;transform-origin:0 0}.dvz.pre.on .dvb{transform:none;transition:transform .7s cubic-bezier(.2,.8,.2,1) calc(var(--i)*80ms)}.dvz.on .dvw{animation:dvw 1.8s ease-in-out infinite}@keyframes dvw{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.dvz .dvw{animation:none}}
 .gnpg mark{background:#fff0a8;color:#7a4b00;padding:0 .15rem;border-radius:.2rem}.gnpg .mdt{overflow-x:auto}.gnpg h3{margin:.9rem 0 .3rem;font-size:1rem;color:#111}.gnpg h3.who{border-top:1px solid #ccd;padding-top:.7rem;color:#1f3864}.gnpg h3 small{font-weight:400;color:#555}
 .ok-note{margin:.3rem 0;padding:.5rem .7rem;border-radius:.6rem;background:color-mix(in srgb,#2f9e44 12%,transparent);font-size:.82rem}
 .inbban{display:flex;width:100%;align-items:center;gap:.6rem;margin:0 0 .7rem;padding:.7rem .9rem;border-radius:.9rem;border:1px solid color-mix(in srgb,var(--sp) 35%,var(--line));background:color-mix(in srgb,var(--sp) 9%,var(--card));color:var(--ink);font:inherit;font-size:.88rem;text-align:left;cursor:pointer}.inbban span:nth-child(2){flex:1}
@@ -3119,11 +3120,17 @@ function ruleEdit(){openDlg(`<h2>작성 기준</h2><p class="small muted" style=
 /* v12.5: 문서함 글을 경남 기준보고서 양식 한글 파일로 (회신·제출 서식은 받은 양식을 써야 해서 제외) */
 const gnOK=d=>!d._meeting&&!['회신 서식','제출 서식','회의실 자료'].includes(d.kind)&&!!String(d.content||'').trim();
 const gnLoad=()=>window.GN?Promise.resolve():loadScript(new URL('vendor/gn-report.js',location.href).href);
+/* v13.13: 문서 글을 읽어 도식·그래프·장면 사진을 자동으로 넣기 (회신·제출 서식은 받은 양식 그대로 둔다) */
+const vizCan=d=>!/서식|만든 자료/.test(d.kind||'')&&!!String(d.content||'').trim(),vizOn=d=>vizCan(d)&&prefs().docViz!==false;
+const vizTail=d=>/^(1장 보고서|알림 문서)$/.test(d.kind||'');/* 한 장짜리는 본문을 한 장으로 두고 그림은 다음 쪽에 */
+const vizLoad=()=>window.DV?Promise.resolve():loadScript(new URL('vendor/doc-viz.js',location.href).href);
+const vizPlan=(d,html,w)=>{if(!vizOn(d)||!window.DV)return[];try{return DV.plan(html,{w})}catch(e){console.error(e);return[]}};
+const gnFigs=async(d,text)=>{if(!vizOn(d))return[];try{await vizLoad();return await DV.files(vizPlan(d,keepTxt(GN.html(text,d.title))))}catch(e){console.error(e);toast('그림을 넣지 못해 글만 담았어요');return[]}};
 const gnName=d=>{let t=String(d.title||'문서').replace(/\.hwpx?$/i,'').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim();if(!/^\d{6}\s/.test(t))t=ymd(new Date(d.created_at||Date.now())).slice(2).replace(/-/g,'')+' '+t;if(!/\sV\d+$/i.test(t))t+=` V${d.version||1}`;return t+'.hwpx'};
-async function gnDown(d,text){try{toast('기준보고서 양식으로 만들고 있어요');await gnLoad();const b=await GN.make(text??d.content,d.title,unzip,new URL('vendor/',location.href).href);const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=gnName(d);document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('기준보고서 양식 한글 파일을 받았어요')}catch(e){console.error(e);toast('한글 파일을 만들지 못했어요: '+(e.message||e))}}
-async function gnView(d,text){try{await gnLoad()}catch(e){toast('미리 보기를 열지 못했어요');return}
- const w=document.createElement('dialog');w.className='pvdlg';w.innerHTML=`<div class="pv-h"><b>${esc(gnName(d))}</b><button type="button" class="btn pri sm" data-pv="dl">한글 파일 받기</button><button type="button" class="btn sm" data-pv="x">닫기</button></div><div class="pv-b"><div class="gnpg">${keepTxt(GN.html(text??d.content,d.title))}</div></div><p class="small muted pv-f">내용과 순서를 보는 화면이에요. 글꼴·쪽 나눔은 한글 파일에서 확인해 주세요.</p>`;
- document.body.appendChild(w);const end=()=>{w.close();w.remove()};w.querySelector('[data-pv=x]').onclick=end;w.querySelector('[data-pv=dl]').onclick=()=>gnDown(d,text);w.addEventListener('cancel',e=>{e.preventDefault();end()});w.showModal()}
+async function gnDown(d,text){try{toast('기준보고서 양식으로 만들고 있어요');await gnLoad();const b=await GN.make(text??d.content,d.title,unzip,new URL('vendor/',location.href).href,await gnFigs(d,text??d.content),vizTail(d));const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=gnName(d);document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('기준보고서 양식 한글 파일을 받았어요')}catch(e){console.error(e);toast('한글 파일을 만들지 못했어요: '+(e.message||e))}}
+async function gnView(d,text){try{await gnLoad();await vizLoad().catch(()=>{})}catch(e){toast('미리 보기를 열지 못했어요');return}
+ const w=document.createElement('dialog');w.className='pvdlg';w.innerHTML=`<div class="pv-h"><b>${esc(gnName(d))}</b><button type="button" class="btn pri sm" data-pv="dl">한글 파일 받기</button><button type="button" class="btn sm" data-pv="x">닫기</button></div><div class="pv-b"><div class="gnpg">${paperHTML(d,text??d.content)}</div></div><p class="small muted pv-f">내용과 순서를 보는 화면이에요. 글꼴·쪽 나눔은 한글 파일에서 확인해 주세요.</p>`;
+ document.body.appendChild(w);const end=()=>{w.close();w.remove()};w.querySelector('[data-pv=x]').onclick=end;w.querySelector('[data-pv=dl]').onclick=()=>gnDown(d,text);w.addEventListener('cancel',e=>{e.preventDefault();end()});w.showModal();window.DV?.hydrate(w)}
 async function gnIsStd(d){try{const e=(await unzip(b64bytes(d.file_b64).buffer)).find(x=>/header\.xml$/.test(x.path));const t=new TextDecoder().decode(await e.get());return/HY헤드라인M/.test(t)&&/휴먼명조/.test(t)}catch(e){return false}}
 /* v12.6: 문서 종류마다 정해진 짜임으로 하나씩 만들기 */
 const MAKE_KINDS=['계획 문서','1장 보고서','세부 계획서','알림 문서'];
@@ -3141,6 +3148,7 @@ const QUALITY=`[완성도 기준]
 - 우리 부서에 맞게: 공문을 그대로 옮기지 말고 우리 부서 임무, 관내 여건, 예상 문제와 대책으로 다시 짠다.
 - 개조식: 한 항목은 한 줄(40자 안팎), 명사형으로 끝맺고 같은 층의 항목끼리 형식을 맞춘다.
 - "만전을 기함", "철저", "적극 추진" 같은 빈말은 쓰지 않고 구체적인 조치로 바꾼다.
+- 그림이 되는 글: 앱이 글을 읽어 도식·그래프·장면 사진을 자동으로 넣는다. 절차는 "가 → 나 → 다", 항목은 "이름: 설명", 일정은 날짜가 첫 칸인 표, 현황은 숫자만 든 칸이 있는 표(합계 행 포함), 담당은 담당 이름이 첫 칸인 표로 쓴다. 그림을 위해 없는 숫자나 일정을 만들지는 않는다.
 - 다 쓴 뒤 날짜·요일·숫자·문서번호를 원문과 다시 대조하고, 겹치는 내용과 자동 처리 과정 이야기는 뺀다.`;
 const kindsCmd=(ks,again)=>`${again?'이미 있는 문서는 그대로 두고, ':''}아래 문서를 종류마다 따로 1건씩 만들어 문서함(doc_files)에 넣어 줘. kind 값은 종류 이름 그대로 쓴다: ${ks.join(', ')}`;
 const kindsSpec=ks=>termText(`[문서 종류별 짜임]\n${ks.map(k=>`- ${k}: ${KIND_SPEC[k]||''}`).join('\n')}\n[글 쓰는 법]\n# 제목, > 요약, ## 장 제목, □ 소제목, ● 본문, - 세부, · 더 세부, * 주석, ※ 참고, 표는 | 칸 | 칸 |. 공문에 없는 사실·숫자는 지어내지 말고 [  ]로 비운다.\n${QUALITY}`)+(isGov()?'':'\n- 일반 회사 문서다. 공무원식 표현(시행, 기관, 행정사항 등)을 쓰지 않고 회사 실무에서 쓰는 말로 쓴다.');
@@ -3195,13 +3203,14 @@ const mdHTML=t=>{let o='',tb=0;const inl=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>
   if(tb){o+='</table></div>';tb=0}if(!s||/^-{3,}$/.test(s))continue;let m;
   if(m=s.match(/^#{1,2}\s+(.+)/))o+=`<h2>${inl(m[1])}</h2>`;else if(m=s.match(/^#{3,}\s+(.+)/))o+=`<h3>${inl(m[1])}</h3>`;else if(m=s.match(/^\[([^\]\[]{2,40})\]\s*(.*)$/))o+=`<h3 class="who">${inl(m[1])}${m[2]?` <small>${inl(m[2])}</small>`:''}</h3>`;else if(m=s.match(/^>\s*(.*)/))o+=`<p class="bq">${inl(m[1])}</p>`;else if(m=s.match(/^[-*•]\s+(.+)/))o+=`<p class="li" style="margin-left:${Math.min(3,(ln.length-ln.trimStart().length)/2)*.8}rem">• ${inl(m[1])}</p>`;else o+=`<p>${inl(s)}</p>`}
  return o+(tb?'</table></div>':'')};
-const paperHTML=(d,t)=>(gnOK({...d,content:t})&&window.GN?keepTxt(GN.html(t,d.title)).replace(/<table>/g,'<div class="mdt"><table>').replace(/<\/table>/g,'</table></div>'):`<h1>${esc(d.title)}</h1>`+mdHTML(t)).replace(/\[\s+\]/g,'<mark>[　]</mark>');
+const paperBase=(d,t)=>(gnOK({...d,content:t})&&window.GN?keepTxt(GN.html(t,d.title)).replace(/<table>/g,'<div class="mdt"><table>').replace(/<\/table>/g,'</table></div>'):`<h1>${esc(d.title)}</h1>`+mdHTML(t)).replace(/\[\s+\]/g,'<mark>[　]</mark>');
+const paperHTML=(d,t)=>{const h=paperBase(d,t),F=vizPlan({...d,content:t},h,innerWidth<560?360:640);return F.length?DV.screen(h,F):h};
 /* v12.8: 완성 문서 공유 — 카카오톡·다른 앱으로 보내기, PDF·한글 파일 받기 */
 const saveFile=f=>{const u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=f.name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),8000)};
 const fBase=d=>gnName(d).replace(/\.hwpx$/,'');
 async function docPDF(d,txt,onPg){if(gnOK({...d,content:txt}))await gnLoad();if(!window.html2canvas)await loadScript(new URL('vendor/html2canvas-pro.min.js',location.href).href);if(!window.DocPDF)await loadScript(new URL('vendor/doc-pdf.js',location.href).href);
- const g=gnOK({...d,content:txt}),html=(g?keepTxt(GN.html(txt,d.title)):`<h1>${esc(d.title)}</h1>`+mdHTML(txt));return new File([await DocPDF.make(html,new URL('fonts/PretendardVariable.woff2',location.href).href,!g,onPg)],fBase(d)+'.pdf',{type:'application/pdf'})}
-async function docHWPX(d,txt){if(gnOK({...d,content:txt})){await gnLoad();return new File([await GN.make(txt,d.title,unzip,new URL('vendor/',location.href).href)],gnName(d),{type:'application/hwp+zip'})}
+ const g=gnOK({...d,content:txt}),html0=(g?keepTxt(GN.html(txt,d.title)):`<h1>${esc(d.title)}</h1>`+mdHTML(txt));let html=html0;if(vizOn({...d,content:txt}))try{await vizLoad();html=await DV.print(html0,vizPlan({...d,content:txt},html0),vizTail(d))}catch(e){console.error(e);html=html0}return new File([await DocPDF.make(html,new URL('fonts/PretendardVariable.woff2',location.href).href,!g,onPg)],fBase(d)+'.pdf',{type:'application/pdf'})}
+async function docHWPX(d,txt){if(gnOK({...d,content:txt})){await gnLoad();return new File([await GN.make(txt,d.title,unzip,new URL('vendor/',location.href).href,await gnFigs({...d,content:txt},txt),vizTail(d))],gnName(d),{type:'application/hwp+zip'})}
  if(d.file_b64)return new File([b64bytes(d.file_b64)],d.file_name||fBase(d)+'.hwpx',{type:'application/hwp+zip'});return null}
 function docShare(d,txt){
  const w=document.createElement('dialog');w.className='dupdlg shdlg';const hw=gnOK({...d,content:txt})||!!d.file_b64,F={};
@@ -3224,24 +3233,26 @@ function docShare(d,txt){
  w.addEventListener('cancel',e=>{e.preventDefault();end()});w.showModal()}
 async function docOpen(id){const d=allDocFiles().find(x=>x.id===id);if(!d)return;const hasF=!!d.file_b64,ok=gnOK(d);
  if(ok)try{await gnLoad()}catch(e){console.warn(e)}
+ if(vizCan(d))try{await vizLoad()}catch(e){console.warn(e)}
  let txt=d.content||'',edit=false;
  openDlg('<div id="dvBox"></div>',async()=>false);dlg.classList.add('docfull');
  const box=body.querySelector('#dvBox');
  const draw=()=>{const n=d._meeting||d.kind==='회의실 자료'?0:blanks(txt);
-  box.innerHTML=`<div class="dv-h"><button type="button" class="ib" data-dv="x" aria-label="닫기">✕</button><div class="dv-t"><b>${esc(d.title)}</b><small>${esc(d.kind)} · ${fmtDate((d.created_at||'').slice(0,10)||today())}${n?` · <em>채울 칸 ${n}개</em>`:''}</small></div></div>
+  box.innerHTML=`<div class="dv-h"><button type="button" class="ib" data-dv="x" aria-label="닫기">✕</button><div class="dv-t"><b>${esc(d.title)}</b><small>${esc(d.kind)} · ${fmtDate((d.created_at||'').slice(0,10)||today())}${n?` · <em>채울 칸 ${n}개</em>`:''}</small></div>${!edit&&vizCan({...d,content:txt})?`<button type="button" class="btn sm" data-dv="viz" aria-pressed="${vizOn({...d,content:txt})}">🖼 ${vizOn({...d,content:txt})?'그림 빼기':'그림 넣기'}</button>`:''}</div>
   <div class="dv-b">${edit?`<textarea id="dvTxt" aria-label="문서 글">${esc(txt)}</textarea>`:`<div class="gnpg">${txt.trim()?paperHTML(d,txt):'<p>아직 내용이 없어요.</p>'}</div>`}</div>
   <div class="dv-f">${edit?`<button type="button" class="btn" data-dv="cancel">취소</button><button type="button" class="btn pri" data-dv="save">저장하고 보기</button>`
    :`${d._meeting?'<button type="button" class="btn pri" data-dv="room">회의방에서 보기</button>':ok?'<button type="button" class="btn pri" data-dv="dl">한글 받기</button>':hasF?`<button type="button" class="btn pri" data-dv="orig">${/\.pptx$/i.test(d.file_name||'')?'발표 자료 받기':/\.xlsx$/i.test(d.file_name||'')?'엑셀 받기':'한글 받기'}</button>`:'<button type="button" class="btn pri" data-dv="cp">글 복사</button>'}
    <button type="button" class="btn" data-dv="share">공유</button>${d._meeting?'':'<button type="button" class="btn" data-dv="edit">고치기</button>'}<button type="button" class="btn" data-dv="more" aria-expanded="false" aria-label="더보기">⋯</button>
    <div class="dv-m" hidden>${mtOf(d)?'<button type="button" class="btn" data-dv="todoc">📄 결론으로 문서 만들기</button>':''}<button type="button" class="btn" data-dv="meet">🏢 회의실에 넣기</button><button type="button" class="btn" data-dv="cp">글 복사</button>${ok&&hasF?'<button type="button" class="btn" data-dv="orig">처음 만든 파일 받기</button>':''}${d._meeting?'':'<button type="button" class="btn danger" data-dv="del">지우기</button>'}</div>`}</div>`};
- draw();
+ const draw0=draw,redraw=()=>{draw0();window.DV?.hydrate(box)};redraw();
  box.onclick=async e=>{const b=e.target.closest('[data-dv]');if(!b)return;const a=b.dataset.dv;
   if(a==='x'){if(edit&&box.querySelector('#dvTxt').value!==txt&&!confirm('고친 내용을 저장하지 않고 닫을까요?'))return;dlg.close()}
   else if(a==='dl')gnDown(d,txt);else if(a==='orig')docFileDl(d);
   else if(a==='share')docShare(d,txt);
   else if(a==='cp'){try{await navigator.clipboard.writeText(txt);toast('복사했어요')}catch(x){toast('복사하지 못했어요')}}
-  else if(a==='edit'){edit=true;draw()}else if(a==='cancel'){edit=false;draw()}
-  else if(a==='save'){txt=box.querySelector('#dvTxt').value;await upsert('doc_files',{...d,content:txt});edit=false;draw();toast(ok?'저장했어요. 한글 파일에도 바로 들어가요':'저장했어요')}
+  else if(a==='viz'){const on=!vizOn(d);await setPref('docViz',on);redraw();toast(on?'그림을 넣었어요. PDF·한글 파일에도 들어가요':'그림을 뺐어요. PDF·한글 파일도 글만 담겨요')}
+  else if(a==='edit'){edit=true;redraw()}else if(a==='cancel'){edit=false;redraw()}
+  else if(a==='save'){txt=box.querySelector('#dvTxt').value;await upsert('doc_files',{...d,content:txt});edit=false;redraw();toast(ok?'저장했어요. 한글 파일에도 바로 들어가요':'저장했어요')}
   else if(a==='more'){const m=box.querySelector('.dv-m');m.hidden=!m.hidden;b.setAttribute('aria-expanded',!m.hidden)}
   else if(a==='meet'){dlg.close();setTimeout(()=>docToMeetingIds([d.id]),120)}
   else if(a==='todoc'){dlg.close();setTimeout(()=>mtToDoc(d.inbox_id),120)}
@@ -3687,7 +3698,14 @@ function vMeeting(){
 }
 /* ---------- AI 회의실: 자료 만들기 (PPTX · XLSX · HWPX) ---------- */
 const MK_FMT={pptx:['📊','발표 자료','PPTX','예: 2027년 영업 전략 보고'],xlsx:['📈','엑셀 표','XLSX','예: 거래처별 월 매출 정리표'],hwpx:['📄','한글 문서','HWPX','예: 부서 워크숍 계획서']};
-const MK_RULE={pptx:'16:9 발표 화면. 표지 → 목차 → 본문 → 핵심 요약 → 마무리 순서. 한 장에 한 메시지, 큰 제목과 짧은 문장, 숫자는 차트·표로. 색은 2~3가지로 통일(남색·회색 계열 기본), 여백 넉넉히. 그림은 실사 느낌으로, AI 티 나는 그림체는 피함. 장마다 발표자 노트.',xlsx:'첫 시트 「요약」(핵심 숫자·차트), 다음 시트에 자료 표. 머리글 행 고정·굵게·배경색, 열 너비 맞춤, 숫자·날짜·금액 서식, 합계·평균은 수식으로 자동 계산, 조건부 서식으로 눈에 띄게, A4 가로 인쇄 영역.',hwpx:'공문서·보고서 표준 서식. 제목 → 요약 상자 → Ⅰ·Ⅱ 장 상자 → ● - · 글머리, 표는 선을 정돈, 모르는 칸은 [  ]로 비움. 관리자(지훈) 계정은 「250205 기준보고서」 서식.'};
+const MK_RULE={pptx:'16:9 발표 화면. 표지 → 목차 → 본문 → 핵심 요약 → 마무리 순서. 한 장에 한 메시지, 큰 제목과 짧은 문장, 숫자는 차트·표로. 색은 2~3가지로 통일(남색·회색 계열 기본), 여백 넉넉히. 장마다 발표자 노트.',xlsx:'첫 시트 「요약」(핵심 숫자·차트), 다음 시트에 자료 표. 머리글 행 고정·굵게·배경색, 열 너비 맞춤, 숫자·날짜·금액 서식, 합계·평균은 수식으로 자동 계산, 조건부 서식으로 눈에 띄게, A4 가로 인쇄 영역.',hwpx:'공문서·보고서 표준 서식. 제목 → 요약 상자 → Ⅰ·Ⅱ 장 상자 → ● - · 글머리, 표는 선을 정돈, 모르는 칸은 [  ]로 비움. 관리자(지훈) 계정은 「250205 기준보고서」 서식.'};
+/* v13.13: 그림 양 */
+const MK_VIZ={max:['듬뿍','장·쪽마다 그림 여러 개'],mid:['보통','중요한 곳에만'],min:['글 위주','꼭 필요한 표·그래프만']};
+const MK_VRULE={
+ max:{pptx:'본문 장마다 그림 요소를 3개 이상 넣는다(실사 사진 1장 이상 + 도식·그래프·아이콘 카드). 글만 있는 장은 만들지 않는다. 사례·상황은 장면 사진과 짧은 말풍선·설명으로 묘사하고, 클릭하면 설명 순서대로 나타나는 효과를 넣는다.',xlsx:'「요약」 시트에 차트를 4개 이상, 자료 시트마다 데이터 막대·색조·아이콘 표시를 넣고 차트 종류를 자료에 맞게 섞는다.',hwpx:'쪽마다 그림 요소를 3개 이상 넣는다(장면 사진, 절차 흐름도, 일정 연표, 비교 그래프, 아이콘 카드). 1장 보고서는 본문 한 장을 지키고 그림은 붙임 쪽에 모은다.'},
+ mid:{pptx:'본문 장마다 그림 요소를 1개 이상 넣는다.',xlsx:'「요약」 시트에 차트를 2개 이상 넣는다.',hwpx:'장마다 그림 요소를 1개 이상 넣는다.'},
+ min:{pptx:'글과 표 위주로 하고 꼭 필요한 곳에만 그림을 쓴다.',xlsx:'표 위주로 하고 차트는 1개만 넣는다.',hwpx:'글과 표 위주로 한다.'}};
+const mkVizRule=m=>{const v=MK_VRULE[m.viz||'max']||MK_VRULE.max;return `- 그림: ${v[m.format]||v.hwpx}${(m.viz||'max')==='min'?'':' 그림은 그 자리의 내용과 직접 관련된 것만 쓴다. 사진은 실사 느낌으로, AI 티 나는 그림체는 피한다. AI로 만든 사진은 참고 이미지라고 작게 적는다. 그래프 숫자는 자료에 있는 것만 쓴다.'}`};
 let MKF=[],MK_FMT_SEL='pptx';
 const mkRows=()=>(DB.doc_inbox||[]).filter(x=>!x.deleted_at&&x.source==='make'&&(mode!=='sb'||x.user_id===user?.id)).sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
 const mkFiles=id=>(DB.doc_files||[]).filter(f=>!f.deleted_at&&f.inbox_id===id&&f.file_b64);
@@ -3700,6 +3718,7 @@ function mkHTML(){const f=MK_FMT_SEL,F=MK_FMT[f];
  <div class="mt-stepn"><b>2</b><span>무엇을 만들까요?</span></div>
  <label class="f">제목<input id="mkTitle" placeholder="${esc(F[3])}" autocomplete="off" value="${esc(S.mkTitle||'')}"></label>
  <label class="f">원하는 내용<textarea id="mkDetail" rows="5" placeholder="누가 볼 자료인지, 분량(예: 10장), 꼭 넣을 내용·숫자, 원하는 분위기를 적어 주세요">${esc(S.mkDetail||'')}</textarea></label>
+ <div class="f" style="margin-top:.5rem">그림 양<div class="chips" role="group" aria-label="그림 양">${Object.entries(MK_VIZ).map(([k,[l,s]])=>`<button type="button" class="chip ${(S.mkViz||'max')===k?'on':''}" data-act="mkViz" data-v="${k}" aria-pressed="${(S.mkViz||'max')===k}">${l} · ${s}</button>`).join('')}</div></div>
  <label class="dropz sm" style="margin-top:.4rem"><input type="file" multiple hidden id="mkFiles" accept="image/*,application/pdf,.hwpx,.hwp,.docx,.xlsx,.xls,.xlsm,.pptx,.zip,.txt,.csv"><b>📎 참고 자료 붙이기 (선택)</b><small>예전 자료·숫자 표·사진을 붙이면 그 내용으로 만들어요</small></label>
  <div id="mkFileList" class="docfiles"></div>
  <div class="mt-stepn" style="margin-top:.7rem"><b>3</b><span>보내기</span></div>
@@ -3720,7 +3739,7 @@ document.addEventListener('change',e=>{if(e.target.id==='mkFiles'){MKF.push(...[
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mkrm]');if(b){MKF.splice(+b.dataset.mkrm,1);mkFileShow()}});
 document.addEventListener('input',e=>{if(e.target.id==='mkTitle')S.mkTitle=e.target.value;if(e.target.id==='mkDetail')S.mkDetail=e.target.value});
 function mkPrompt(m,refText){const F=MK_FMT[m.format]||MK_FMT.hwpx;
- return `[자료 만들기 요청]\n형식: ${F[1]} (${F[2]} 파일)\n제목: ${m.title}\n버전: V${m.ver||1}\n\n[원하는 내용]\n${m.detail||'(따로 적지 않음 — 제목에 맞게 알아서 구성)'}${(m.changes||[]).length?`\n\n[고쳐 달라는 내용]\n${m.changes.map((c,i)=>`V${i+2}: ${c}`).join('\n')}`:''}\n\n[제작 방침]\n- 전문가가 만든 것처럼 고급스럽고 깔끔하게. 내용은 정확하게, 꾸밈은 절제.\n- ${MK_RULE[m.format]||MK_RULE.hwpx}\n- 파일 이름: YYMMDD 제목 V${m.ver||1} (예: ${ymd(new Date()).slice(2).replace(/-/g,'')} ${m.title} V${m.ver||1})\n- 결과는 ${F[2]} 파일로 준다. 모르는 숫자는 지어내지 말고 [  ]로 비운다.${refText?`\n\n[참고 자료]\n${refText}`:''}`}
+ return `[자료 만들기 요청]\n형식: ${F[1]} (${F[2]} 파일)\n제목: ${m.title}\n버전: V${m.ver||1}\n\n[원하는 내용]\n${m.detail||'(따로 적지 않음 — 제목에 맞게 알아서 구성)'}${(m.changes||[]).length?`\n\n[고쳐 달라는 내용]\n${m.changes.map((c,i)=>`V${i+2}: ${c}`).join('\n')}`:''}\n\n[제작 방침]\n- 전문가가 만든 것처럼 고급스럽고 깔끔하게. 내용은 정확하게, 꾸밈은 절제.\n- ${MK_RULE[m.format]||MK_RULE.hwpx}\n${mkVizRule(m)}\n- 파일 이름: YYMMDD 제목 V${m.ver||1} (예: ${ymd(new Date()).slice(2).replace(/-/g,'')} ${m.title} V${m.ver||1})\n- 결과는 ${F[2]} 파일로 준다. 모르는 숫자는 지어내지 말고 [  ]로 비운다.${refText?`\n\n[참고 자료]\n${refText}`:''}`}
 let MK_IMGS=[];
 async function pptxText(blob){const ents=await unzip(await blob.arrayBuffer());const sl=ents.filter(z=>/^ppt\/slides\/slide\d+\.xml$/.test(z.name)).sort((a,b)=>(+a.name.match(/\d+/)[0])-(+b.name.match(/\d+/)[0]));const out=[];for(const z of sl){const b=await z.get();if(!b)continue;const x=new TextDecoder().decode(b);const t=[...x.matchAll(/<a:t>([^<]*)<\/a:t>/g)].map(m=>m[1]).join(' ');out.push(`[${out.length+1}장] ${t}`)}return out.join('\n')}
 async function mkRead(files){MK_IMGS=[];if(!files.length)return'';const pp=files.filter(f=>/\.pptx$/i.test(f.name)),rest=files.filter(f=>!/\.pptx$/i.test(f.name));const pre=[];for(const f of pp){try{pre.push(`[첨부 발표 자료: ${f.name}]\n${(await pptxText(f)).slice(0,30000)}`)}catch(e){pre.push(`[첨부 참고]\n${f.name}: 발표 자료 글자를 읽지 못했어요`)}}const{items,notes}=await expandFiles(rest);const parts=[];for(const it of items){if(it.kind==='text')parts.push(`[첨부: ${it.name}]\n${String(it.text||'').slice(0,30000)}`);else if(it.kind==='pdf')parts.push(await mtPdf(it));else if(it.kind==='img'){MT_IMGS=[];parts.push(await mtPhoto(it.name,it.blob));MK_IMGS.push(...MT_IMGS)}}if(notes.length)parts.push('[첨부 참고]\n'+notes.join('\n'));return[...pre,...parts].join('\n\n')}
@@ -3728,7 +3747,7 @@ async function mkSend(){const title=(document.querySelector('#mkTitle')?.value||
  if(!title){toast('무엇을 만들지 제목을 먼저 적어 주세요');document.querySelector('#mkTitle')?.focus();return}
  const btn=document.querySelector('[data-act="mkSend"]');if(btn){btn.disabled=true;btn.textContent='보내는 중…'}
  try{let ref='';if(MKF.length){toast('붙인 자료의 글자를 꺼내는 중이에요');ref=await mkRead(MKF)}
-  const m={format:f,title:title.slice(0,100),detail,ver:1,root:null,changes:[],files:MKF.map(x=>x.name),requested_at:new Date().toISOString()};
+  const m={format:f,title:title.slice(0,100),detail,viz:S.mkViz||'max',ver:1,root:null,changes:[],files:MKF.map(x=>x.name),requested_at:new Date().toISOString()};
   await insertRowVerified('doc_inbox',{title:title.slice(0,120),files:[],source:'make',status:'waiting',text:mkPrompt(m,ref),note:'로또 플래너 AI 회의실 자료 만들기 요청',answers:{make:{...m,...(MK_IMGS.length?{images:MK_IMGS}:{})}},result:{}});
   MKF=[];S.mkTitle='';S.mkDetail='';toast('보냈어요. 만들어지면 「내가 요청한 자료」에 파일이 떠요');render()}
  catch(e){toast('보내지 못했어요: '+(e.message||e))}finally{if(btn){btn.disabled=false}}}
@@ -4085,7 +4104,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.12.47',CACHE_VER='lotto-planner-13-12-47';
+const APP_VER='13.13.0',CACHE_VER='lotto-planner-13-13-0';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -7684,7 +7703,7 @@ document.addEventListener('click',async e=>{
   ...ACT_ST(id,v,day),...ACT_DC(id,v),...ACT_LK(id,v),...ACT_MT(id,v),...ACT_RL(id,v),...ACT_PT(id,v),...ACT_SH(),...ACT_GT(id,v,day),...ACT_DM(id,v),...ACT_FX(id,v),...ACT_DS(id,v),...ACT_LN(),...ACT_PM(id,v),scnTap,...ACT_AP(id,v),...ACT_BR(id,v),...ACT_MI(id,v),...ACT_GM(id,v),makeNow,...ACT_NC(id,v),talk:()=>talkOpen(),
   nextMsg:()=>{msgOff++;render()},moreMenu:()=>go('more'),addSheet:()=>addSheet(),voice:()=>voiceStart(),exportDlg:()=>exportDlg(),editTabs:()=>editTabs(),ftEdit:()=>ftEditDlg(),
   paySet:()=>paySetDlg(),payMode:async()=>{const p=prefs();p.pay={...(p.pay||{}),mode:v};await savePrefs(p);render()},myDuty:async()=>{const p=prefs();p.myDuty=v;p.pay={...(p.pay||{}),mode:v==='일근'?'day':'shift'};await savePrefs(p);render();toast(v==='일근'?'일근(비현업)으로 바꿨어요':'교대(현업)으로 바꿨어요')},
-  mtTab:()=>{S.mtTab=v||'meet';render();window.scrollTo({top:0})},mtEx:()=>{const i=document.querySelector('#mtTopic');if(i){i.value=v;i.focus()}},mkFmt:()=>{MK_FMT_SEL=v;const t=document.querySelector('#mkTitle'),dd=document.querySelector('#mkDetail');if(t)S.mkTitle=t.value;if(dd)S.mkDetail=dd.value;render()},mkSend:()=>mkSend(),mkRev:()=>mkRevise(id),mkCopy:()=>mkCopy(id),mkShare:()=>mkShare(id),mkPv:()=>{const d=(DB.doc_files||[]).find(x=>x.id===id);if(d)docPreview(d)},mkDl:()=>{const d=(DB.doc_files||[]).find(x=>x.id===id);if(d)docFileDl(d)},
+  mtTab:()=>{S.mtTab=v||'meet';render();window.scrollTo({top:0})},mtEx:()=>{const i=document.querySelector('#mtTopic');if(i){i.value=v;i.focus()}},mkViz:()=>{S.mkViz=v;const t=document.querySelector('#mkTitle'),dd=document.querySelector('#mkDetail');if(t)S.mkTitle=t.value;if(dd)S.mkDetail=dd.value;render()},mkFmt:()=>{MK_FMT_SEL=v;const t=document.querySelector('#mkTitle'),dd=document.querySelector('#mkDetail');if(t)S.mkTitle=t.value;if(dd)S.mkDetail=dd.value;render()},mkSend:()=>mkSend(),mkRev:()=>mkRevise(id),mkCopy:()=>mkCopy(id),mkShare:()=>mkShare(id),mkPv:()=>{const d=(DB.doc_files||[]).find(x=>x.id===id);if(d)docPreview(d)},mkDl:()=>{const d=(DB.doc_files||[]).find(x=>x.id===id);if(d)docFileDl(d)},
   guide:()=>{S.guideSec=v||'';go('guide');if(v)setTimeout(()=>document.getElementById('gd-'+v)?.scrollIntoView({block:'start'}),80)},guideTo:()=>{S.guideSec=v;render();setTimeout(()=>document.getElementById('gd-'+v)?.scrollIntoView({block:'start',behavior:'smooth'}),40)},setTheme:async()=>{await setPref('theme',v);render()},setStyle:async()=>{await setPref('style',v);render();toast(v==='pro'?'전문가 스타일로 바꿨어요':v==='cute'?'귀여운 스타일로 바꿨어요':'깔끔한 스타일로 바꿨어요')},locRefresh:()=>locRefresh(),nextQuote:()=>{quoteOff++;render()},qArea:()=>{S.qArea=S.qArea==='personal'?'work':'personal';render();setTimeout(()=>$('#quickIn')?.focus(),0)},areaF:()=>{S.areaF=v;render()},cyStart:()=>cyStart(),cyEnd:()=>cyEnd(),cyRec:()=>cyRecord(),cyAddP:()=>cyEditPeriod(null),cyEditP:()=>cyEditPeriod(id),cySet:()=>cySetDlg(),cyDayOpen:()=>cyRecord(day),cyMon:()=>{const m=S.cyMon||today().slice(0,7);const[y,mm]=m.split('-').map(Number);const d=new Date(y,mm-1+(+v),1);S.cyMon=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;render()},setUse:async()=>{const p=prefs();p.dad=v==='dad';if(v==='dad')Object.assign(p,{solo:true,easy:false,showShift:false,showPartners:false,showOvertime:false,showCycle:false,size:Math.max(+p.size||1,1.12),bigChk:true});if(v==='couple'||v==='jihoon'||v==='jungeun')Object.assign(p,{solo:false,easy:false,showShift:true,showPartners:true,who:v==='couple'?(isOwnerAccount()?'jihoon':'jungeun'):v});if(v==='solo')Object.assign(p,{solo:true,easy:false,showShift:false,showPartners:false,showOvertime:false,tabs:(p.tabs||[]).filter(k=>k!=='work')});if(v==='easy')Object.assign(p,{solo:true,easy:true,showShift:false,showPartners:false,showOvertime:false,size:Math.max(+p.size||1,1.2),tabs:['home','calendar','tasks','money'],style:p.style||'clean'});await savePrefs(p);if(HIDDEN().includes(S.view))S.view='home';render();toast(v==='dad'?'아빠용 화면으로 바꿨어요':v==='jihoon'?'지훈용 화면으로 바꿨어요':v==='jungeun'?'정은용 화면으로 바꿨어요':v==='couple'?'기본 방식으로 바꿨어요':v==='solo'?'솔로 모드로 바꿨어요. 부부용·교대근무 기능을 숨겼어요':'큰 글씨 쉬운 화면으로 바꿨어요')},rItem:async()=>{await rItem(id,a.dataset.i);render()},rAddItem:()=>rAddItem(id),rInline:()=>rInline(id,a),widgetSet:()=>widgetSet(),sampleClear:()=>sampleClear(),gallery:()=>galleryDlg(),widget:()=>openWidget(),
   setAccent:async()=>{await setPref('accent',v);render()},setBg:async()=>{await setPref('bg',v);render()},
   stage:async()=>{await setStage(id,v);render()},

@@ -26,7 +26,7 @@ function toLines(src,title){
   if(s[0]==='>'){const p=out[out.length-1],t=clean(s.slice(1));if(!t)continue;if(p?.k==='summary')p.ls.push(t);else out.push({k:'summary',ls:[t]});continue}
   if(!hasTitle&&(m=s.match(/^#\s+(.+)/))){out.push({k:'title',t:clean(m[1])});hasTitle=true;continue}
   if(!hasTitle&&!inCh&&!/^(#|[Ⅰ-Ⅻ※*□●❖◇])/.test(s)&&!markOf(s)){out.push({k:'title',t:clean(s)});hasTitle=true;continue}
-  if(m=s.match(/^#{1,2}\s+(.+)/)){chapter(m[1].replace(/^(?:[Ⅰ-Ⅻ]|[IVX]{1,4}|\d{1,2})\s*[.．]\s*/,''));continue}
+  if(m=s.match(/^#{1,2}\s+(.+)/)){chapter(m[1].replace(/^(?:[Ⅰ-Ⅻ]\s*[.．]?|(?:[IVX]{1,4}|\d{1,2})\s*[.．])\s*/,''));continue}
   if(m=s.match(/^(?:[Ⅰ-Ⅻ]\s*[.．]?|(?:I{1,3}|IV|VI{0,3}|IX|X)\.)\s*(.+)/)){chapter(m[1]);continue}
   if(m=s.match(/^#{3,}\s+(.+)/)){stack=[];const mk=markOf(m[1]);push('h3',mk?mk[1]:m[1]);continue}
   if(/^\*\*[^*]+\*\*$/.test(s)&&!inCh){out.push({k:'right',t:clean(s)});continue}
@@ -43,7 +43,13 @@ const kids=(e,n)=>[...e.children].filter(c=>c.namespaceURI===HP&&c.localName===n
 const rnd=(a,b)=>String(a+Math.floor(Math.random()*(b-a)));
 const wide=ch=>ch.codePointAt(0)>0x2E00;
 class Builder{
- constructor(sec,head){this.sec=sec;this.head=head;const top=kids(sec.documentElement,'p');this.first=top[0];this.T={};NAMES.forEach((n,i)=>this.T[n]=top[i+1]);this.out=[];this.chap=0;this.cp={};this.kn={}}
+ constructor(sec,head){this.sec=sec;this.head=head;const top=kids(sec.documentElement,'p');this.first=top[0];this.T={};NAMES.forEach((n,i)=>this.T[n]=top[i+1]);this.out=[];this.chap=0;this.cp={};this.kn={};this.np=0;this.bin=[]}
+ pic(f){/* 문서 그림: 글자처럼 취급, 가운데 */
+  const HC='http://www.hancom.co.kr/hwpml/2011/core',p=this.clone('blank');for(const r of kids(p,'run').slice(1))r.remove();kids(p,'linesegarray').forEach(e=>e.remove());const run=kids(p,'run')[0];[...run.children].forEach(e=>e.remove());
+  const id=p.getAttribute('paraPrIDRef');this.pp??=this.dup('paraProperties','paraPr',id,n=>{all(n,'align',HH).forEach(e=>e.setAttribute('horizontal','CENTER'));all(n,'lineSpacing',HH).forEach(e=>{e.setAttribute('type','PERCENT');e.setAttribute('value','100')})});p.setAttribute('paraPrIDRef',this.pp);
+  const n=++this.np,W=47600,H=Math.round(W*f.h/f.w),dw=f.w*2*75,dh=f.h*2*75,o=rnd(1e9,2e9);this.bin.push(['image'+n,f.b]);
+  const x=`<hp:pic xmlns:hp="${HP}" xmlns:hc="${HC}" id="${o}" zOrder="${n}" numberingType="PICTURE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" href="" groupLevel="0" instid="${rnd(1e8,1e9)}" reverse="0"><hp:offset x="0" y="0"/><hp:orgSz width="${W}" height="${H}"/><hp:curSz width="${W}" height="${H}"/><hp:flip horizontal="0" vertical="0"/><hp:rotationInfo angle="0" centerX="${W>>1}" centerY="${H>>1}" rotateimage="1"/><hp:renderingInfo><hc:transMatrix e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"/><hc:scaMatrix e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"/><hc:rotMatrix e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"/></hp:renderingInfo><hc:img binaryItemIDRef="image${n}" bright="0" contrast="0" effect="REAL_PIC" alpha="0"/><hp:imgRect><hc:pt0 x="0" y="0"/><hc:pt1 x="${W}" y="0"/><hc:pt2 x="${W}" y="${H}"/><hc:pt3 x="0" y="${H}"/></hp:imgRect><hp:imgClip left="0" right="${dw}" top="0" bottom="${dh}"/><hp:inMargin left="0" right="0" top="0" bottom="0"/><hp:imgDim dimwidth="${dw}" dimheight="${dh}"/><hp:effects/><hp:sz width="${W}" widthRelTo="ABSOLUTE" height="${H}" heightRelTo="ABSOLUTE" protect="0"/><hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="COLUMN" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/><hp:outMargin left="0" right="0" top="400" bottom="400"/><hp:shapeComment>${X(f.title)}</hp:shapeComment></hp:pic>`;
+  run.append(this.sec.importNode(new DOMParser().parseFromString(x,'application/xml').documentElement,true));run.append(this.sec.createElementNS(HP,'hp:t'));this.add(p)}
  clone(n){const p=this.T[n].cloneNode(true);p.setAttribute('pageBreak','0');for(const t of['tbl','rect','pic'])for(const e of all(p,t)){e.setAttribute('id',rnd(1e9,2e9));if(e.getAttribute('instid'))e.setAttribute('instid',rnd(1e8,1e9))}return p}
  ts(p){return kids(p,'run').flatMap(r=>kids(r,'t'))}
  add(p){if(this.brk){p.setAttribute('pageBreak','1');this.brk=false}this.out.push(p)}
@@ -70,8 +76,8 @@ class Builder{
     if(small){const id=run.getAttribute('charPrIDRef');this.cp[id]??=this.dup('charProperties','charPr',id,n=>n.setAttribute('height','1100'));run.setAttribute('charPrIDRef',this.cp[id])}
     const a=kids(tc,'cellAddr')[0],cz=kids(tc,'cellSz')[0];a.setAttribute('colAddr',c);a.setAttribute('rowAddr',ri);cz.setAttribute('width',W[c]);cz.setAttribute('height',h);tr.append(tc)});tb.append(tr)});
   tb.setAttribute('rowCnt',nr);tb.setAttribute('colCnt',nc);sz.setAttribute('height',H);this.add(p)}
- run(L){for(const x of L){if(x.k==='break')this.brk=true;else if(x.k==='item')x.d<=0?this.head_(x.t):x.d===1?this.bullet(x.t):x.d===2?this.pre('dash','-',x.t):this.pre('dot','·',x.t);
-   else if(x.k==='star')this.pre('star','*',x.t);else if(x.k==='note')this.pre('note','※',x.t);else if(x.k==='summary')this.summary(x.ls);else if(x.k==='table')this.table(x.rows);else this[x.k](x.t)}
+ run(L,figs=[],tail){L.forEach((x,i)=>{if(x.k==='break')this.brk=true;else if(x.k==='item')x.d<=0?this.head_(x.t):x.d===1?this.bullet(x.t):x.d===2?this.pre('dash','-',x.t):this.pre('dot','·',x.t);
+   else if(x.k==='star')this.pre('star','*',x.t);else if(x.k==='note')this.pre('note','※',x.t);else if(x.k==='summary')this.summary(x.ls);else if(x.k==='table')this.table(x.rows);else this[x.k](x.t);if(!tail)for(const f of figs)if(f.after===i)this.pic(f)});if(tail&&figs.length){this.brk=true;this.right('그림으로 보는 내용');for(const f of figs)this.pic(f)}
   const root=this.sec.documentElement;kids(root,'p').forEach(p=>p.remove());root.append(this.first,...this.out)}
 }
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return u=>{let c=~0;for(const b of u)c=t[(c^b)&255]^(c>>>8);return(~c)>>>0}})();
@@ -81,12 +87,13 @@ async function zip(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
   const F=new Uint8Array(f.buffer);parts.push(new Uint8Array([0x50,0x4b,3,4]),F,nb,z);const e=new DataView(new ArrayBuffer(14));e.setUint32(10,off,true);cen.push(new Uint8Array([0x50,0x4b,1,2,20,0]),F,new Uint8Array(e.buffer),nb);off+=30+nb.length+z.length}
  const cs=cen.reduce((a,b)=>a+b.length,0),E=new DataView(new ArrayBuffer(22));E.setUint32(0,0x06054b50,true);E.setUint16(8,files.length,true);E.setUint16(10,files.length,true);E.setUint32(12,cs,true);E.setUint32(16,off,true);return new Blob([...parts,...cen,new Uint8Array(E.buffer)],{type:'application/hwp+zip'})}
 /* unzip: 앱의 ZIP 풀기 함수를 그대로 써요 */
-async function make(content,title,unzip,base){
+async function make(content,title,unzip,base,figs,tail){
  const r=await fetch(base+'gn250205.hwpx');if(!r.ok)throw new Error('양식 파일을 불러오지 못했어요');const es=await unzip(await r.arrayBuffer()),files=[];for(const e of es)files.push([e.path,await e.get()]);
  const dec=n=>new DOMParser().parseFromString(new TextDecoder().decode(files.find(f=>f[0]===n)[1]),'application/xml');
- const sec=dec('Contents/section0.xml'),head=dec('Contents/header.xml'),b=new Builder(sec,head);b.run(toLines(content,title));
+ const sec=dec('Contents/section0.xml'),head=dec('Contents/header.xml'),b=new Builder(sec,head);b.run(toLines(content,title),figs||[],tail);
  const ser=d=>new TextEncoder().encode('<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>'+new XMLSerializer().serializeToString(d.documentElement).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,''));
  for(const f of files){if(f[0]==='Contents/section0.xml')f[1]=ser(sec);if(f[0]==='Contents/header.xml')f[1]=ser(head)}
+ if(b.bin.length){const h=files.find(f=>f[0]==='Contents/content.hpf');h[1]=new TextEncoder().encode(new TextDecoder().decode(h[1]).replace('</opf:manifest>',b.bin.map(([n])=>`<opf:item id="${n}" href="BinData/${n}.jpg" media-type="image/jpeg" isEmbeded="1"/>`).join('')+'</opf:manifest>'));for(const[n,d]of b.bin)files.push([`BinData/${n}.jpg`,d])}
  files.sort((a,b)=>(b[0]==='mimetype')-(a[0]==='mimetype'));return zip(files)}
 const X=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 function html(content,title){let ch=0;return toLines(content,title).map(x=>x.k==='title'?`<h1>${X(x.t)}</h1>`:x.k==='right'?`<p class="g-r">${X(x.t)}</p>`:x.k==='summary'?`<div class="g-s">${x.ls.map(X).join('<br>')}</div>`:x.k==='chapter'?`<h2><i>${ROMAN[ch++]||ch}</i>${X(x.t)}</h2>`:x.k==='table'?`<table>${x.rows.map((r,i)=>`<tr>${r.map(c=>i?`<td>${X(c)}</td>`:`<th>${X(c)}</th>`).join('')}</tr>`).join('')}</table>`:x.k==='item'?`<p class="g${Math.min(3,x.d)}">${['□','●','-','·'][Math.min(3,x.d)]} ${X(x.t)}</p>`:x.k==='break'?'<hr>':`<p class="g-n">${x.k==='star'?'* ':x.k==='note'?'※ ':''}${X(x.t)}</p>`).join('')}
