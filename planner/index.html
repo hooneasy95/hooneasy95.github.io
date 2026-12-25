@@ -973,7 +973,42 @@ main{padding-top:1rem}
 /* v12.3 회의실 연동·일괄 삭제·조건부 문서 제작 */
 .mt-enter{display:flex;width:100%;align-items:center;gap:.8rem;margin:0 0 .8rem;padding:1rem;border:0;border-radius:1.1rem;background:linear-gradient(135deg,#3556a8,#6d5efc);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 .7rem 1.6rem rgba(53,86,168,.28)}
 .mt-enter b{font-size:1.05rem}.mt-enter small{display:block;opacity:.88;margin-top:.15rem}.mt-enter .go{margin-left:auto;font-size:1.5rem}
-.mt-live-list{display:grid;gap:.45rem;margin:.6rem 0}.mt-req{display:flex;width:100%;align-items:center;gap:.55rem;padding:.65rem .75rem;border:1px solid var(--line);border-radius:.85rem;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.mt-req.on{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 25%,transparent)}.mt-req b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mt-status{flex:none;font-size:.74rem;font-weight:850;padding:.22rem .5rem;border-radius:2rem;background:var(--line)}.mt-status.waiting{background:#fff3bf;color:#7a5200}.mt-status.working{background:#d3f9d8;color:#1b5e20}.mt-status.done{background:#d0ebff;color:#114a7a}.mt-status.error{background:#ffe3e3;color:#8a1f1f}
+.mt-live-list{display:grid;gap:.45rem;margin:.6rem 0}.mt-req{display:flex;width:100%;align-items:center;gap:.55rem;padding:.65rem .75rem;border:1px solid var(--line);border-radius:.85rem;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.mt-req.on{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 25%,transparent)}.mt-req b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt-req{display:grid!important;gap:.3rem;align-items:start}
+.mt-req-top{display:flex;align-items:flex-start;gap:.5rem;min-width:0}
+.mt-req-top .mt-status{flex:0 0 auto;margin-top:.05rem}
+.mt-req b.mt-req-t{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.38;font-size:.98rem;word-break:keep-all;overflow-wrap:anywhere}
+.mt-req-m{display:flex;align-items:center;gap:.5rem;color:var(--sub);font-size:.82rem;font-weight:600}
+.mt-req-m>span:first-child{flex:1;min-width:0}
+.mt-req-tg{flex:0 0 auto;color:var(--acc)}
+.mt-detail{margin:-.1rem 0 .3rem;padding:.7rem .75rem;border-radius:.85rem;background:var(--soft);border:1px solid var(--line)}
+.mt-lhead{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.mt-lhead h2{margin:0}
+.mt-cnt{font-size:.8rem;font-weight:750;padding:.1rem .5rem;border-radius:999px;background:var(--soft);color:var(--sub)}
+#mtLast{font-size:.75rem;white-space:nowrap}
+.mt-lsub{margin:.3rem 0 .6rem}
+.mt-tools{display:grid;gap:.45rem;margin:.2rem 0 .5rem}
+.mt-tools input{width:100%;min-height:2.6rem;padding:.5rem .8rem;border:1px solid var(--line);border-radius:.8rem;background:var(--card);color:var(--ink);font:inherit}
+.mt-fl{display:flex;gap:.35rem;overflow-x:auto;scrollbar-width:none}.mt-fl::-webkit-scrollbar{display:none}
+.mt-fl button{flex:0 0 auto;padding:.38rem .75rem;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:.85rem;font-weight:700;white-space:nowrap;cursor:pointer}
+.mt-fl button small{color:var(--sub);font-weight:650;margin-left:.15rem}
+.mt-fl button.on{background:var(--acc);border-color:var(--acc);color:#fff}.mt-fl button.on small{color:inherit;opacity:.85}
+:root[data-theme=dark] .mt-fl button.on,:root[data-theme=dark] .mt-fl button.on *{color:#0f1722}
+.mt-grp{margin:.35rem 0 .2rem}
+.mt-gh{display:flex;width:100%;align-items:center;gap:.45rem;padding:.35rem .15rem;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer;text-align:left}
+.mt-gh b{font-size:.9rem}.mt-gh small{color:var(--sub);font-weight:650}
+.mt-grp .mt-live-list{margin:.15rem 0 .4rem}
+.mt-moreb{width:100%;margin-top:.4rem}
+.mt-ex{display:flex;align-items:center;gap:.4rem;overflow-x:auto;scrollbar-width:none;margin:.1rem 0 .6rem;padding-bottom:.1rem;-webkit-overflow-scrolling:touch}.mt-ex::-webkit-scrollbar{display:none}
+.mt-ex-l{flex:0 0 auto;font-size:.78rem;font-weight:750;color:var(--sub)}
+.mt-ex button{flex:0 0 auto;white-space:nowrap;padding:.38rem .7rem;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:.84rem;font-weight:650;cursor:pointer}
+.mt-more summary{font-size:1.02rem}
+.mt-more summary::-webkit-details-marker{display:none}
+.mt-more-t{flex:1;min-width:0}
+.mt-opt{flex:0 0 auto;white-space:nowrap;padding:.12rem .5rem;border-radius:999px;background:var(--soft);font-size:.75rem}
+.mt-more-i{flex:0 0 auto;color:var(--sub);transition:transform .2s}.mt-more[open] .mt-more-i{transform:rotate(180deg)}
+.mt-sendrow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:.5rem}
+.mt-sendrow .btn{min-height:3rem;width:100%;justify-content:center;font-size:1rem;padding-left:.6rem;padding-right:.6rem}
+.mt-hint{margin:.5rem 0 0}.mt-status{flex:none;font-size:.74rem;font-weight:850;padding:.22rem .5rem;border-radius:2rem;background:var(--line)}.mt-status.waiting{background:#fff3bf;color:#7a5200}.mt-status.working{background:#d3f9d8;color:#1b5e20}.mt-status.done{background:#d0ebff;color:#114a7a}.mt-status.error{background:#ffe3e3;color:#8a1f1f}
 .mt-close{position:sticky;bottom:calc(5.4rem + env(safe-area-inset-bottom));display:block;margin:.7rem auto 0;box-shadow:0 4px 14px rgba(0,0,0,.2);background:var(--cardsolid);z-index:3}@media(min-width:861px){.mt-close{bottom:1rem}}.mt-chat{display:grid;gap:.65rem;margin:.7rem 0}.mt-msg{display:flex;gap:.55rem;align-items:flex-start}.mt-ava{flex:none;width:2.35rem;height:2.35rem;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:.78rem}.mt-bub{flex:1;min-width:0;padding:.65rem .75rem;border:1px solid var(--line);border-radius:.35rem 1rem 1rem 1rem;background:var(--card)}.mt-bub b{font-size:.86rem}.mt-bub small{color:var(--sub);margin-left:.35rem}.mt-bub p{margin:.3rem 0 0;white-space:pre-wrap;line-height:1.55;font-size:.92rem}.mt-empty{padding:.9rem;border:1px dashed var(--line);border-radius:.9rem;color:var(--sub);text-align:center}
 .pickbar{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.55rem 0;padding:.6rem .7rem;border:1px solid var(--line);border-radius:.9rem;background:var(--card)}.pickbar b{margin-right:auto}.docs .pickbar,.inbox .pickbar{position:sticky;top:.4rem;bottom:auto;left:auto;transform:none;width:auto;z-index:5;background:var(--cardsolid)}.dfile.pick,.inb.pick{cursor:default}.pickchk{width:1.25rem;height:1.25rem;flex:none;accent-color:var(--acc)}.dfile .open{flex:1;min-width:0;display:flex;align-items:center;gap:.55rem;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}.inb .open{flex:1;min-width:0;display:flex;align-items:center;gap:.65rem;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}
 .docplan{display:grid;gap:.45rem;margin:.55rem 0}.planrow{display:flex;gap:.55rem;align-items:flex-start;padding:.6rem .7rem;border:1px solid var(--line);border-radius:.85rem;background:var(--card)}.planrow input{width:1.2rem;height:1.2rem;accent-color:var(--acc);flex:none;margin-top:.1rem}.planrow b{font-size:.9rem}.planrow small{display:block;color:var(--sub);line-height:1.45;margin-top:.12rem}.reqtag{font-size:.72rem;font-weight:850;padding:.16rem .45rem;border-radius:2rem;background:#ffe3e3;color:#8a1f1f}.opttag{font-size:.72rem;font-weight:850;padding:.16rem .45rem;border-radius:2rem;background:var(--line);color:var(--sub)}
@@ -3645,18 +3680,44 @@ function mtLiveHTML(){
  const cur=reqs.find(x=>x.id===MT_SEL)||null;
  const speeches=cur?mtSpeeches(cur):[];
  const summary=cur?mtSummary(cur):'';
- return `<div class="card"><div class="row"><h2 style="margin:0">실시간 회의</h2><span class="spacer"></span><button type="button" class="btn ghost sm" data-act="mtRefresh">새로고침</button></div>
- <p class="small muted" style="margin:.35rem 0 .6rem">주제를 보내면 회의가 실제로 등록돼요. Muse가 접수하면 발언이 이 화면에 실시간으로 쌓입니다.<span id="mtLast">${MT_LAST?` · 마지막 확인 ${MT_LAST}`:''}</span></p>
- ${MT_ERR?`<p class="err">실시간 확인이 막혔어요: ${esc(MT_ERR)} 새로고침을 눌러 다시 확인해 주세요.</p>`:''}
- ${reqs.length?`<div class="mt-live-list">${reqs.slice(0,12).map(x=>`<button type="button" class="mt-req ${x.id===MT_SEL?'on':''}" data-act="mtSelect" data-id="${x.id}" aria-expanded="${MT_OPEN.has(x.id)}"><span class="mt-status ${x.status}">${MT_STATUS[x.status]||x.status}</span><b>${esc(x.title||'회의 주제')}</b><small>${fmtDate((x.created_at||'').slice(0,10)||today())} · 발언 ${mtSpeeches(x).length}개 · ${MT_OPEN.has(x.id)?'접기 ▴':'펼치기 ▾'}</small></button>`).join('')}</div>`:'<div class="mt-empty">아직 등록된 회의가 없어요. 위에서 주제를 보내 보세요.</div>'}
- ${cur&&MT_OPEN.has(cur.id)?`<h3 style="margin:.8rem 0 .2rem">${esc(cur.title||'회의 주제')}</h3><p class="small muted" style="margin:0">상태: ${MT_STATUS[cur.status]||cur.status}${cur.status==='waiting'?' · Muse 접수 대기 중':cur.status==='working'?' · 발언이 쌓이는 중':''}</p>
+ const det=cur&&MT_OPEN.has(cur.id)?`<div class="mt-detail"><p class="small muted" style="margin:0">상태: ${MT_STATUS[cur.status]||cur.status}${cur.status==='waiting'?' · Muse 접수 대기 중':cur.status==='working'?' · 발언이 쌓이는 중':''}</p>
  ${mtImgs(cur)}<div class="mt-chat">${speeches.length||mtSays(cur).length||cur.answers?.meeting?.asked?mtFlow(cur).map(sp=>{if(sp.me)return mtMine(sp);const m=mtSpeakerMeta(sp.speaker||sp.name);return `<div class="mt-msg"><span class="mt-ava" style="background:${m.color}">${m.idx>=0?mtAvatarSvg(m.idx):esc(m.initial)}</span><div class="mt-bub"><b>${esc(m.name)}</b><small>${esc(mtStageLabel(sp,m))}</small><div class="md">${mtMd(sp.content||sp.text||'')}</div></div></div>`}).join(''):`<div class="mt-empty">${cur.status==='waiting'?'접수 대기 중이에요. 회의가 시작되면 첫 발언이 여기에 떠요.':'아직 발언이 없어요. 잠시만 기다려 주세요.'}</div>`}</div>
  ${summary?`<div class="dr-notes mt-bub"><b>회의 요약</b><div class="md">${mtMd(summary)}</div></div>`:''}
- ${MT_SAY?mtSayBox(cur):''}${cur.status==='done'?`<div class="row" style="margin-top:.6rem"><button type="button" class="btn pri sm" data-act="mtToDoc" data-id="${cur.id}">📄 결론으로 문서 고치기·만들기</button><button type="button" class="btn sm" data-share-mt="${cur.id}">회의 공유하기</button></div>`:''}${speeches.length?`<button type="button" class="btn mt-close" data-act="mtSelect" data-id="${cur.id}">회의 내용 접기 ▴</button>`:''}`:''}
+ ${MT_SAY?mtSayBox(cur):''}${cur.status==='done'?`<div class="row" style="margin-top:.6rem"><button type="button" class="btn pri sm" data-act="mtToDoc" data-id="${cur.id}">📄 결론으로 문서 고치기·만들기</button><button type="button" class="btn sm" data-share-mt="${cur.id}">회의 공유하기</button></div>`:''}${speeches.length?`<button type="button" class="btn mt-close" data-act="mtSelect" data-id="${cur.id}">회의 내용 접기 ▴</button>`:''}</div>`:'';
+ MT_DET=det;
+ const live=reqs.filter(x=>MT_LIVE_ST.includes(x.status)).length,done=reqs.filter(x=>x.status==='done').length;
+ return `<div class="card mt-livecard"><div class="mt-lhead"><h2>실시간 회의</h2>${reqs.length?`<span class="mt-cnt">${reqs.length}건</span>`:''}<span class="spacer"></span><small id="mtLast" class="muted">${MT_LAST?`확인 ${MT_LAST}`:''}</small><button type="button" class="btn ghost sm" data-act="mtRefresh">새로고침</button></div>
+ <p class="small muted mt-lsub">주제를 보내면 Muse가 접수하고, 발언이 여기에 바로바로 쌓여요.</p>
+ ${MT_ERR?`<p class="err">실시간 확인이 막혔어요: ${esc(MT_ERR)} 새로고침을 눌러 다시 확인해 주세요.</p>`:''}
+ ${reqs.length>=4?`<div class="mt-tools"><input id="mtQ" type="search" placeholder="회의 제목 찾기" value="${esc(MT_Q)}" autocomplete="off" aria-label="회의 제목 찾기"><div class="mt-fl">${[['all','전체',reqs.length],['live','진행 중',live],['done','끝난 회의',done]].map(([k,l,n])=>`<button type="button" class="${MT_F===k?'on':''}" data-act="mtFilter" data-v="${k}">${l} <small>${n}</small></button>`).join('')}</div></div>`:''}
+ <div id="mtListBox">${mtListHTML(reqs)}</div>
  </div>`;
 }
+/* v13.17: 회의 목록을 날짜별로 묶고, 찾기·거르기·더 보기 */
+let MT_Q='',MT_F='all',MT_LIM=10,MT_DET='',MT_COMPOSE=false;const MT_GC=new Set(),MT_GO=new Set(),MT_LIVE_ST=['waiting','working','draft_req','error'];
+function mtDayGroup(iso){const d=iso?new Date(iso):new Date(),t=new Date();t.setHours(0,0,0,0);const d0=new Date(d);d0.setHours(0,0,0,0);const diff=Math.round((t-d0)/864e5);
+ if(diff<=0)return['0','오늘'];if(diff===1)return['1','어제'];if(diff<7)return['2','이번 주'];
+ const ym=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`,tm=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}`;return ym===tm?['3','이번 달']:['m'+ym,`${d.getFullYear()}년 ${d.getMonth()+1}월`]}
+function mtWhen(x){const d=x.created_at?new Date(x.created_at):new Date(),g=mtDayGroup(x.created_at)[0];return g==='0'||g==='1'?d.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}):fmtDate(ymd(d))}
+function mtListHTML(reqs){
+ reqs=reqs||mtReqs();
+ if(!reqs.length)return '<div class="mt-empty">아직 등록된 회의가 없어요. 위에서 주제를 보내 보세요.</div>';
+ const q=MT_Q.trim().toLowerCase();
+ let L=reqs.filter(x=>(MT_F==='all'||(MT_F==='live'?MT_LIVE_ST.includes(x.status):x.status==='done'))&&(!q||String(x.title||'').toLowerCase().includes(q)));
+ if(!L.length)return `<div class="mt-empty">${q?`「${esc(MT_Q.trim())}」이 들어간 회의가 없어요.`:'이 조건에 맞는 회의가 없어요.'}</div>`;
+ const all=L.length,lim=q?all:Math.max(MT_LIM,(L.findIndex(x=>x.id===MT_SEL)+1)||0);L=L.slice(0,lim);
+ const groups=[];for(const x of L){const[k,l]=mtDayGroup(x.created_at);let g=groups.find(z=>z.k===k);if(!g)groups.push(g={k,l,items:[]});g.items.push(x)}
+ const row=x=>`<button type="button" class="mt-req ${x.id===MT_SEL?'on':''}" data-act="mtSelect" data-id="${x.id}" aria-expanded="${MT_OPEN.has(x.id)}"><span class="mt-req-top"><span class="mt-status ${x.status}">${MT_STATUS[x.status]||x.status}</span><b class="mt-req-t">${esc(x.title||'회의 주제')}</b></span><span class="mt-req-m"><span>${mtWhen(x)} · 발언 ${mtSpeeches(x).length}개</span><span class="mt-req-tg">${MT_OPEN.has(x.id)?'접기 ▴':'펼치기 ▾'}</span></span></button>${MT_OPEN.has(x.id)&&x.id===MT_SEL?MT_DET:''}`;
+ return groups.map(g=>{const shut=!q&&(MT_GC.has(g.k)||(g.k.startsWith('m')&&!MT_GO.has(g.k)))&&!g.items.some(x=>x.id===MT_SEL&&MT_OPEN.has(x.id));
+  return `<section class="mt-grp"><button type="button" class="mt-gh" data-act="mtGrp" data-v="${g.k}" aria-expanded="${!shut}"><b>${g.l}</b><small>${g.items.length}건</small><span class="spacer"></span><small>${shut?'펼치기 ▾':'접기 ▴'}</small></button>${shut?'':`<div class="mt-live-list">${g.items.map(row).join('')}</div>`}</section>`}).join('')
+  +(all>lim?`<button type="button" class="btn mt-moreb" data-act="mtMore">이전 회의 더 보기 (${all-lim}건)</button>`:'');
+}
+function mtListDraw(){const b=document.querySelector('#mtListBox');if(b){mtLiveHTML();b.innerHTML=termHTML(mtListHTML())}}
+document.addEventListener('compositionstart',e=>{if(e.target.id==='mtQ')MT_COMPOSE=true});
+document.addEventListener('compositionend',e=>{if(e.target.id==='mtQ'){MT_COMPOSE=false;MT_Q=e.target.value;mtListDraw()}});
+document.addEventListener('input',e=>{if(e.target.id!=='mtQ')return;MT_Q=e.target.value;if(!e.isComposing&&!MT_COMPOSE)mtListDraw()});
 const mtWithin=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('서버 응답이 늦어요')),ms))]);
-function mtDraw(){const el=document.querySelector('#mtLive'),ti=document.querySelector('#mtSayIn'),fo=ti&&document.activeElement===ti?[ti.selectionStart,ti.selectionEnd]:null,cs=document.querySelector('#mtSay .chips')?.scrollLeft||0;if(el)el.innerHTML=termHTML(mtLiveHTML());{const c=document.querySelector('#mtSay .chips');if(c)c.scrollLeft=cs}if(fo){const n=document.querySelector('#mtSayIn');if(n){n.focus({preventScroll:true});n.setSelectionRange(...fo)}}const docs=document.querySelector('#mtDocsList');if(docs)docs.innerHTML=mtDocsHTML();
+function mtDraw(){if(MT_COMPOSE&&document.activeElement?.id==='mtQ')return;const qa=document.activeElement?.id==='mtQ'?[document.activeElement.selectionStart,document.activeElement.selectionEnd]:null;const el=document.querySelector('#mtLive'),ti=document.querySelector('#mtSayIn'),fo=ti&&document.activeElement===ti?[ti.selectionStart,ti.selectionEnd]:null,cs=document.querySelector('#mtSay .chips')?.scrollLeft||0;if(el)el.innerHTML=termHTML(mtLiveHTML());if(qa){const q=document.querySelector('#mtQ');if(q){q.focus({preventScroll:true});try{q.setSelectionRange(...qa)}catch(e){}}}{const c=document.querySelector('#mtSay .chips');if(c)c.scrollLeft=cs}if(fo){const n=document.querySelector('#mtSayIn');if(n){n.focus({preventScroll:true});n.setSelectionRange(...fo)}}const docs=document.querySelector('#mtDocsList');if(docs)docs.innerHTML=mtDocsHTML();
  const last=mtSpeeches(mtReqs().find(x=>x.id===MT_SEL)||{})?.slice(-1)[0];
  if(last){const idx=mtOrgIdx(last.speaker||'');if(idx>=0){const step=MT_STEPS.findIndex(st=>st[0]===idx);if(step>=0)mtSetStep(step,true)}}}
 let MT_JOB=null;
@@ -3670,7 +3731,7 @@ async function mtRefresh(force){
   const sig=JSON.stringify(h.data.map(x=>[x.id,x.status,x.updated_at]));
   const el0=document.querySelector('#mtLive');MT_ERR&&(MT_SIG='');MT_ERR='';
   MT_LAST=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-  if(!force&&sig===MT_SIG&&el0&&el0.textContent.trim()){const m=document.querySelector('#mtLast');if(m)m.textContent=` · 마지막 확인 ${MT_LAST}`;return}
+  if(!force&&sig===MT_SIG&&el0&&el0.textContent.trim()){const m=document.querySelector('#mtLast');if(m)m.textContent=`확인 ${MT_LAST}`;return}
   /* 바뀐 회의만 전체 내용을 받아요 */
   const old=Object.fromEntries((DB.doc_inbox||[]).filter(x=>x.source==='meeting').map(x=>[x.id,x])),need=h.data.filter(x=>force||!old[x.id]||old[x.id].updated_at!==x.updated_at||old[x.id].status!==x.status).map(x=>x.id);
   if(need.length){const a=await mtWithin(sb.from('doc_inbox').select('*').in('id',need),20000);if(a.error)throw a.error;for(const r of a.data)old[r.id]=r}
@@ -3742,15 +3803,15 @@ function vMeeting(){
  const meet=`<div class="card mt-formcard">
   <div class="mt-stepn"><b>1</b><span>무엇을 의논할까요?</span></div>
   <label class="f"><input id="mtTopic" placeholder="예: ${esc(ex[0])}" autocomplete="off"></label>
-  <div class="mini mt-ex">${ex.map(t=>`<button type="button" data-act="mtEx" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>
-  <details class="mt-more" ${MTF.length||MTL.length?'open':''}><summary><b>2</b> 더 자세히 적기 · 자료 붙이기 <small>(안 해도 돼요)</small></summary>
+  <div class="mt-ex" aria-label="예시 주제"><span class="mt-ex-l">예시</span>${ex.map(t=>`<button type="button" data-act="mtEx" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+  <details class="mt-more" ${MTF.length||MTL.length?'open':''}><summary><b>2</b><span class="mt-more-t">더 자세히 적기 · 자료 붙이기</span><small class="mt-opt">선택</small><span class="mt-more-i" aria-hidden="true">▾</span></summary>
   <label class="f">추가 설명<textarea id="mtDetail" rows="3" placeholder="조건, 예산, 마감, 꼭 따져야 할 점을 적어 주세요"></textarea></label>
   <label class="dropz sm" style="margin-top:.4rem"><input type="file" multiple hidden id="mtFiles" accept="image/*,application/pdf,.hwpx,.hwp,.docx,.xlsx,.xls,.xlsm,.zip,.txt,.csv"><b>📎 회의 자료 파일 첨부</b><small>PDF · 사진 · HWPX · HWP · DOCX · 엑셀 · ZIP — 첨부한 파일 내용을 놓고 회의해요</small></label>
   <div id="mtFileList" class="docfiles"></div>
   <div class="lk-a"><input id="mtLink" type="url" inputmode="url" placeholder="외부 링크 붙여 넣기 (뉴스·블로그·PDF 주소)" aria-label="외부 링크" autocomplete="off"><button type="button" class="btn" data-act="mtLinkGo">링크 추가</button></div><div id="mtLinkList"></div></details>
   <div class="mt-stepn" style="margin-top:.7rem"><b>${'3'}</b><span>보내기</span></div>
-  <div class="row"><button type="button" class="btn pri mt-go" data-act="mtAsk">회의 시작하기</button><span class="spacer"></span><button type="button" class="btn sm" data-act="mtSave">문서함에 저장</button></div>
-  <p class="small muted" style="margin:.5rem 0 0">보내면 아래 「실시간 회의」에 올라가고, 정해 둔 12단계 순서대로 발언이 쌓여요. 회의 주제와 내용은 본인 계정에만 보여요.</p></div>
+  <div class="mt-sendrow"><button type="button" class="btn pri mt-go" data-act="mtAsk">회의 시작하기</button><button type="button" class="btn mt-go2" data-act="mtSave">문서함에 저장</button></div>
+  <p class="small muted mt-hint">보내면 아래 「실시간 회의」에서 12단계 순서대로 발언이 쌓여요. 본인 계정에만 보여요.</p></div>
   <div id="mtLive">${mtLiveHTML()}</div>
   ${simple?'':mtOffice()}
   <details class="card mt-orgd"><summary><b>누가 회의하나요?</b> <small>조직도 · 12단계 회의 순서</small></summary>
@@ -4184,7 +4245,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.16.0',CACHE_VER='lotto-planner-13-16-0';
+const APP_VER='13.17.0',CACHE_VER='lotto-planner-13-17-0';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -7769,7 +7830,7 @@ document.addEventListener('click',async e=>{
   setSize:async()=>{await setPref('size',+v);render()},
   mTab:()=>{if(S.view!=='money'){const b=navSnap();MS.tab=v;go('money',b)}else{subGo(()=>{MS.tab=v});render()}},shareGo:()=>{const c=(ACC.conns||[]).find(x=>x.status==='accepted');if(c)shareDlg(c.id);else go('family')},mWho:()=>{MS.who=v;render()},mPrev:()=>{MS.mon=monAdd(MS.mon,-1);render()},mNext:()=>{MS.mon=monAdd(MS.mon,1);render()},mThis:()=>{MS.mon=today().slice(0,7);render()},mKind:()=>{MS.kind=v;render()},
   newTx:()=>editTx(null),editTx:()=>editTx(id),editAsset:()=>editAsset(id),editFixed:()=>editFixed(id),mCats:()=>mCatsDlg(),editMCat:()=>editMCat(id,v),mExport:()=>exportMoney(),editCard:()=>editCard(v!=null&&v!==''?+v:null),mReportPrint:()=>mReportPrint(),
-  inbOpen:()=>inbOpen(id),trash:()=>go('trash'),trashRestore:()=>trashRestore(v,id),trashEmpty:async()=>{if(!confirm('휴지통을 지금 비울까요? 복구할 수 없어요'))return;const n=await purgeTrash(true);render();toast(`${n}개를 완전히 지웠어요`)},inbCopy:async()=>{try{await navigator.clipboard.writeText(INB_PHRASE);toast('복사했어요. Claude 대화창에 붙여 넣으세요')}catch(e){toast(INB_PHRASE)}},docOpen:()=>docOpen(id),docK:()=>{DOCK=v;render()},docGroupToggle:()=>{DG_CLOSED.has(id)?DG_CLOSED.delete(id):DG_CLOSED.add(id);render()},docMake:()=>docMake(id,v.split('|')),mtDocNew:()=>{DOC_PICK=true;DOC_MT=true;DOC_SEL.clear();DG_CLOSED.clear();S.view='docs';render();scrollTo(0,0)},mtStep:()=>mtSetStep(+v),mtSave:()=>{const t=document.querySelector('#mtTopic')?.value.trim()||'';mtDocDlg(t,t?`회의 주제: ${t}\n\n[회의 결론]\n\n[배정]\n`:'')},mtAsk:()=>mtSend(),mtSelect:()=>{if(MT_SEL===id&&MT_OPEN.has(id))MT_OPEN.delete(id);else{MT_SEL=id;MT_OPEN.clear();MT_OPEN.add(id)}const el=document.querySelector('#mtLive');if(el){el.innerHTML=termHTML(mtLiveHTML());const r=el.querySelector(`.mt-req[data-id="${id}"]`);if(r&&(r.getBoundingClientRect().top<70||r.getBoundingClientRect().top>innerHeight))r.scrollIntoView?.({block:'center'})}},mtRefresh:()=>mtRefreshBtn(),mtToDoc:()=>mtToDoc(id),docToMeeting:()=>docToMeetingIds([...DOC_SEL]),
+  inbOpen:()=>inbOpen(id),trash:()=>go('trash'),trashRestore:()=>trashRestore(v,id),trashEmpty:async()=>{if(!confirm('휴지통을 지금 비울까요? 복구할 수 없어요'))return;const n=await purgeTrash(true);render();toast(`${n}개를 완전히 지웠어요`)},inbCopy:async()=>{try{await navigator.clipboard.writeText(INB_PHRASE);toast('복사했어요. Claude 대화창에 붙여 넣으세요')}catch(e){toast(INB_PHRASE)}},docOpen:()=>docOpen(id),docK:()=>{DOCK=v;render()},docGroupToggle:()=>{DG_CLOSED.has(id)?DG_CLOSED.delete(id):DG_CLOSED.add(id);render()},docMake:()=>docMake(id,v.split('|')),mtDocNew:()=>{DOC_PICK=true;DOC_MT=true;DOC_SEL.clear();DG_CLOSED.clear();S.view='docs';render();scrollTo(0,0)},mtStep:()=>mtSetStep(+v),mtSave:()=>{const t=document.querySelector('#mtTopic')?.value.trim()||'';mtDocDlg(t,t?`회의 주제: ${t}\n\n[회의 결론]\n\n[배정]\n`:'')},mtAsk:()=>mtSend(),mtSelect:()=>{if(MT_SEL===id&&MT_OPEN.has(id))MT_OPEN.delete(id);else{MT_SEL=id;MT_OPEN.clear();MT_OPEN.add(id)}const el=document.querySelector('#mtLive');if(el){el.innerHTML=termHTML(mtLiveHTML());const r=el.querySelector(`.mt-req[data-id="${id}"]`);if(r&&(r.getBoundingClientRect().top<70||r.getBoundingClientRect().top>innerHeight))r.scrollIntoView?.({block:'center'})}},mtFilter:()=>{MT_F=v;MT_LIM=10;mtListDraw();document.querySelectorAll('.mt-fl button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))},mtGrp:()=>{const shut=document.querySelector(`.mt-gh[data-v="${v}"]`)?.getAttribute('aria-expanded')==='false';if(shut){MT_GC.delete(v);MT_GO.add(v)}else{MT_GC.add(v);MT_GO.delete(v)}mtListDraw()},mtMore:()=>{MT_LIM+=10;mtListDraw()},mtRefresh:()=>mtRefreshBtn(),mtToDoc:()=>mtToDoc(id),docToMeeting:()=>docToMeetingIds([...DOC_SEL]),
   inbPick:()=>{INB_PICK=!INB_PICK;if(!INB_PICK)INB_SEL.clear();render()},
   inbPickAll:()=>{const ids=(DB.doc_inbox||[]).filter(x=>!x.deleted_at&&!MT_SRC.has(x.source)).map(x=>x.id);const all=ids.length&&ids.every(x=>INB_SEL.has(x));INB_SEL=all?new Set():new Set(ids);render()},
   inbPickDel:async()=>{if(await bulkDelete('doc_inbox',INB_SEL,'공문')){INB_PICK=false;render()}},
