@@ -1600,6 +1600,21 @@ img,svg,video,canvas{max-width:100%}
 @keyframes jcTw{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(1.45) rotate(30deg);opacity:.7}}
 @keyframes jcDesk{0%,100%{transform:translateY(0) rotate(0)}8%{transform:translateY(-2px) rotate(-2deg)}16%{transform:translateY(0) rotate(2deg)}24%{transform:translateY(-2px) rotate(-2deg)}32%{transform:translateY(0) rotate(2deg)}46%{transform:translateY(-14px) scale(.95,1.06)}54%{transform:translateY(-16px) rotate(-8deg)}62%{transform:translateY(0) scale(1.06,.94)}74%{transform:translateY(-3px) rotate(6deg)}84%{transform:translateY(0) rotate(0)}}
 @keyframes jcGlow{0%,100%{fill:#475569}50%{fill:#7dd3fc}}
+.jc .jc-wheel{transform-box:fill-box;transform-origin:50% 50%;animation:jcRoll .8s linear infinite}
+.jc .jc-siren{animation:jcSiren .7s steps(2) infinite}
+.jc .jc-spin{transform-box:fill-box;transform-origin:50% 50%;animation:jcRoll 1.2s linear infinite}
+.jc .jc-float2{animation:jcFloat 2.2s ease-in-out infinite}
+.jc .jc-floaty{animation:jcFloatBig 3.6s ease-in-out infinite!important}
+.jc .jc-sway{transform-box:fill-box;transform-origin:50% 100%;animation:jcSwayP 2.4s ease-in-out infinite}
+.jc .jc-ladder{transform-box:fill-box;transform-origin:0% 100%;animation:jcLadder 3s ease-in-out infinite}
+@keyframes jcRoll{to{transform:rotate(360deg)}}
+@keyframes jcSiren{0%{opacity:1;filter:brightness(1.4)}100%{opacity:.35}}
+@keyframes jcFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes jcFloatBig{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-14px) rotate(8deg)}}
+@keyframes jcSwayP{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+@keyframes jcLadder{0%,100%{transform:rotate(0)}50%{transform:rotate(-12deg)}}
+.jc .jc-glowo{animation:jcGlowO 1.4s ease-in-out infinite}
+@keyframes jcGlowO{0%,100%{fill:#ffb36b}50%{fill:#ffd9a3}}
 @media (prefers-reduced-motion:reduce){.jc *{animation:none!important}}
 
 </style>
@@ -3388,7 +3403,55 @@ function mtCharSvg(i,desk){const c=JC_CH[i]||JC_CH[0];const d=(i*0.37).toFixed(2
  if(desk)return `<svg class="mt-ava-svg mt-desk-svg jc jc-desk" viewBox="0 0 120 106" aria-hidden="true"><ellipse cx="60" cy="100" rx="30" ry="4" fill="rgba(0,0,0,.12)" class="jc-shadow"/><g transform="translate(10,6)">${fig}</g><rect x="14" y="86" width="92" height="16" rx="5" fill="#c9a27a" stroke="${JC_INK}" stroke-width="2"/><rect x="40" y="76" width="32" height="12" rx="2" fill="#475569" stroke="${JC_INK}" stroke-width="1.6" class="jc-laptop"/></svg>`;
  return `<svg class="mt-ava-svg jc" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="${c.bg}"/><g transform="translate(6 7) scale(.88)">${fig}</g></svg>`}
 
-function mtAvatarSvg(i){if(useMode()==='jungeun')return mtCharSvg(i,!!arguments[1]);
+/* v13.12.45 AI 회의실 캐릭터 테마 엔진 (아빠용 = 가전 친구들). 새로 그린 그림, 회사 이름·로고·공식 캐릭터 없음 */
+const TH_ENG=(()=>{
+const TH={};
+const INK='#3a2b28',SW=`stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"`;
+const AG=[
+ {n:'Muse',r:'기획 대장',c:'#2f4a8a',c2:'#ffd36b',bg:'#e9eefc',p:'baton',t:'지휘봉을 흔들며 회의를 이끄는 대장'},
+ {n:'Gemini',r:'조사원',c:'#7b61e0',c2:'#7cc4ff',bg:'#f0ecff',p:'lens',t:'파랑·보라·분홍 빛깔, 돋보기로 자료 조사'},
+ {n:'ChatGPT',r:'검수관',c:'#22303f',c2:'#19a37f',bg:'#e6f5f0',p:'check',t:'흑백에 청록 포인트, 체크 판으로 검수'},
+ {n:'Antigravity',r:'엔지니어',c:'#14213d',c2:'#38bdf8',bg:'#e3f4fd',p:'wrench',t:'남색·하늘색, 둥실 떠서 기술을 조립'},
+ {n:'피클',r:'비서',c:'#5fae45',c2:'#d9f99d',bg:'#eaffe2',p:'phone',t:'연두색, 휴대폰으로 예약·대행'},
+ {n:'Claude',r:'연구원',c:'#d97757',c2:'#ffe3cf',bg:'#fff0e6',p:'note',t:'주황·크림색, 수첩에 깊은 연구'}];
+/* 얼굴 */
+function eyes(cx,cy,d,r,k='big'){const e=x=>k==='dot'?`<g class="jc-eye"><ellipse cx="${x}" cy="${cy}" rx="${r*.55}" ry="${r*.7}" fill="${INK}"/><circle cx="${x+r*.2}" cy="${cy-r*.3}" r="${r*.2}" fill="#fff"/></g>`
+ :k==='visor'?`<g class="jc-eye"><rect x="${x-r}" y="${cy-r*.55}" width="${r*2}" height="${r*1.1}" rx="${r*.55}" fill="#9be7ff"/></g>`
+ :`<g class="jc-eye"><circle cx="${x}" cy="${cy}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="1.6"/><circle cx="${x+.5}" cy="${cy+.7}" r="${r*.6}" fill="${INK}"/><circle cx="${x+r*.35}" cy="${cy-r*.3}" r="${r*.24}" fill="#fff"/>${k==='sparkle'?`<circle cx="${x-r*.3}" cy="${cy+r*.35}" r="${r*.12}" fill="#fff"/>`:''}</g>`;return e(cx-d)+e(cx+d)}
+const cheek=(cx,cy,d)=>`<ellipse cx="${cx-d}" cy="${cy}" rx="3.8" ry="2.3" fill="#ff8fa3" opacity=".55"/><ellipse cx="${cx+d}" cy="${cy}" rx="3.8" ry="2.3" fill="#ff8fa3" opacity=".55"/>`;
+const mouth=(x,y,k='smile',w=4)=>k==='open'?`<path d="M${x-w} ${y}q${w} ${w*1.6} ${w*2} 0z" fill="#d9475b" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`:k==='cat'?`<path d="M${x-w} ${y}q${w/2} ${w*.6} ${w} 0q${w/2} ${w*.6} ${w} 0" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>`:k==='beak'?`<path d="M${x-3.5} ${y-1}h7l-3.5 4z" fill="#ffb648" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"/>`:`<path d="M${x-w} ${y}q${w} ${w*.9} ${w*2} 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`;
+const F=(cx,cy,o={})=>eyes(cx,cy,o.d||9,o.r||4.6,o.e)+(o.nc?'':cheek(cx,cy+(o.cy||8),o.cd||(o.d||9)+6))+mouth(cx,cy+(o.my||8),o.m,o.mw);
+/* 팔·소품 */
+const arm=(x,y,c,dx=12,dy=-14,w=7)=>`<path d="M${x} ${y}q${dx*.7} ${dy*.2} ${dx} ${dy}" fill="none" stroke="${INK}" stroke-width="${w+3}" stroke-linecap="round"/><path d="M${x} ${y}q${dx*.7} ${dy*.2} ${dx} ${dy}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+function prop(k,x,y,s=1){const g=b=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="jc-prop">${b}</g></g>`;return g({
+ baton:`<path d="M-2 8l9-16" stroke="#7c5c3b" stroke-width="2.8" stroke-linecap="round"/><path d="M8 -12l1.8 3.8 4.2.6-3 2.9.7 4.1-3.7-2-3.7 2 .7-4.1-3-2.9 4.2-.6z" fill="#ffd36b" stroke="${INK}" stroke-width="1.2" class="jc-twinkle"/>`,
+ lens:`<circle r="6.5" fill="#d7f0ff" stroke="${INK}" stroke-width="2.2"/><circle cx="-2" cy="-2" r="1.8" fill="#fff"/><path d="M4.8 4.8l5 5" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`,
+ check:`<rect x="-7" y="-9" width="14" height="18" rx="2" fill="#fff7d6" stroke="${INK}" stroke-width="1.8"/><path d="M-4 0l2.6 2.6 5-6" fill="none" stroke="#19a37f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
+ wrench:`<g transform="rotate(-25)"><rect x="-2.2" y="-6" width="4.4" height="16" rx="2" fill="#a3b1c2" stroke="${INK}" stroke-width="1.6"/><path d="M-5.5 -6c0-6 11-6 11 0l-2.7 2.6h-5.6z" fill="#a3b1c2" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/></g>`,
+ phone:`<rect x="-5.5" y="-9" width="11" height="18" rx="3" fill="#2f3b52" stroke="${INK}" stroke-width="1.6"/><rect x="-3.6" y="-6.5" width="7.2" height="11" rx="1.4" fill="#9be7ff"/><path d="M-2 -3h4M-2 0h2.6" stroke="#2f3b52" stroke-width="1.2" stroke-linecap="round"/>`,
+ note:`<rect x="-7" y="-8" width="14" height="17" rx="2" fill="#fff" stroke="${INK}" stroke-width="1.8"/><path d="M-4.5 -3.5h9M-4.5 0h9M-4.5 3.5h6" stroke="#d97757" stroke-width="1.4" stroke-linecap="round"/><path d="M6 -10l5-5 2.5 2.5-5 5-3.3.8z" fill="#ffd36b" stroke="${INK}" stroke-width="1.3"/>`}[k])}
+const P=(i,x,y,s)=>prop(AG[i].p,x,y,s);
+const star=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0-6l1.8 3.8 4.2.6-3 2.9.7 4.1L0 3.4-3.7 5.4l.7-4.1-3-2.9 4.2-.6z" fill="#ffd36b" stroke="${INK}" stroke-width="1.2" class="jc-twinkle"/></g>`;
+const wheel=(x,y,r=7)=>`<g class="jc-wheel"><circle cx="${x}" cy="${y}" r="${r}" fill="#2b2b33" stroke="${INK}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r*.45}" fill="#c9ced6"/><path d="M${x-r*.45} ${y}h${r*.9}" stroke="#7b8390" stroke-width="1.4"/></g>`;
+/* 16 가전 친구들 (아빠용 추천) — 회사 이름·로고 없이 가전제품 느낌만 */
+TH.home={t:'가전 친구들',d:'냉장고·TV·세탁기·로봇청소기·공기청정기·오븐이 일해요 (아빠용 추천)',dad:1,f:(i,a)=>{const m=[
+ `<rect x="30" y="14" width="40" height="76" rx="8" fill="#eef2f7" stroke="${INK}" stroke-width="2.4"/><path d="M30 42h40" stroke="${INK}" stroke-width="2"/><rect x="62" y="22" width="3.6" height="14" rx="1.8" fill="${a.c2}"/><rect x="62" y="50" width="3.6" height="22" rx="1.8" fill="${a.c2}"/><rect x="30" y="80" width="40" height="10" rx="4" fill="${a.c}"/>${star(50,8,.9)}`,
+ `<rect x="16" y="22" width="68" height="46" rx="8" fill="#22303f" stroke="${INK}" stroke-width="2.4"/><rect x="21" y="27" width="58" height="36" rx="5" fill="url(#thg)"/><path d="M40 68l-6 14M60 68l6 14M30 82h40" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`,
+ `<rect x="24" y="16" width="52" height="72" rx="10" fill="#f8fafc" stroke="${INK}" stroke-width="2.4"/><path d="M24 30h52" stroke="${INK}" stroke-width="2"/><circle cx="34" cy="23" r="2.6" fill="${a.c2}"/><rect x="50" y="20.5" width="18" height="5" rx="2" fill="#22303f"/><circle cx="50" cy="58" r="20" fill="#cfe9ff" stroke="${INK}" stroke-width="2.2"/><circle cx="50" cy="58" r="14" fill="none" stroke="${a.c2}" stroke-width="2" stroke-dasharray="5 5" class="jc-spin"/>`,
+ `<ellipse cx="50" cy="72" rx="34" ry="12" fill="#14213d" stroke="${INK}" stroke-width="2.4"/><ellipse cx="50" cy="64" rx="34" ry="12" fill="#4a6496" stroke="${INK}" stroke-width="2.4"/><circle cx="50" cy="54" r="4" fill="${a.c2}" stroke="${INK}" stroke-width="1.4" class="jc-siren"/><path d="M18 76l-6 4M82 76l6 4" stroke="${a.c2}" stroke-width="3" stroke-linecap="round" class="jc-spin"/>`,
+ `<rect x="30" y="14" width="40" height="76" rx="18" fill="#f1fbe9" stroke="${INK}" stroke-width="2.4"/><rect x="36" y="22" width="28" height="8" rx="4" fill="${a.c}"/>${[0,1,2,3].map(k=>`<path d="M38 ${64+k*5}h24" stroke="#cfe8bf" stroke-width="2.2" stroke-linecap="round"/>`).join('')}<path d="M40 12c2-6 6-6 8 0M52 10c2-6 6-6 8 0" fill="none" stroke="#9be7ff" stroke-width="2.4" stroke-linecap="round" class="jc-twinkle"/>`,
+ `<rect x="16" y="28" width="68" height="50" rx="8" fill="#fff3e8" stroke="${INK}" stroke-width="2.4"/><rect x="22" y="34" width="44" height="38" rx="5" fill="#3a2b28"/><rect x="25" y="37" width="38" height="32" rx="4" fill="#ffb36b" class="jc-glowo"/><circle cx="75" cy="42" r="3.4" fill="${a.c}"/><circle cx="75" cy="54" r="3.4" fill="${a.c}"/><rect x="71" y="62" width="8" height="5" rx="2" fill="${INK}"/>`][i];
+ const fx=[50,50,50,50,50,44][i],fy=[56,44,56,64,44,52][i];return {b:i===1?'<defs><linearGradient id="thg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8cff"/><stop offset=".5" stop-color="#a36bff"/><stop offset="1" stop-color="#ff7aa8"/></linearGradient></defs>':'',m:m,f:i===1||i===5?eyes(fx,fy,8,4,'dot')+mouth(fx,fy+7,'smile',4):F(fx,fy,{d:i===3?10:8,r:i===3?4.4:4,my:i===3?5:7}),a:i===3?'':arm(i===1?84:i===5?84:70,i===1?46:i===5?58:66,i===1?'#22303f':i===5?'#fff3e8':'#eef2f7',10,-14,6),p:P(i,i===3?84:90,i===3?48:40,.8),float:i===3}}};
+function thFig(th,i){const T=TH[th],a=AG[i],q=T.f(i,a);const d=(i*.37).toFixed(2);
+ return `<g class="jc-fig jc-m${i}${q.float?' jc-floaty':''}" style="animation-delay:-${d}s">${q.b}${q.m}${q.f}<g class="jc-arm" style="animation-delay:-${d}s">${q.a}</g>${q.p}</g>`}
+return {TH,thFig};
+})();
+function thAva(th,i,desk){const a=TH_ENG.AG?TH_ENG.AG[i]:null;const fig=TH_ENG.thFig(th,i);const bg=['#e9eefc','#f0ecff','#e6f5f0','#e3f4fd','#eaffe2','#fff0e6'][i]||'#eee';
+ if(desk)return `<svg class="mt-ava-svg mt-desk-svg jc jc-desk" viewBox="0 0 120 106" aria-hidden="true"><ellipse cx="60" cy="100" rx="30" ry="4" fill="rgba(0,0,0,.12)"/><g transform="translate(14 2) scale(.92)">${fig}</g><rect x="14" y="86" width="92" height="16" rx="5" fill="#c9a27a" stroke="#3a2b28" stroke-width="2"/><rect x="40" y="76" width="32" height="12" rx="2" fill="#475569" stroke="#3a2b28" stroke-width="1.6" class="jc-laptop"/></svg>`;
+ return `<svg class="mt-ava-svg jc" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="${bg}"/><g transform="translate(6 7) scale(.88)">${fig}</g></svg>`}
+/* 화면(사용 방식)별 회의실 캐릭터: 정은용=동물 친구들, 아빠용=가전 친구들, 나머지=기본 */
+const MT_CHAR_THEME={dad:'home'};
+function mtAvatarSvg(i){const um=useMode();if(um==='jungeun')return mtCharSvg(i,!!arguments[1]);if(MT_CHAR_THEME[um])return thAva(MT_CHAR_THEME[um],i,!!arguments[1]);
  const id='mtg'+i+Math.random().toString(36).slice(2,6);
  const tile=['#101a3a','#ffffff','#000000','#0b1020','#eaffea','#f5f0e8'][i];
  const defs=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4285f4"/><stop offset=".45" stop-color="#9b72cb"/><stop offset=".75" stop-color="#d96570"/><stop offset="1" stop-color="#f9ab78"/></linearGradient><linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset=".5" stop-color="#818cf8"/><stop offset="1" stop-color="#e879f9"/></linearGradient></defs>`;
@@ -4005,7 +4068,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.12.44',CACHE_VER='lotto-planner-13-12-44';
+const APP_VER='13.12.45',CACHE_VER='lotto-planner-13-12-45';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
