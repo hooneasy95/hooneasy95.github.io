@@ -596,6 +596,23 @@ dialog.docfull{width:min(860px,100vw);max-width:100vw;height:100dvh;max-height:1
 .dv-f{display:flex;flex-wrap:wrap;gap:.5rem;padding:.6rem .7rem calc(.6rem + env(safe-area-inset-bottom));border-top:1px solid var(--line)}.dv-f>.btn{flex:1;white-space:nowrap}.dv-f>.btn.pri{flex:1.6}.dv-f>.btn{padding-left:.5rem;padding-right:.5rem}.dv-f>[data-dv=more]{flex:0 0 2.9rem}.sh-t{font-weight:750;margin:.9rem 0 0!important}.sh-t small{display:block;font-weight:400}.shdlg .two{gap:.5rem}.dv-m{flex-basis:100%;display:grid;grid-template-columns:1fr 1fr;gap:.5rem;order:-1}.dv-m[hidden]{display:none}
 .gnpg .g-s{display:block;border-left:0;border-right:0;border-radius:0}.dvz{margin:.9rem 0}.dvz svg{display:block;width:100%;height:auto}.dvz.pre .dva{opacity:0;transform:translateY(10px)}.dvz.pre.on .dva{opacity:1;transform:none;transition:opacity .45s ease-out calc(var(--i)*90ms),transform .45s ease-out calc(var(--i)*90ms)}.dvz.pre circle.dva{transform:rotate(-90deg);transform-origin:90px 86px}.dvz.pre.on circle.dva{transform:rotate(-90deg)}.dvz.pre .dvb{transform:scaleX(0);transform-box:fill-box;transform-origin:0 0}.dvz.pre.on .dvb{transform:none;transition:transform .7s cubic-bezier(.2,.8,.2,1) calc(var(--i)*80ms)}.dvz.on .dvw{animation:dvw 1.8s ease-in-out infinite}@keyframes dvw{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.dvz .dvw{animation:none}}
 .gnpg mark{background:#fff0a8;color:#7a4b00;padding:0 .15rem;border-radius:.2rem}.gnpg .mdt{overflow-x:auto}.gnpg h3{margin:.9rem 0 .3rem;font-size:1rem;color:#111}.gnpg h3.who{border-top:1px solid #ccd;padding-top:.7rem;color:#1f3864}.gnpg h3 small{font-weight:400;color:#555}
+/* v13.15: 경남 기준보고서 모양 (화면) — 한글이 깔린 PC는 진짜 글꼴, 없으면 비슷한 글꼴 */
+@font-face{font-family:DocBody;src:local("휴먼명조"),local("HYSMyeongJo"),url(fonts/doc-body.woff2) format("woff2");font-display:swap;unicode-range:U+1100-11FF,U+3000-33FF,U+AC00-D7A3,U+4E00-9FFF}
+@font-face{font-family:DocBody;src:url(fonts/doc-body-l.woff2) format("woff2");font-display:swap;unicode-range:U+20-FF}
+@font-face{font-family:DocHead;src:local("HY헤드라인M"),local("HYHeadLine-Medium"),url(fonts/doc-head.woff2) format("woff2");font-display:swap;unicode-range:U+1100-11FF,U+AC00-D7A3}
+@font-face{font-family:DocHead;src:url(fonts/doc-head-l.woff2) format("woff2");font-display:swap;unicode-range:U+20-FF}
+.gnpg.gv{font-family:DocBody,"Nanum Myeongjo","Pretendard Variable",serif;color:#000}
+.gnpg.gv h1,.gnpg.gv h2,.gnpg.gv .g0{font-family:DocHead,"Pretendard Variable",sans-serif;font-weight:400}.gnpg.gv .g-s,.gnpg.gv .g-n,.gnpg.gv .g-r,.gnpg.gv table,.gnpg.gv .g-tb{font-family:"맑은 고딕","Malgun Gothic","Pretendard Variable",sans-serif}
+.gnpg.gv h1{font-size:1.55rem}.gnpg.gv h1.g-h1{margin:0 0 1rem;font-size:1rem}.gnpg.gv .g-top{display:flex;align-items:flex-end;justify-content:space-between;gap:.6rem;margin-bottom:.45rem}.gnpg.gv .g-top img{width:36%;max-width:230px;height:auto;display:block}
+.gnpg.gv .g-tb{display:flex;border:1px solid #000;font-size:.68rem;line-height:1.5}.gnpg.gv .g-tb>span{display:flex;flex-direction:column;justify-content:center;padding:0 .45rem}.gnpg.gv .g-tb>span+span{border-left:1px solid #000;padding:0}.gnpg.gv .g-tb b{font-weight:400;text-align:right;padding:.05rem .45rem}.gnpg.gv .g-tb b+b{border-top:1px solid #000}
+.gnpg.gv .g-ti{display:block;background:#edf5fa;border:1px solid #000;border-right-width:2.5px;border-bottom-width:2.5px;padding:.55rem .5rem;font-size:1.35rem;line-height:1.35;text-align:center}
+.gnpg.gv h2{border-bottom:0;font-size:1.15rem;letter-spacing:.02em}.gnpg.gv h2 i{font-family:DocBody,serif;font-weight:700;background:#1f5a9c;border:1px solid #888;padding:.1rem .55rem;box-shadow:.3rem 0 0 #fff,calc(.3rem + 1.5px) 0 0 #888;margin-right:.35rem}
+.gnpg.gv p{text-align:justify}.gnpg.gv .g-r{text-align:right;margin:0}.gnpg.gv .g0{font-size:1.08rem;margin-top:.8rem;padding-left:1.35rem;text-indent:-1.35rem}.gnpg.gv .g1{padding-left:1.9rem;text-indent:-1.35rem;margin-top:.3rem}.gnpg.gv .g2{padding-left:2.6rem;text-indent:-.8rem}.gnpg.gv .g3{padding-left:3.2rem;text-indent:-.6rem}
+.gnpg.gv p{white-space:pre-wrap}.gnpg.gv .tl{display:inline-block;font-style:normal;width:1.3em;text-align:center;text-indent:0}
+.gnpg.gv .bx,.gnpg.gv .ci{display:inline-block;color:transparent;font-style:normal;text-indent:0;overflow:hidden;box-sizing:border-box;border:1px solid #000;border-right-width:2.5px;border-bottom-width:2.5px}.gnpg.gv .bx{width:.95em;height:.95em;vertical-align:-.12em;margin-right:.1em}.gnpg.gv .ci{width:.72em;height:.72em;border-radius:50%;vertical-align:-.02em;margin-right:.25em}.gnpg.gv .tx{font-style:normal}
+.gnpg.gv td,.gnpg.gv th{border:1px dotted #000}.gnpg.gv table{border:1px solid #000}.gnpg.gv th{background:#f7fcfd;font-weight:700;border-bottom-style:solid}
+.gnpg.gv .g-mh,.gnpg.gv .g-at,.gnpg.gv .g-mi{display:flex;gap:.7rem;margin:.25rem 0}.gnpg.gv .g-mh i,.gnpg.gv .g-at i,.gnpg.gv .g-mi i{font-style:normal;flex:none}.gnpg.gv .g-mh i,.gnpg.gv .g-at i{min-width:2.4rem}.gnpg.gv .g-mh span,.gnpg.gv .g-at span,.gnpg.gv .g-mi span{flex:1;min-width:0}.gnpg.gv .g-mh.last{border-bottom:2px solid #000;padding-bottom:.55rem;margin-bottom:1rem}.gnpg.gv .g-mi{gap:.35rem;padding-left:calc(var(--d)*1em)}.gnpg.gv .g-at.first,.gnpg.gv .g-mt{margin-top:1.1rem}
+.gnpg.gv .g-r{display:block;border:0;padding:0;text-align:right;text-indent:0}.gnpg.gv .g-s{color:#000}.gnpg.gv .g-tb{white-space:nowrap;flex:none}@media(max-width:560px){.gnpg.gv .g-tb{font-size:.56rem}.gnpg.gv .g-tb>span,.gnpg.gv .g-tb b{padding-left:.25rem;padding-right:.25rem}.gnpg.gv .g-tb>span+span{padding:0}.gnpg.gv .g-top{gap:.3rem}.gnpg.gv .g-top img{flex:0 1 34%;min-width:0;width:34%}.gnpg.gv .g-ti{font-size:1.15rem}}
 .ok-note{margin:.3rem 0;padding:.5rem .7rem;border-radius:.6rem;background:color-mix(in srgb,#2f9e44 12%,transparent);font-size:.82rem}
 .inbban{display:flex;width:100%;align-items:center;gap:.6rem;margin:0 0 .7rem;padding:.7rem .9rem;border-radius:.9rem;border:1px solid color-mix(in srgb,var(--sp) 35%,var(--line));background:color-mix(in srgb,var(--sp) 9%,var(--card));color:var(--ink);font:inherit;font-size:.88rem;text-align:left;cursor:pointer}.inbban span:nth-child(2){flex:1}
 
@@ -3096,14 +3113,20 @@ function inbOpen(id){const x=(DB.doc_inbox||[]).find(z=>z.id===id);if(!x)return;
  body.querySelectorAll('[data-inbdl]').forEach(b=>b.onclick=async()=>{const f=x.files[+b.dataset.inbdl];if(mode!=='sb'){toast('체험 모드에서는 원본을 보관하지 않아요');return}const{data,error}=await sb.storage.from('docinbox').createSignedUrl(f.path,120);if(error){toast('원본을 열지 못했어요');return}window.open(data.signedUrl,'_blank')});
 }
 /* 작성 기준 (한 번 정해 두면 계속) */
-const RULE_DEFAULT=`· 문서 틀: 「250205_기준보고서_서식수정_최종」 양식 (제목 HY헤드라인M, 본문 휴먼명조 15pt, Ⅰ 장 상자, ● - · 글머리)
-· 본문 글 짜임: # 제목, ## 장 제목, □ 소제목, ● 본문, - 세부, · 더 세부, * 주석, ※ 참고, 표는 | 칸 | 칸 | (기준보고서 틀에 그대로 옮겨져요)
-· 완성도: 결론부터, 근거 숫자는 표와 출처로, 추진사항마다 담당·일시·방법, 우리 부서 임무에 맞게, 한 항목 한 줄 개조식, 빈말 금지, 날짜·숫자는 원문과 다시 대조
+const RULE_DEFAULT=`· 문서 틀(글꼴·크기·간격): 「250205_기준보고서_서식수정_최종」. 앱이 문서 종류에 맞는 쪽을 자동으로 쓴다
+  - 1장 보고서: 1쪽 보고 틀(슬로건, 날짜·과장·담당 표, 하늘색 제목 상자, □ 소제목 HY헤드라인M 16pt, ❍ 본문 휴먼명조 15pt). Ⅰ 장 상자를 쓰지 않는다
+  - 계획 문서·세부 계획서: 기획보고서 틀(제목 25pt, 위아래 이중선 요약 상자, Ⅰ 장 상자, □ ● - ·)
+  - 알림 문서(일선 소방서 시행문): 공문 갑지(수신 → (경유) → 제목 → 본문 1. 가. 1) 가) → 붙임 → 끝.)
+· 본문 글 짜임: # 제목, > 요약, ## 장 제목, □ 소제목, ● 본문, - 세부, · 더 세부, * 주석(본문에 인용한 통계·제도), ※ 참고(본문에 없는 설명), 표는 | 칸 | 칸 |
+· 담당자 줄: 제목 위에 >> 날짜  ○○과장 ○○○ ☎0000 과 >> ○○담당 ○○○ ☎0000. 모르면 줄을 쓰지 않는다(앱이 채운다)
+· 완성도: 결론부터, 근거 숫자는 표와 출처로, 추진사항마다 담당·일시·방법, 우리 부서 임무에 맞게, 한 항목 한 줄 개조식(~함, ~임, ~ 추진), 빈말 금지
+· 표기: 관련 문서는 부서-번호(2026. 12. 14.)호 「제목」, 날짜는 2026. 12. 14.(월), 금액은 금66,000원(금육만육천원), 쌍점은 앞말에 붙인다(일시: ), 기간은 ∼
+· 결재 전 확인: 날짜와 요일, 표의 합계, 제목과 본문의 달·분기·수량, 본문에서 말한 붙임과 붙임 번호, 끝. 표시
 · 참고 서식: 「명품보고서_각종서식모음」, 「문서작성 시 불필요한 시간을 줄이는 서식모음」
 · 파일 이름: YYMMDD 제목 V1 (예: 261219 제목 V1), 고칠 때마다 V2, V3
 · 문서 제작은 공문 조건에 맞춰 필요한 것만: 제출·회신 서식이 요구되면 그 서식만, 계획 수립이 요구되면 계획 문서만, 실적·결과 보고가 요구되면 보고 문서만, 알림·공지 전파가 요구되면 알림 문서만 만든다. 조건이 없으면 문서를 만들지 않고 할 일·일정만 정리한다. 여러 종류를 기본값으로 한꺼번에 만들지 않는다
 · 회신·제출 서식: 받은 양식 그대로 채우고, 모르는 칸은 [  ]로 비워 두기
-· 시각 자료: 픽토그램·인포그래픽·플로차트·간트차트·조직도를 기본으로 쓰고, 내용에 더 맞으면 히트맵·추이 그래프·매트릭스·벤다이어그램·로드맵·타임라인·배치도·아이소메트릭·실사 이미지도 알아서 골라 적극적으로 넣는다. 절차는 플로차트, 시간대·요일별 건수는 히트맵, 여러 해 계획은 로드맵. 1장 보고서와 공문 본문은 글을 지키고 그림은 붙임 쪽에, 숫자는 자료에 있는 것만
+· 시각 자료: 픽토그램·인포그래픽·플로차트·간트차트·조직도를 기본으로 쓰고, 내용에 더 맞으면 히트맵·추이 그래프·매트릭스·벤다이어그램·로드맵·타임라인·배치도·아이소메트릭·실사 이미지도 알아서 골라 적극적으로 넣는다. 절차는 플로차트, 시간대·요일별 건수는 히트맵, 여러 해 계획은 로드맵. 1장 보고서는 글을 지키고 그림은 붙임 쪽에, 공문 갑지에는 그림을 넣지 않는다. 숫자는 자료에 있는 것만
 · 애매한 것만 물어보고, 나머지는 이 기준대로 쓰기`;
 const RULE_CO=`· 문서 틀: 회사 보고서 형식 (제목 → 요약 → Ⅰ·Ⅱ 장 → □ 소제목 → ● 본문)
 · 본문 글 짜임: # 제목, ## 장 제목, □ 소제목, ● 본문, - 세부, · 더 세부, * 주석, ※ 참고, 표는 | 칸 | 칸 |
@@ -3116,22 +3139,26 @@ const RULE_CO=`· 문서 틀: 회사 보고서 형식 (제목 → 요약 → Ⅰ
 · 애매한 것만 물어보고, 나머지는 이 기준대로 쓰기`;
 const ruleBase=()=>isGov()?RULE_DEFAULT:RULE_CO;
 const writeRule=()=>prefs().writeRule||ruleBase();
-function ruleEdit(){openDlg(`<h2>작성 기준</h2><p class="small muted" style="margin-top:0">초안을 쓸 때마다 이 기준을 먼저 봐요. 줄마다 하나씩 적으면 돼요.</p><label class="f"><textarea name="r" rows="11">${esc(writeRule())}</textarea></label><div class="row"><button type="button" class="btn ghost sm" id="ruleReset">처음 기준으로</button><span class="spacer"></span><button class="btn sm" value="cancel">취소</button><button class="btn pri sm" value="ok">저장</button></div>`,async k=>{if(k!=='ok')return;await setPref('writeRule',body.querySelector('[name=r]').value.trim()||ruleBase());toast('작성 기준을 저장했어요')});
+function ruleEdit(){openDlg(`<h2>작성 기준</h2><p class="small muted" style="margin-top:0">초안을 쓸 때마다 이 기준을 먼저 봐요. 줄마다 하나씩 적으면 돼요.</p><label class="f"><textarea name="r" rows="11">${esc(writeRule())}</textarea></label>${isGov()?`<label class="f">보고서 머리 첫째 줄 (과장)<input name="h1" value="${esc(prefs().docHead1||'')}" placeholder="예: 119종합상황실장 ○○○ ☎0000"></label><label class="f">보고서 머리 둘째 줄 (담당)<input name="h2" value="${esc(prefs().docHead2||'')}" placeholder="예: 상황관리담당 소방장 ○○○ ☎0000"></label><p class="small muted" style="margin:-.2rem 0 .6rem">한 번 적어 두면 보고서마다 오른쪽 위 표에 들어가요.</p>`:''}<div class="row"><button type="button" class="btn ghost sm" id="ruleReset">처음 기준으로</button><span class="spacer"></span><button class="btn sm" value="cancel">취소</button><button class="btn pri sm" value="ok">저장</button></div>`,async k=>{if(k==='del')return;const v=body.querySelector('[name=r]').value.trim(),h1=body.querySelector('[name=h1]'),h2=body.querySelector('[name=h2]');await setPref('writeRule',v===ruleBase()?'':v);if(h1){await setPref('docHead1',h1.value.trim());await setPref('docHead2',h2.value.trim())}toast('작성 기준을 저장했어요')});
  body.querySelector('#ruleReset').onclick=()=>{body.querySelector('[name=r]').value=ruleBase()}}
 /* 문서함: Claude가 만든 문서를 공문별로 묶고 종류별로 */
 /* v12.5: 문서함 글을 경남 기준보고서 양식 한글 파일로 (회신·제출 서식은 받은 양식을 써야 해서 제외) */
 const gnOK=d=>!d._meeting&&!['회신 서식','제출 서식','회의실 자료'].includes(d.kind)&&!!String(d.content||'').trim();
+/* v13.15: 문서 종류마다 양식의 맞는 틀 — 한 장 보고(슬로건·담당 표·하늘색 제목) / 기획보고서(Ⅰ 장 상자) / 공문 갑지(수신·제목·붙임·끝.) */
+const docHead=()=>({l1:prefs().docHead1||'',l2:prefs().docHead2||''});
+const gnOpt=(d,t)=>{const g=isGov();return{gov:g,mode:window.GN?(g?GN.modeOf(t??d.content,d.kind):'plan'):'plan',date:d.created_at,...(g?docHead():{}),base:new URL('vendor/',location.href).href}};
+const isMemoDoc=(d,t)=>!!window.GN&&isGov()&&GN.isMemo(t??d.content);
 const gnLoad=()=>window.GN?Promise.resolve():loadScript(new URL('vendor/gn-report.js',location.href).href);
 /* v13.13: 문서 글을 읽어 도식·그래프·장면 사진을 자동으로 넣기 (회신·제출 서식은 받은 양식 그대로 둔다) */
-const vizCan=d=>!/서식|만든 자료/.test(d.kind||'')&&!!String(d.content||'').trim(),vizOn=d=>vizCan(d)&&prefs().docViz!==false;
+const vizCan=d=>!isMemoDoc(d)&&!/서식|만든 자료/.test(d.kind||'')&&!!String(d.content||'').trim(),vizOn=d=>vizCan(d)&&prefs().docViz!==false;
 const vizTail=d=>/^(1장 보고서|알림 문서)$/.test(d.kind||'');/* 한 장짜리는 본문을 한 장으로 두고 그림은 다음 쪽에 */
 const vizLoad=()=>window.DV?Promise.resolve():loadScript(new URL('vendor/doc-viz.js',location.href).href);
 const vizPlan=(d,html,w)=>{if(!vizOn(d)||!window.DV)return[];try{return DV.plan(html,{w})}catch(e){console.error(e);return[]}};
-const gnFigs=async(d,text)=>{if(!vizOn(d))return[];try{await vizLoad();return await DV.files(vizPlan(d,keepTxt(GN.html(text,d.title))))}catch(e){console.error(e);toast('그림을 넣지 못해 글만 담았어요');return[]}};
+const gnFigs=async(d,text)=>{if(!vizOn(d))return[];try{await vizLoad();return await DV.files(vizPlan(d,keepTxt(GN.html(text,d.title,gnOpt(d,text)))))}catch(e){console.error(e);toast('그림을 넣지 못해 글만 담았어요');return[]}};
 const gnName=d=>{let t=String(d.title||'문서').replace(/\.hwpx?$/i,'').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim();if(!/^\d{6}\s/.test(t))t=ymd(new Date(d.created_at||Date.now())).slice(2).replace(/-/g,'')+' '+t;if(!/\sV\d+$/i.test(t))t+=` V${d.version||1}`;return t+'.hwpx'};
-async function gnDown(d,text){try{toast('기준보고서 양식으로 만들고 있어요');await gnLoad();const b=await GN.make(text??d.content,d.title,unzip,new URL('vendor/',location.href).href,await gnFigs(d,text??d.content),vizTail(d));const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=gnName(d);document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('기준보고서 양식 한글 파일을 받았어요')}catch(e){console.error(e);toast('한글 파일을 만들지 못했어요: '+(e.message||e))}}
+async function gnDown(d,text){try{toast('기준보고서 양식으로 만들고 있어요');await gnLoad();const b=await GN.make(text??d.content,d.title,unzip,new URL('vendor/',location.href).href,await gnFigs({...d,content:text??d.content},text??d.content),vizTail(d),gnOpt(d,text));const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=gnName(d);document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('기준보고서 양식 한글 파일을 받았어요')}catch(e){console.error(e);toast('한글 파일을 만들지 못했어요: '+(e.message||e))}}
 async function gnView(d,text){try{await gnLoad();await vizLoad().catch(()=>{})}catch(e){toast('미리 보기를 열지 못했어요');return}
- const w=document.createElement('dialog');w.className='pvdlg';w.innerHTML=`<div class="pv-h"><b>${esc(gnName(d))}</b><button type="button" class="btn pri sm" data-pv="dl">한글 파일 받기</button><button type="button" class="btn sm" data-pv="x">닫기</button></div><div class="pv-b"><div class="gnpg">${paperHTML(d,text??d.content)}</div></div><p class="small muted pv-f">내용과 순서를 보는 화면이에요. 글꼴·쪽 나눔은 한글 파일에서 확인해 주세요.</p>`;
+ const w=document.createElement('dialog');w.className='pvdlg';w.innerHTML=`<div class="pv-h"><b>${esc(gnName(d))}</b><button type="button" class="btn pri sm" data-pv="dl">한글 파일 받기</button><button type="button" class="btn sm" data-pv="x">닫기</button></div><div class="pv-b"><div class="gnpg${isGov()?' gv':''}">${paperHTML(d,text??d.content)}</div></div><p class="small muted pv-f">내용과 순서를 보는 화면이에요. 글꼴·쪽 나눔은 한글 파일에서 확인해 주세요.</p>`;
  document.body.appendChild(w);const end=()=>{w.close();w.remove()};w.querySelector('[data-pv=x]').onclick=end;w.querySelector('[data-pv=dl]').onclick=()=>gnDown(d,text);w.addEventListener('cancel',e=>{e.preventDefault();end()});w.showModal();window.DV?.hydrate(w)}
 async function gnIsStd(d){try{const e=(await unzip(b64bytes(d.file_b64).buffer)).find(x=>/header\.xml$/.test(x.path));const t=new TextDecoder().decode(await e.get());return/HY헤드라인M/.test(t)&&/휴먼명조/.test(t)}catch(e){return false}}
 /* v12.6: 문서 종류마다 정해진 짜임으로 하나씩 만들기 */
@@ -3143,6 +3170,34 @@ const KIND_SPEC={
  '알림 문서':'직원·일선 부서에 돌리는 1장 안내문. 장: Ⅰ 알리는 내용 / Ⅱ 부서(개인)별 해야 할 일 / Ⅲ 제출 기한과 방법 / Ⅳ 문의처. 바로 행동할 수 있게 짧은 문장으로.',
  '제출 서식':'공문에 붙은 서식의 칸 이름과 순서를 그대로 옮기고, 아는 값만 채운다. 모르는 칸과 아직 없는 실적은 [  ].',
  '회신 서식':'공문에 붙은 회신 양식의 칸 이름과 순서를 그대로 옮기고, 아는 값만 채운다. 모르는 칸은 [  ].'};
+/* v13.15: 공무원 계정은 지훈의 공문서 작성 기준(기준보고서 틀, 온나라 공개 문서에서 정리한 갑지·맺음말)으로 */
+const KIND_GOV={
+ '계획 문서':`기본 계획(2~4쪽), 기획보고서 틀. 장 순서: Ⅰ 추진 배경 / Ⅱ 관련 근거 / Ⅲ 추진 개요(기간·대상·방법·예산과목) / Ⅳ 세부 추진내용(바뀐 것은 | 구분 | 현행 | 변경 | 표를 먼저) / Ⅴ 기대 효과 / Ⅵ 향후 계획·행정사항. 해당 없는 장은 뺀다. 맨 위 요약 상자 1~2줄(> 로 시작, 목적을 "~하고자 함"으로). 세부내용은 ● (핵심어) 뒤에 설명.`,
+ '1장 보고서':`윗사람이 1분 안에 보는 A4 한 장(제목 아래 22줄 이내). Ⅰ·Ⅱ 장 제목(##)과 요약(>)을 쓰지 않는다. □ 소제목 3~4개 아래 ● 본문, - 세부로 쓴다. 순서: □ 보고 개요(목적·근거) / □ 현황 및 문제점 / □ 추진 계획 / □ 향후 계획 또는 건의사항. 표는 1개까지, 날짜·숫자·마감 중심.`,
+ '세부 계획서':`담당자가 그대로 실행하는 문서, 기획보고서 틀. 장: Ⅰ 추진 일정(날짜별 표) / Ⅱ 담당별 임무(표) / Ⅲ 세부 추진방법(상황별 조치 순서) / Ⅳ 점검표 / Ⅴ 행정사항(결과 제출). 예외와 단서는 ※, 용어 설명은 *. 모르는 칸은 [  ].`,
+ '알림 문서':`일선 소방서에 보내는 시행문 갑지. #·##·□ 기호와 요약(>), 도식용 표를 쓰지 않고 아래 모양 그대로 쓴다. 표는 부서별 할 일이나 일정에 꼭 필요할 때 1개만.
+수신: 수신자 참조
+(경유)
+제목: (시기·사유 + 대상 + 알림)
+1. 관련: ○○과-0000(2026. 12. 1.)호 「문서 제목」
+2. (목적 한 문장)을 다음과 같이 알려드리니, 각 소방서에서는 업무에 참고(또는 기한 내 제출)하여 주시기 바랍니다.
+  가. 일시: 
+  나. 대상: 
+  다. 행정사항: 
+    1) (소방서에서 할 일, 제출 기한은 2026. 12. 14.(월)까지로)
+붙임  1. ○○○ 계획 1부.
+      2. ○○○ 양식 1부.  끝.
+수신자  [  ]`};
+const GOV_DOC=`[공문서 작성 기준]
+- 공문 갑지 항목 번호: 1. → 가. → 1) → 가). 관련 근거가 둘 이상이면 1. 관련근거 아래 가. 나.로 나눈다. 문서번호를 모르면 ○○과-0000(0000. 0. 0.)호로 둔다.
+- 유형별 맺음말: 알림 "붙임과 같이 알려드립니다" / 안내 "안내하여 주시기 바랍니다" / 제출 요청 "○○까지 제출하여 주시기 바랍니다" / 협조 "협조하여 주시기 바랍니다" / 결과·실적 제출 "붙임과 같이 제출합니다" / 결과보고 "다음과 같이 보고합니다" / 지출·공고 건의 "다음과 같이 ~하고자 합니다".
+- 내부결재는 수신을 내부결재로 쓰고 발신명의와 수신자를 적지 않는다.
+- 붙임이 하나면 "붙임  ○○ 계획 1부.  끝.", 둘 이상이면 번호를 매기고 마지막에만 끝.을 쓴다. 붙임이 없으면 본문 마지막에 끝.을 쓴다.
+- 표기: 날짜 2026. 12. 14.(월), 금액 금66,000원(금육만육천원), 쌍점은 앞말에 붙이고(일시: ), 기간은 ∼. 보고서는 명사형·"~함"으로, 갑지는 "~합니다"로 끝맺는다.
+- 결재 전 확인: 날짜와 요일, 표의 합계, 제목과 본문의 달·분기·수량, 본문에서 말한 붙임과 번호, 끝. 표시가 맞는지 대조한다.
+- 담당자 이름·전화는 모르면 쓰지 않는다. 다른 문서의 직원 이름·연락처를 옮기지 않는다.
+`;
+const kindSpec=k=>(isGov()&&KIND_GOV[k])||KIND_SPEC[k]||'';
 const QUALITY=`[완성도 기준]
 - 결론부터: 읽는 사람이 결정하거나 행동할 내용을 맨 앞에 둔다.
 - 근거 있는 숫자: 공문·붙임의 통계와 현황을 찾아 표로 정리하고 출처와 기간을 * 주석으로 단다. 합계·증감은 직접 계산해 맞는지 확인한다.
@@ -3154,7 +3209,7 @@ const QUALITY=`[완성도 기준]
 - 내용에 맞는 그림 고르기(표 모양대로 앱이 그린다): 시간대·요일별 건수는 | 구분 | 월 | 화 | … | 또는 | 시간대 | 건수 | 표(히트맵), 연도·분기별 실적은 첫 칸이 2024년처럼 연도인 표(추이 그래프), 월 단위 일정은 기간 칸을 1월~3월로 쓴 표(간트차트), 여러 해·단계별 계획은 첫 칸이 2027년·1단계인 표(로드맵), 위험도는 | 항목 | 발생 가능성 | 영향도 | 표에 상·중·하(매트릭스), 두 기관·업무 비교는 | 가 기관 | 공통 | 나 기관 | 표(벤다이어그램), 현장 배치는 | 위치 | 배치 | 표에 정면·후면·좌측·우측·중앙(배치도). 내용에 해당할 때만 쓰고 억지로 만들지 않는다.
 - 다 쓴 뒤 날짜·요일·숫자·문서번호를 원문과 다시 대조하고, 겹치는 내용과 자동 처리 과정 이야기는 뺀다.`;
 const kindsCmd=(ks,again)=>`${again?'이미 있는 문서는 그대로 두고, ':''}아래 문서를 종류마다 따로 1건씩 만들어 문서함(doc_files)에 넣어 줘. kind 값은 종류 이름 그대로 쓴다: ${ks.join(', ')}`;
-const kindsSpec=ks=>termText(`[문서 종류별 짜임]\n${ks.map(k=>`- ${k}: ${KIND_SPEC[k]||''}`).join('\n')}\n[글 쓰는 법]\n# 제목, > 요약, ## 장 제목, □ 소제목, ● 본문, - 세부, · 더 세부, * 주석, ※ 참고, 표는 | 칸 | 칸 |. 공문에 없는 사실·숫자는 지어내지 말고 [  ]로 비운다.\n${QUALITY}`)+(isGov()?'':'\n- 일반 회사 문서다. 공무원식 표현(시행, 기관, 행정사항 등)을 쓰지 않고 회사 실무에서 쓰는 말로 쓴다.');
+const kindsSpec=ks=>termText(`[문서 종류별 짜임]\n${ks.map(k=>`- ${k}: ${kindSpec(k)}`).join('\n')}\n[글 쓰는 법]\n# 제목, > 요약, ## 장 제목, □ 소제목, ● 본문, - 세부, · 더 세부, * 주석, ※ 참고, 표는 | 칸 | 칸 |. 공문에 없는 사실·숫자는 지어내지 말고 [  ]로 비운다.\n${isGov()?GOV_DOC:''}${QUALITY}`)+(isGov()?'':'\n- 일반 회사 문서다. 공무원식 표현(시행, 기관, 행정사항 등)을 쓰지 않고 회사 실무에서 쓰는 말로 쓴다.');
 const stripCmd=t=>String(t||'').replace(/^\[사용자 요청·명령\][\s\S]*?(?=\n\[파일: |$)/,'').trim();
 /* 이미 있는 공문에 빠진 문서를 만들어 달라고 맡기기 */
 async function docMake(id,ks,quiet){
@@ -3186,7 +3241,7 @@ function allDocFiles(){return [...(DB.doc_files||[]).filter(x=>!x.deleted_at),..
 const KIC={'계획 문서':['계획','#1f5fa8'],'1장 보고서':['1장','#7a3fb0'],'세부 계획서':['세부','#0f7a5c'],'알림 문서':['알림','#b4540f'],'회신 서식':['회신','#a5304e'],'제출 서식':['제출','#a5304e'],'회의실 자료':['회의','#4a5568'],'기타':['기타','#666']};
 const kIcon=k=>{const[t,c]=KIC[k]||KIC['기타'];return`<span class="kic" style="background:${c}">${t}</span>`};
 const blanks=t=>(String(t||'').match(/\[\s+\]/g)||[]).length;
-function docRowHTML(d){const n=gnOK(d)||/서식/.test(d.kind)?blanks(d.content):0;const inner=`${kIcon(d.kind)}<span class="df-m"><b>${esc(d.title)}</b><small>${esc(d.kind)} · ${fmtDate((d.created_at||'').slice(0,10)||today())}${(d.version||1)>1?` · V${d.version}`:''}${n?` · <em>채울 칸 ${n}개</em>`:''}</small></span>`;
+function docRowHTML(d){const n=gnOK(d)||/서식/.test(d.kind)?blanks(d.content):0;const inner=`${kIcon(d.kind)}<span class="df-m"><b>${esc(d.title)}</b><small>${esc(d.kind)} · ${fmtDate(d.created_at?ymd(new Date(d.created_at)):today())}${(d.version||1)>1?` · V${d.version}`:''}${n?` · <em>채울 칸 ${n}개</em>`:''}</small></span>`;
  return DOC_PICK?`<div class="dfile pick"><input class="pickchk" type="checkbox" data-docpick="${d.id}" ${DOC_SEL.has(d.id)?'checked':''} aria-label="선택"><button class="open" data-act="docOpen" data-id="${d.id}">${inner}</button></div>`:`<button class="dfile" data-act="docOpen" data-id="${d.id}">${inner}<span class="df-go">›</span></button>`}
 function vDocs(){
  const every=allDocFiles(),L2=every.filter(x=>DOCK==='all'||x.kind===DOCK),inb=Object.fromEntries((DB.doc_inbox||[]).map(x=>[x.id,x])),cnt=k=>k==='all'?every.length:every.filter(x=>x.kind===k).length;
@@ -3206,14 +3261,14 @@ const mdHTML=t=>{let o='',tb=0;const inl=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>
   if(tb){o+='</table></div>';tb=0}if(!s||/^-{3,}$/.test(s))continue;let m;
   if(m=s.match(/^#{1,2}\s+(.+)/))o+=`<h2>${inl(m[1])}</h2>`;else if(m=s.match(/^#{3,}\s+(.+)/))o+=`<h3>${inl(m[1])}</h3>`;else if(m=s.match(/^\[([^\]\[]{2,40})\]\s*(.*)$/))o+=`<h3 class="who">${inl(m[1])}${m[2]?` <small>${inl(m[2])}</small>`:''}</h3>`;else if(m=s.match(/^>\s*(.*)/))o+=`<p class="bq">${inl(m[1])}</p>`;else if(m=s.match(/^[-*•]\s+(.+)/))o+=`<p class="li" style="margin-left:${Math.min(3,(ln.length-ln.trimStart().length)/2)*.8}rem">• ${inl(m[1])}</p>`;else o+=`<p>${inl(s)}</p>`}
  return o+(tb?'</table></div>':'')};
-const paperBase=(d,t)=>(gnOK({...d,content:t})&&window.GN?keepTxt(GN.html(t,d.title)).replace(/<table>/g,'<div class="mdt"><table>').replace(/<\/table>/g,'</table></div>'):`<h1>${esc(d.title)}</h1>`+mdHTML(t)).replace(/\[\s+\]/g,'<mark>[　]</mark>');
+const paperBase=(d,t)=>(gnOK({...d,content:t})&&window.GN?keepTxt(GN.html(t,d.title,gnOpt(d,t))).replace(/<table>/g,'<div class="mdt"><table>').replace(/<\/table>/g,'</table></div>'):`<h1>${esc(d.title)}</h1>`+mdHTML(t)).replace(/\[\s+\]/g,'<mark>[　]</mark>');
 const paperHTML=(d,t)=>{const h=paperBase(d,t),F=vizPlan({...d,content:t},h,innerWidth<560?360:640);return F.length?DV.screen(h,F):h};
 /* v12.8: 완성 문서 공유 — 카카오톡·다른 앱으로 보내기, PDF·한글 파일 받기 */
 const saveFile=f=>{const u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=f.name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),8000)};
 const fBase=d=>gnName(d).replace(/\.hwpx$/,'');
 async function docPDF(d,txt,onPg){if(gnOK({...d,content:txt}))await gnLoad();if(!window.html2canvas)await loadScript(new URL('vendor/html2canvas-pro.min.js',location.href).href);if(!window.DocPDF)await loadScript(new URL('vendor/doc-pdf.js',location.href).href);
- const g=gnOK({...d,content:txt}),html0=(g?keepTxt(GN.html(txt,d.title)):`<h1>${esc(d.title)}</h1>`+mdHTML(txt));let html=html0;if(vizOn({...d,content:txt}))try{await vizLoad();html=await DV.print(html0,vizPlan({...d,content:txt},html0),vizTail(d))}catch(e){console.error(e);html=html0}return new File([await DocPDF.make(html,new URL('fonts/PretendardVariable.woff2',location.href).href,!g,onPg)],fBase(d)+'.pdf',{type:'application/pdf'})}
-async function docHWPX(d,txt){if(gnOK({...d,content:txt})){await gnLoad();return new File([await GN.make(txt,d.title,unzip,new URL('vendor/',location.href).href,await gnFigs({...d,content:txt},txt),vizTail(d))],gnName(d),{type:'application/hwp+zip'})}
+ const g=gnOK({...d,content:txt}),html0=(g?keepTxt(GN.html(txt,d.title,gnOpt(d,txt))):`<h1>${esc(d.title)}</h1>`+mdHTML(txt));let html=html0;if(vizOn({...d,content:txt}))try{await vizLoad();html=await DV.print(html0,vizPlan({...d,content:txt},html0),vizTail(d))}catch(e){console.error(e);html=html0}return new File([await DocPDF.make(html,new URL('fonts/PretendardVariable.woff2',location.href).href,!g,onPg,g&&isGov()?new URL('fonts/',location.href).href:'')],fBase(d)+'.pdf',{type:'application/pdf'})}
+async function docHWPX(d,txt){if(gnOK({...d,content:txt})){await gnLoad();return new File([await GN.make(txt,d.title,unzip,new URL('vendor/',location.href).href,await gnFigs({...d,content:txt},txt),vizTail(d),gnOpt(d,txt))],gnName(d),{type:'application/hwp+zip'})}
  if(d.file_b64)return new File([b64bytes(d.file_b64)],d.file_name||fBase(d)+'.hwpx',{type:'application/hwp+zip'});return null}
 function docShare(d,txt){
  const w=document.createElement('dialog');w.className='dupdlg shdlg';const hw=gnOK({...d,content:txt})||!!d.file_b64,F={};
@@ -3241,8 +3296,8 @@ async function docOpen(id){const d=allDocFiles().find(x=>x.id===id);if(!d)return
  openDlg('<div id="dvBox"></div>',async()=>false);dlg.classList.add('docfull');
  const box=body.querySelector('#dvBox');
  const draw=()=>{const n=d._meeting||d.kind==='회의실 자료'?0:blanks(txt);
-  box.innerHTML=`<div class="dv-h"><button type="button" class="ib" data-dv="x" aria-label="닫기">✕</button><div class="dv-t"><b>${esc(d.title)}</b><small>${esc(d.kind)} · ${fmtDate((d.created_at||'').slice(0,10)||today())}${n?` · <em>채울 칸 ${n}개</em>`:''}</small></div>${!edit&&vizCan({...d,content:txt})?`<button type="button" class="btn sm" data-dv="viz" aria-pressed="${vizOn({...d,content:txt})}">🖼 ${vizOn({...d,content:txt})?'그림 빼기':'그림 넣기'}</button>`:''}</div>
-  <div class="dv-b">${edit?`<textarea id="dvTxt" aria-label="문서 글">${esc(txt)}</textarea>`:`<div class="gnpg">${txt.trim()?paperHTML(d,txt):'<p>아직 내용이 없어요.</p>'}</div>`}</div>
+  box.innerHTML=`<div class="dv-h"><button type="button" class="ib" data-dv="x" aria-label="닫기">✕</button><div class="dv-t"><b>${esc(d.title)}</b><small>${esc(d.kind)} · ${fmtDate(d.created_at?ymd(new Date(d.created_at)):today())}${n?` · <em>채울 칸 ${n}개</em>`:''}</small></div>${!edit&&vizCan({...d,content:txt})?`<button type="button" class="btn sm" data-dv="viz" aria-pressed="${vizOn({...d,content:txt})}">🖼 ${vizOn({...d,content:txt})?'그림 빼기':'그림 넣기'}</button>`:''}</div>
+  <div class="dv-b">${edit?`<textarea id="dvTxt" aria-label="문서 글">${esc(txt)}</textarea>`:`<div class="gnpg${isGov()?' gv':''}">${txt.trim()?paperHTML(d,txt):'<p>아직 내용이 없어요.</p>'}</div>`}</div>
   <div class="dv-f">${edit?`<button type="button" class="btn" data-dv="cancel">취소</button><button type="button" class="btn pri" data-dv="save">저장하고 보기</button>`
    :`${d._meeting?'<button type="button" class="btn pri" data-dv="room">회의방에서 보기</button>':ok?'<button type="button" class="btn pri" data-dv="dl">한글 받기</button>':hasF?`<button type="button" class="btn pri" data-dv="orig">${/\.pptx$/i.test(d.file_name||'')?'발표 자료 받기':/\.xlsx$/i.test(d.file_name||'')?'엑셀 받기':'한글 받기'}</button>`:'<button type="button" class="btn pri" data-dv="cp">글 복사</button>'}
    <button type="button" class="btn" data-dv="share">공유</button>${d._meeting?'':'<button type="button" class="btn" data-dv="edit">고치기</button>'}<button type="button" class="btn" data-dv="more" aria-expanded="false" aria-label="더보기">⋯</button>
@@ -3668,7 +3723,7 @@ function mtDocDlg(title,content){
 }
 function mtDocsHTML(){
  const ds=mtDocs();
- return ds.map(d=>`<button class="dfile" data-act="docOpen" data-id="${d.id}"><span class="tag">회의실 자료</span><span class="df-t">${esc(d.title)}</span><small>${fmtDate((d.created_at||'').slice(0,10)||today())}</small></button>`).join('')||'<p class="small muted" style="margin:.5rem 0 0">아직 저장된 회의실 자료가 없어요.</p>';
+ return ds.map(d=>`<button class="dfile" data-act="docOpen" data-id="${d.id}"><span class="tag">회의실 자료</span><span class="df-t">${esc(d.title)}</span><small>${fmtDate(d.created_at?ymd(new Date(d.created_at)):today())}</small></button>`).join('')||'<p class="small muted" style="margin:.5rem 0 0">아직 저장된 회의실 자료가 없어요.</p>';
 }
 function vMeeting(){
  const simple=!!(prefs().dad||prefs().solo),tab=S.mtTab||'meet';
@@ -4107,7 +4162,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.14.0',CACHE_VER='lotto-planner-13-14-0';
+const APP_VER='13.15.0',CACHE_VER='lotto-planner-13-15-0';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -5127,7 +5182,7 @@ function habitLogDlg(lid){const l=DB.habit_logs.find(x=>x.id===lid);if(!l)return
  <label class="f">몇 분<input name="minutes" type="number" inputmode="numeric" min="0" max="600" value="${l.minutes||''}" placeholder="예: 60"></label>
  <div class="chips" style="margin:-.2rem 0 .6rem">${[20,30,40,60,90].map(m=>`<button type="button" class="chip" data-hm="${m}">${m}분</button>`).join('')}</div>
  <label class="f">메모 (선택)<input name="memo" value="${esc(l.memo||'')}" placeholder="예: 스쿼트 5세트, 컨디션 좋음"></label>
- <div class="row"><button class="btn ghost sm" value="cancel">체크만 하기</button><span class="spacer"></span><button class="btn pri sm" value="ok">기록 저장</button></div>`,async k=>{if(k!=='ok')return;const f=new FormData(body);await upsert('habit_logs',{...l,kind:String(f.get('kind')).trim()||null,minutes:+f.get('minutes')||null,memo:String(f.get('memo')).trim()||null});toast('운동 기록을 저장했어요')});
+ <div class="row"><button class="btn ghost sm" value="cancel">체크만 하기</button><span class="spacer"></span><button class="btn pri sm" value="ok">기록 저장</button></div>`,async k=>{if(k==='del')return;const f=new FormData(body);await upsert('habit_logs',{...l,kind:String(f.get('kind')).trim()||null,minutes:+f.get('minutes')||null,memo:String(f.get('memo')).trim()||null});toast('운동 기록을 저장했어요')});
  body.querySelectorAll('[data-hm]').forEach(b=>b.onclick=()=>{body.querySelector('[name=minutes]').value=b.dataset.hm})}
 function habitLogCard(){const t=today(),ws=ymd(weekStartOf(new Date())),ms=t.slice(0,8)+'01';const L2=DB.habit_logs.filter(x=>x.date<=t).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
  const sum=f=>L2.filter(f).reduce((n,x)=>n+(x.minutes||0),0),wm=sum(x=>x.date>=ws),mm=sum(x=>x.date>=ms),hn=id=>(DB.habits.find(h=>h.id===id)||{}).name||'';
