@@ -3103,6 +3103,7 @@ const RULE_DEFAULT=`· 문서 틀: 「250205_기준보고서_서식수정_최종
 · 파일 이름: YYMMDD 제목 V1 (예: 261219 제목 V1), 고칠 때마다 V2, V3
 · 문서 제작은 공문 조건에 맞춰 필요한 것만: 제출·회신 서식이 요구되면 그 서식만, 계획 수립이 요구되면 계획 문서만, 실적·결과 보고가 요구되면 보고 문서만, 알림·공지 전파가 요구되면 알림 문서만 만든다. 조건이 없으면 문서를 만들지 않고 할 일·일정만 정리한다. 여러 종류를 기본값으로 한꺼번에 만들지 않는다
 · 회신·제출 서식: 받은 양식 그대로 채우고, 모르는 칸은 [  ]로 비워 두기
+· 시각 자료: 픽토그램·인포그래픽·플로차트·간트차트·조직도를 기본으로 쓰고, 내용에 더 맞으면 히트맵·추이 그래프·매트릭스·벤다이어그램·로드맵·타임라인·배치도·아이소메트릭·실사 이미지도 알아서 골라 적극적으로 넣는다. 절차는 플로차트, 시간대·요일별 건수는 히트맵, 여러 해 계획은 로드맵. 1장 보고서와 공문 본문은 글을 지키고 그림은 붙임 쪽에, 숫자는 자료에 있는 것만
 · 애매한 것만 물어보고, 나머지는 이 기준대로 쓰기`;
 const RULE_CO=`· 문서 틀: 회사 보고서 형식 (제목 → 요약 → Ⅰ·Ⅱ 장 → □ 소제목 → ● 본문)
 · 본문 글 짜임: # 제목, ## 장 제목, □ 소제목, ● 본문, - 세부, · 더 세부, * 주석, ※ 참고, 표는 | 칸 | 칸 |
@@ -3111,6 +3112,7 @@ const RULE_CO=`· 문서 틀: 회사 보고서 형식 (제목 → 요약 → Ⅰ
 · 파일 이름: YYMMDD 제목 V1 (예: 261219 제목 V1), 고칠 때마다 V2, V3
 · 받은 자료가 요구하는 문서만 만들고, 요구가 없으면 할 일·일정만 정리한다
 · 회신·제출 서식: 받은 양식 그대로 채우고, 모르는 칸은 [  ]로 비워 두기
+· 시각 자료: 픽토그램·인포그래픽·플로차트·간트차트·조직도를 기본으로 쓰고, 내용에 더 맞으면 히트맵·추이 그래프·매트릭스·벤다이어그램·로드맵·타임라인·배치도·아이소메트릭·실사 이미지도 알아서 골라 적극적으로 넣는다. 절차는 플로차트, 시간대·요일별 건수는 히트맵, 여러 해 계획은 로드맵. 한 장짜리 보고서는 글을 지키고 그림은 붙임 쪽에, 숫자는 자료에 있는 것만
 · 애매한 것만 물어보고, 나머지는 이 기준대로 쓰기`;
 const ruleBase=()=>isGov()?RULE_DEFAULT:RULE_CO;
 const writeRule=()=>prefs().writeRule||ruleBase();
@@ -3149,6 +3151,7 @@ const QUALITY=`[완성도 기준]
 - 개조식: 한 항목은 한 줄(40자 안팎), 명사형으로 끝맺고 같은 층의 항목끼리 형식을 맞춘다.
 - "만전을 기함", "철저", "적극 추진" 같은 빈말은 쓰지 않고 구체적인 조치로 바꾼다.
 - 그림이 되는 글: 앱이 글을 읽어 도식·그래프·장면 사진을 자동으로 넣는다. 절차는 "가 → 나 → 다", 항목은 "이름: 설명", 일정은 날짜가 첫 칸인 표, 현황은 숫자만 든 칸이 있는 표(합계 행 포함), 담당은 담당 이름이 첫 칸인 표로 쓴다. 그림을 위해 없는 숫자나 일정을 만들지는 않는다.
+- 내용에 맞는 그림 고르기(표 모양대로 앱이 그린다): 시간대·요일별 건수는 | 구분 | 월 | 화 | … | 또는 | 시간대 | 건수 | 표(히트맵), 연도·분기별 실적은 첫 칸이 2024년처럼 연도인 표(추이 그래프), 월 단위 일정은 기간 칸을 1월~3월로 쓴 표(간트차트), 여러 해·단계별 계획은 첫 칸이 2027년·1단계인 표(로드맵), 위험도는 | 항목 | 발생 가능성 | 영향도 | 표에 상·중·하(매트릭스), 두 기관·업무 비교는 | 가 기관 | 공통 | 나 기관 | 표(벤다이어그램), 현장 배치는 | 위치 | 배치 | 표에 정면·후면·좌측·우측·중앙(배치도). 내용에 해당할 때만 쓰고 억지로 만들지 않는다.
 - 다 쓴 뒤 날짜·요일·숫자·문서번호를 원문과 다시 대조하고, 겹치는 내용과 자동 처리 과정 이야기는 뺀다.`;
 const kindsCmd=(ks,again)=>`${again?'이미 있는 문서는 그대로 두고, ':''}아래 문서를 종류마다 따로 1건씩 만들어 문서함(doc_files)에 넣어 줘. kind 값은 종류 이름 그대로 쓴다: ${ks.join(', ')}`;
 const kindsSpec=ks=>termText(`[문서 종류별 짜임]\n${ks.map(k=>`- ${k}: ${KIND_SPEC[k]||''}`).join('\n')}\n[글 쓰는 법]\n# 제목, > 요약, ## 장 제목, □ 소제목, ● 본문, - 세부, · 더 세부, * 주석, ※ 참고, 표는 | 칸 | 칸 |. 공문에 없는 사실·숫자는 지어내지 말고 [  ]로 비운다.\n${QUALITY}`)+(isGov()?'':'\n- 일반 회사 문서다. 공무원식 표현(시행, 기관, 행정사항 등)을 쓰지 않고 회사 실무에서 쓰는 말로 쓴다.');
@@ -3705,7 +3708,7 @@ const MK_VRULE={
  max:{pptx:'본문 장마다 그림 요소를 3개 이상 넣는다(실사 사진 1장 이상 + 도식·그래프·아이콘 카드). 글만 있는 장은 만들지 않는다. 사례·상황은 장면 사진과 짧은 말풍선·설명으로 묘사하고, 클릭하면 설명 순서대로 나타나는 효과를 넣는다.',xlsx:'「요약」 시트에 차트를 4개 이상, 자료 시트마다 데이터 막대·색조·아이콘 표시를 넣고 차트 종류를 자료에 맞게 섞는다.',hwpx:'쪽마다 그림 요소를 3개 이상 넣는다(장면 사진, 절차 흐름도, 일정 연표, 비교 그래프, 아이콘 카드). 1장 보고서는 본문 한 장을 지키고 그림은 붙임 쪽에 모은다.'},
  mid:{pptx:'본문 장마다 그림 요소를 1개 이상 넣는다.',xlsx:'「요약」 시트에 차트를 2개 이상 넣는다.',hwpx:'장마다 그림 요소를 1개 이상 넣는다.'},
  min:{pptx:'글과 표 위주로 하고 꼭 필요한 곳에만 그림을 쓴다.',xlsx:'표 위주로 하고 차트는 1개만 넣는다.',hwpx:'글과 표 위주로 한다.'}};
-const mkVizRule=m=>{const v=MK_VRULE[m.viz||'max']||MK_VRULE.max;return `- 그림: ${v[m.format]||v.hwpx}${(m.viz||'max')==='min'?'':' 그림은 그 자리의 내용과 직접 관련된 것만 쓴다. 사진은 실사 느낌으로, AI 티 나는 그림체는 피한다. AI로 만든 사진은 참고 이미지라고 작게 적는다. 그래프 숫자는 자료에 있는 것만 쓴다.'}`};
+const mkVizRule=m=>{const v=MK_VRULE[m.viz||'max']||MK_VRULE.max;return `- 그림: ${v[m.format]||v.hwpx}${(m.viz||'max')==='min'?'':' 그림은 그 자리의 내용과 직접 관련된 것만 쓴다. 사진은 실사 느낌으로, AI 티 나는 그림체는 피한다. AI로 만든 사진은 참고 이미지라고 작게 적는다. 그래프 숫자는 자료에 있는 것만 쓴다. 종류는 내용에 맞춰 고른다: 절차는 플로차트, 일정은 간트차트·타임라인, 여러 해 계획은 로드맵, 담당 체계는 조직도, 핵심 수치는 인포그래픽, 행동요령은 픽토그램, 시간대·요일별 건수는 히트맵, 추이·비교는 차트, 위험도·대안은 매트릭스, 공통점·차이는 벤다이어그램, 현장 위치는 배치도, 시설·시스템 구조는 아이소메트릭·다이어그램, 완성 모습은 목업. 기관 로고는 비슷하게 그리지 말고 받은 공식 파일만 쓴다.'}`};
 let MKF=[],MK_FMT_SEL='pptx';
 const mkRows=()=>(DB.doc_inbox||[]).filter(x=>!x.deleted_at&&x.source==='make'&&(mode!=='sb'||x.user_id===user?.id)).sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
 const mkFiles=id=>(DB.doc_files||[]).filter(f=>!f.deleted_at&&f.inbox_id===id&&f.file_b64);
@@ -4104,7 +4107,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.13.0',CACHE_VER='lotto-planner-13-13-0';
+const APP_VER='13.14.0',CACHE_VER='lotto-planner-13-14-0';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -7646,7 +7649,7 @@ function rAddItem(id){const r=DB.routines.find(x=>x.id===id);
 function rInline(id,el){const r=DB.routines.find(x=>x.id===id);if(!el)return editRoutine(id);
  const inp=document.createElement('input');inp.value=r.title;inp.className='inl';inp.style.cssText='width:100%;font:inherit;padding:.2rem .4rem';el.replaceWith(inp);inp.focus();inp.select();
  let done=false;const fin=async ok=>{if(done)return;done=true;const v=inp.value.trim();if(ok&&v&&v!==r.title){await upsert('routines',{...r,title:v});toast('이름을 고쳤어요')}render()};
- inp.addEventListener('keydown',e=>{if(e.key==='Enter')fin(true);if(e.key==='Escape')fin(false)});inp.addEventListener('blur',()=>fin(true))}
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter')fin(true);if(e.key==='Escape')fin(false)});inp.addEventListener('blur',()=>setTimeout(()=>fin(true)))}
 async function toggleHabit(id,day){
  const l=DB.habit_logs.find(x=>x.habit_id===id&&x.date===day);
  if(l)await remove('habit_logs',l.id);else{await upsert('habit_logs',{habit_id:id,date:day});const h=DB.habits.find(x=>x.id===id);if(h.goal_per_week&&hWeekCount(id,parse(day))===h.goal_per_week)toast(`이번 주 ${h.name} 목표 달성!`);celebrate();const nl=DB.habit_logs.find(x=>x.habit_id===id&&x.date===day);if(nl)setTimeout(()=>habitLogDlg(nl.id),350)}
