@@ -3455,6 +3455,10 @@ TH.home={t:'가전 친구들',d:'냉장고·TV·세탁기·로봇청소기·공�
  `<rect x="30" y="14" width="40" height="76" rx="18" fill="#f1fbe9" stroke="${INK}" stroke-width="2.4"/><rect x="36" y="22" width="28" height="8" rx="4" fill="${a.c}"/>${[0,1,2,3].map(k=>`<path d="M38 ${64+k*5}h24" stroke="#cfe8bf" stroke-width="2.2" stroke-linecap="round"/>`).join('')}<path d="M40 12c2-6 6-6 8 0M52 10c2-6 6-6 8 0" fill="none" stroke="#9be7ff" stroke-width="2.4" stroke-linecap="round" class="jc-twinkle"/>`,
  `<rect x="16" y="28" width="68" height="50" rx="8" fill="#fff3e8" stroke="${INK}" stroke-width="2.4"/><rect x="22" y="34" width="44" height="38" rx="5" fill="#3a2b28"/><rect x="25" y="37" width="38" height="32" rx="4" fill="#ffb36b" class="jc-glowo"/><circle cx="75" cy="42" r="3.4" fill="${a.c}"/><circle cx="75" cy="54" r="3.4" fill="${a.c}"/><rect x="71" y="62" width="8" height="5" rx="2" fill="${INK}"/>`][i];
  const fx=[50,50,50,50,50,44][i],fy=[56,44,56,64,44,52][i];return {b:i===1?'<defs><linearGradient id="thg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8cff"/><stop offset=".5" stop-color="#a36bff"/><stop offset="1" stop-color="#ff7aa8"/></linearGradient></defs>':'',m:m,f:i===1||i===5?eyes(fx,fy,8,4,'dot')+mouth(fx,fy+7,'smile',4):F(fx,fy,{d:i===3?10:8,r:i===3?4.4:4,my:i===3?5:7}),a:i===3?'':arm(i===1?84:i===5?84:70,i===1?46:i===5?58:66,i===1?'#22303f':i===5?'#fff3e8':'#eef2f7',10,-14,6),p:P(i,i===3?84:90,i===3?48:40,.8),float:i===3}}};
+/* 지훈용: 히어로 구조대 — 망토·눈가면·별 배지 (회사 색만, 로고 없음) */
+const body=(c,y=66)=>`<path d="M30 92c0-16 9-26 20-26s20 10 20 26z" fill="${c}" stroke="${INK}" stroke-width="2.2"/>`;
+const headC=(fill='#ffe2c6')=>`<circle cx="50" cy="46" r="21" fill="${fill}" stroke="${INK}" stroke-width="2.2"/>`;
+TH.hero={t:'히어로 구조대',d:'회사 색 망토와 눈가면, 가슴에 별 배지. 슝 날아다녀요',f:(i,a)=>({b:`<path d="M34 64c-10 10-14 22-12 30 10-2 18-6 28-14 10 8 18 12 28 14 2-8-2-20-12-30z" fill="${a.c}" stroke="${INK}" stroke-width="2.2" class="jc-tail"/>`,m:`${body(a.c2)}<circle cx="50" cy="80" r="6" fill="#fff" stroke="${INK}" stroke-width="1.6"/>${star(50,80,.8)}${headC()}<path d="M28 36c4-12 14-18 22-18s18 6 22 18c-6-4-14-6-22-6s-16 2-22 6z" fill="#3a2b28"/><path d="M29 44h42v8H29z" fill="${a.c}" stroke="${INK}" stroke-width="1.8" rx="3"/>`,f:eyes(50,48,8,3.4)+mouth(50,57,'open',3.4)+cheek(50,57,14),a:arm(66,76,a.c2,12,-16),p:P(i,80,58,.9),float:i%2===0})};
 function thFig(th,i){const T=TH[th],a=AG[i],q=T.f(i,a);const d=(i*.37).toFixed(2);
  return `<g class="jc-fig jc-m${i}${q.float?' jc-floaty':''}" style="animation-delay:-${d}s">${q.b}${q.m}${q.f}<g class="jc-arm" style="animation-delay:-${d}s">${q.a}</g>${q.p}</g>`}
 return {TH,thFig};
@@ -3463,7 +3467,7 @@ function thAva(th,i,desk){const a=TH_ENG.AG?TH_ENG.AG[i]:null;const fig=TH_ENG.t
  if(desk)return `<svg class="mt-ava-svg mt-desk-svg jc jc-desk" viewBox="0 0 120 106" aria-hidden="true"><ellipse cx="60" cy="100" rx="30" ry="4" fill="rgba(0,0,0,.12)"/><g transform="translate(14 2) scale(.92)">${fig}</g><rect x="14" y="86" width="92" height="16" rx="5" fill="#c9a27a" stroke="#3a2b28" stroke-width="2"/><rect x="40" y="76" width="32" height="12" rx="2" fill="#475569" stroke="#3a2b28" stroke-width="1.6" class="jc-laptop"/></svg>`;
  return `<svg class="mt-ava-svg jc" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="${bg}"/><g transform="translate(6 7) scale(.88)">${fig}</g></svg>`}
 /* 화면(사용 방식)별 회의실 캐릭터: 정은용=동물 친구들, 아빠용=가전 친구들, 나머지=기본 */
-const MT_CHAR_THEME={dad:'home'};
+const MT_CHAR_THEME={dad:'home',jihoon:'hero'};
 function mtAvatarSvg(i){const um=useMode();if(um==='jungeun')return mtCharSvg(i,!!arguments[1]);if(MT_CHAR_THEME[um])return thAva(MT_CHAR_THEME[um],i,!!arguments[1]);
  const id='mtg'+i+Math.random().toString(36).slice(2,6);
  const tile=['#101a3a','#ffffff','#000000','#0b1020','#eaffea','#f5f0e8'][i];
@@ -4081,7 +4085,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.12.46',CACHE_VER='lotto-planner-13-12-46';
+const APP_VER='13.12.47',CACHE_VER='lotto-planner-13-12-47';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
