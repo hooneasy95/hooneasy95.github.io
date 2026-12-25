@@ -1571,6 +1571,37 @@ img,svg,video,canvas{max-width:100%}
 .mk-files{display:flex;flex-direction:column;gap:.35rem;margin:.5rem 0}.mk-f{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}.mk-f span{flex:1;min-width:10rem;font-size:.9rem;word-break:break-all}
 .mk-acts{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.4rem}
 .mt-simple .mt-stepn{font-size:1.15rem}.mt-simple .mt-tabs button{font-size:1.02rem;min-height:3.6rem}
+/* 정은용 캐릭터 움직임 — 크고 역동적으로, 캐릭터마다 다른 몸짓 */
+.jc svg,.jc{overflow:visible}
+.jc .jc-fig{transform-box:fill-box;transform-origin:50% 100%;animation:jcBob 2.2s cubic-bezier(.4,0,.3,1) infinite}
+.jc .jc-m0{transform-origin:50% 70%;animation:jcHappy 5.2s ease-in-out infinite}
+.jc .jc-m1{animation:jcSway 3.4s ease-in-out infinite}
+.jc .jc-m2{animation:jcWaddle 2.6s ease-in-out infinite}
+.jc .jc-m3{animation:jcNod 3s ease-in-out infinite}
+.jc .jc-m4{animation:jcLeap 3.6s cubic-bezier(.3,0,.3,1) infinite}
+.jc .jc-m5{animation:jcStretch 4.4s ease-in-out infinite}
+.jc .jc-arm{transform-box:fill-box;transform-origin:0% 100%;animation:jcWave 2.4s ease-in-out infinite}
+.jc .jc-eye{transform-box:fill-box;transform-origin:50% 50%;animation:jcBlink 4.2s infinite}
+.jc .jc-tail{transform-box:fill-box;transform-origin:0% 100%;animation:jcTail 1.1s ease-in-out infinite}
+.jc .jc-prop{transform-box:fill-box;transform-origin:50% 50%;animation:jcPop 2.8s ease-in-out infinite}
+.jc .jc-twinkle{transform-box:fill-box;transform-origin:50% 50%;animation:jcTw 1.6s ease-in-out infinite}
+.jc-desk .jc-fig{animation:jcDesk 6s ease-in-out infinite!important}.jc-desk .jc-laptop{animation:jcGlow 1.2s ease-in-out infinite}
+@keyframes jcBob{0%,100%{transform:translateY(0) scale(1,1)}35%{transform:translateY(-9px) scale(.95,1.06)}55%{transform:translateY(0) scale(1.08,.92)}70%{transform:translateY(-2px) scale(1,1)}}
+@keyframes jcHappy{0%,100%{transform:translateY(0) rotate(0) scale(1)}12%{transform:translateY(-8px) scale(.96,1.05)}22%{transform:translateY(0) scale(1.06,.94)}40%{transform:translateY(-4px) rotate(-8deg)}50%{transform:translateY(-4px) rotate(8deg)}60%{transform:translateY(0) rotate(0)}70%{transform:translateY(-14px) rotate(0) scale(.95,1.06)}82%{transform:translateY(-16px) rotate(360deg)}92%{transform:translateY(0) rotate(360deg) scale(1.08,.92)}}
+@keyframes jcSway{0%,100%{transform:rotate(0) translateY(0)}20%{transform:rotate(-12deg) translateY(-3px)}40%{transform:rotate(10deg) translateY(-6px)}55%{transform:rotate(0) translateY(-10px)}70%{transform:rotate(0) translateY(0) scale(1.06,.94)}}
+@keyframes jcWaddle{0%,100%{transform:rotate(0) translateX(0)}25%{transform:rotate(-10deg) translateX(-3px) translateY(-3px)}50%{transform:rotate(0) translateX(0)}75%{transform:rotate(10deg) translateX(3px) translateY(-3px)}}
+@keyframes jcNod{0%,100%{transform:translateY(0) rotate(0)}15%{transform:translateY(-6px) rotate(-6deg)}30%{transform:translateY(0) rotate(4deg) scale(1.05,.95)}45%{transform:translateY(-6px) rotate(-6deg)}60%{transform:translateY(0) rotate(0) scale(1.05,.95)}80%{transform:translateY(-4px) rotate(10deg)}}
+@keyframes jcLeap{0%,100%{transform:translateY(0) scale(1,1)}18%{transform:translateY(0) scale(1.12,.86)}38%{transform:translateY(-20px) scale(.9,1.12)}55%{transform:translateY(-22px) rotate(-10deg)}72%{transform:translateY(0) scale(1.14,.86) rotate(0)}84%{transform:translateY(-4px) scale(1,1)}}
+@keyframes jcStretch{0%,100%{transform:scale(1,1) rotate(0)}20%{transform:scale(.92,1.12) translateY(-4px)}35%{transform:scale(1.04,.96) rotate(-9deg)}55%{transform:scale(1.04,.96) rotate(9deg)}72%{transform:translateY(-12px) rotate(0) scale(.95,1.06)}85%{transform:translateY(0) scale(1.07,.93)}}
+@keyframes jcWave{0%,40%,100%{transform:rotate(0)}50%{transform:rotate(-45deg)}58%{transform:rotate(12deg)}66%{transform:rotate(-40deg)}74%{transform:rotate(10deg)}82%{transform:rotate(-30deg)}}
+@keyframes jcBlink{0%,90%,100%{transform:scaleY(1)}93%{transform:scaleY(.08)}96%{transform:scaleY(1)}}
+@keyframes jcTail{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(16deg)}}
+@keyframes jcPop{0%,60%,100%{transform:rotate(0) scale(1)}70%{transform:rotate(-16deg) scale(1.25) translateY(-4px)}80%{transform:rotate(12deg) scale(1.15)}90%{transform:rotate(-6deg) scale(1.05)}}
+@keyframes jcTw{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(1.45) rotate(30deg);opacity:.7}}
+@keyframes jcDesk{0%,100%{transform:translateY(0) rotate(0)}8%{transform:translateY(-2px) rotate(-2deg)}16%{transform:translateY(0) rotate(2deg)}24%{transform:translateY(-2px) rotate(-2deg)}32%{transform:translateY(0) rotate(2deg)}46%{transform:translateY(-14px) scale(.95,1.06)}54%{transform:translateY(-16px) rotate(-8deg)}62%{transform:translateY(0) scale(1.06,.94)}74%{transform:translateY(-3px) rotate(6deg)}84%{transform:translateY(0) rotate(0)}}
+@keyframes jcGlow{0%,100%{fill:#475569}50%{fill:#7dd3fc}}
+@media (prefers-reduced-motion:reduce){.jc *{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -3311,7 +3342,53 @@ const MT_STEPS=[[0,'Muse · 안건·결정 기준','쟁점과 판단 기준을 �
 function mtOrgIdx(name){const k=String(name||'').toLowerCase();const map={muse:0,william:0,'윌리엄':0,gemini:1,chatgpt:2,antigravity:3,pickle:4,'피클':4,'뚜비':4,claude:5};if(k in map)return map[k];const i=MT_ORG.findIndex(o=>k.includes(o[0].toLowerCase()));return i}
 const MT_MOTIONS=['typing','coffee','papers','nod','hand','board','phone','stand','memo','think','stretch','clap'];
 let MT_STEP=0,MT_AUTO=true,MT_IN=false;
-function mtAvatarSvg(i){
+/* v13.12.44 정은용 AI 회의실: 우리만의 동물 캐릭터 6명 (원작 캐릭터 참고 없음) */
+const JC_INK='#3a2b28';
+function jcEyes(x1,x2,y,r,ring){const e=x=>`<g class="jc-eye">${ring?`<circle cx="${x}" cy="${y}" r="${r+3.2}" fill="${ring}" stroke="${JC_INK}" stroke-width="1.8"/>`:''}<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${JC_INK}" stroke-width="1.6"/><circle cx="${x+.6}" cy="${y+.8}" r="${r*.58}" fill="${JC_INK}"/><circle cx="${x+1.8}" cy="${y-1}" r="${r*.22}" fill="#fff"/></g>`;return e(x1)+e(x2)}
+const jcCheek=(x1,x2,y)=>`<ellipse cx="${x1}" cy="${y}" rx="4.2" ry="2.6" fill="#ff8fa3" opacity=".55"/><ellipse cx="${x2}" cy="${y}" rx="4.2" ry="2.6" fill="#ff8fa3" opacity=".55"/>`;
+const jcSmile=(x,y,w=5)=>`<path d="M${x-w} ${y}q${w} ${w*.9} ${w*2} 0" fill="none" stroke="${JC_INK}" stroke-width="2" stroke-linecap="round"/>`;
+const JC_CH=[
+ /* 0 Muse — 반려견 로또 기획 대장: 앱의 로또 얼굴 그대로 + 하얀 몸, 금별 배지, 지휘봉 */
+ {bg:'#fff3d6',lotto:1,back:`<path d="M70 84c12-2 18-12 14-22 6 2 8 10 4 16" fill="#fff" stroke="#d9cbd4" stroke-width="2.4" stroke-linejoin="round" class="jc-tail"/>`,
+  body:`<ellipse cx="50" cy="76" rx="21" ry="15" fill="#fff" stroke="#d9cbd4" stroke-width="2.4"/><ellipse cx="40" cy="89" rx="7" ry="4.4" fill="#fff" stroke="#d9cbd4" stroke-width="2"/><ellipse cx="60" cy="89" rx="7" ry="4.4" fill="#fff" stroke="#d9cbd4" stroke-width="2"/><path d="M38 66q12 8 24 0" fill="none" stroke="#e8364f" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="71" r="3.4" fill="#ffd36b" stroke="#c99a2e" stroke-width="1.2"/>`,
+  face:()=>`<svg x="15" y="2" width="70" height="72" viewBox="-52 -66 104 108" overflow="visible">${typeof lottoFace==='function'?lottoFace().replace(/^<svg[^>]*>|<\/svg>$/g,''):''}</svg>`,
+  arm:`<path d="M68 72c9-3 14-10 15-18" fill="none" stroke="#d9cbd4" stroke-width="9" stroke-linecap="round"/><path d="M68 72c9-3 14-10 15-18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M82 55l8-14" stroke="#7c5c3b" stroke-width="2.6" stroke-linecap="round"/><circle cx="90.5" cy="40" r="2.6" fill="#ffd36b" stroke="#7c5c3b" stroke-width="1.2"/>`,
+  prop:`<path d="M26 66l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#ffd36b" stroke="#3a2b28" stroke-width="1.4" stroke-linejoin="round" class="jc-twinkle"/>`},
+ /* 1 Gemini — 다람쥐 조사원: 도토리색 몸, 큰 꼬리, 돋보기 */
+ {bg:'#fff1e3',back:`<path d="M70 82c18-2 24-20 16-34-6-11-20-10-22 0 8-2 14 3 12 12-2 8-8 12-14 12z" fill="#e8a36a" stroke="${JC_INK}" stroke-width="2.4" class="jc-tail"/>`,
+  body:`<ellipse cx="46" cy="58" rx="25" ry="28" fill="#d98b4a" stroke="${JC_INK}" stroke-width="2.4"/><path d="M28 36l-2-12 10 7M62 34l4-11 4 12" fill="#d98b4a" stroke="${JC_INK}" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="46" cy="66" rx="14" ry="15" fill="#fbe3c4"/>`,
+  face:()=>jcEyes(37,55,48,4.6)+`<ellipse cx="46" cy="55" rx="2.6" ry="2" fill="${JC_INK}"/>`+jcSmile(46,57.5,3.2)+jcCheek(31,61,57),
+  arm:`<path d="M24 60c-7-2-11-7-12-12" fill="none" stroke="#d98b4a" stroke-width="7" stroke-linecap="round"/>`,
+  prop:`<g class="jc-prop"><circle cx="66" cy="66" r="7.5" fill="#d7f0ff" stroke="${JC_INK}" stroke-width="2.4"/><circle cx="64" cy="64" r="2" fill="#fff"/><path d="M71.5 71.5l6 6" stroke="${JC_INK}" stroke-width="3.2" stroke-linecap="round"/></g>`},
+ /* 2 ChatGPT — 펭귄 검수관: 남색 몸, 흰 배, 체크 판 */
+ {bg:'#e9f0f7',back:'',body:`<path d="M26 52c0-19 10-34 24-34s24 15 24 34v14c0 14-11 22-24 22S26 80 26 66z" fill="#334a66" stroke="${JC_INK}" stroke-width="2.4"/><path d="M34 54c0-12 7-22 16-22s16 10 16 22v12c0 10-7 16-16 16s-16-6-16-16z" fill="#fff"/><path d="M40 88h8M52 88h8" stroke="#ffb648" stroke-width="4" stroke-linecap="round"/>`,
+  face:()=>jcEyes(43,57,46,4.4)+`<path d="M46.5 52h7l-3.5 4z" fill="#ffb648" stroke="${JC_INK}" stroke-width="1.4" stroke-linejoin="round"/>`+jcCheek(37,63,56),
+  arm:`<path d="M72 58c7 0 12-5 13-11" fill="none" stroke="#334a66" stroke-width="7" stroke-linecap="round"/>`,
+  prop:`<g class="jc-prop"><rect x="16" y="56" width="16" height="20" rx="2.5" fill="#fff7d6" stroke="${JC_INK}" stroke-width="2"/><rect x="20" y="53.5" width="8" height="4" rx="1.5" fill="#94a3b8" stroke="${JC_INK}" stroke-width="1.4"/><path d="M19.5 66l3 3 6-7" fill="none" stroke="#22a06b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>`},
+ /* 3 Antigravity — 수달 엔지니어: 갈색 몸, 노란 안전모, 스패너 */
+ {bg:'#fff6d9',back:`<path d="M66 82c10 4 18 2 22-6" fill="none" stroke="#8b6448" stroke-width="7" stroke-linecap="round" class="jc-tail"/>`,
+  body:`<ellipse cx="48" cy="60" rx="25" ry="27" fill="#8b6448" stroke="${JC_INK}" stroke-width="2.4"/><circle cx="28" cy="40" r="5" fill="#8b6448" stroke="${JC_INK}" stroke-width="2"/><circle cx="68" cy="40" r="5" fill="#8b6448" stroke="${JC_INK}" stroke-width="2"/><ellipse cx="48" cy="58" rx="17" ry="13" fill="#e9cfae"/><path d="M26 38c0-12 10-19 22-19s22 7 22 19z" fill="#ffc83d" stroke="${JC_INK}" stroke-width="2.2"/><path d="M22 38h52" stroke="${JC_INK}" stroke-width="2.4" stroke-linecap="round"/><rect x="45" y="22" width="6" height="12" rx="3" fill="#ffe28a"/>`,
+  face:()=>jcEyes(40,56,49,4.2)+`<ellipse cx="48" cy="56" rx="3.2" ry="2.3" fill="${JC_INK}"/><path d="M38 58h-8M38 61l-7 2M58 58h8M58 61l7 2" stroke="${JC_INK}" stroke-width="1.2" stroke-linecap="round" opacity=".6"/>`+jcSmile(48,59,3),
+  arm:`<path d="M72 64c7-1 11-6 12-12" fill="none" stroke="#8b6448" stroke-width="7" stroke-linecap="round"/>`,
+  prop:`<g class="jc-prop" transform="rotate(-20 24 72)"><rect x="21.5" y="62" width="5" height="20" rx="2" fill="#a3b1c2" stroke="${JC_INK}" stroke-width="1.8"/><path d="M18 62c0-6 12-6 12 0l-3 3h-6z" fill="#a3b1c2" stroke="${JC_INK}" stroke-width="1.8" stroke-linejoin="round"/></g>`},
+ /* 4 피클 — 청개구리 비서: 연두 몸, 위로 솟은 눈, 휴대폰 */
+ {bg:'#eaffea',back:'',body:`<path d="M22 62c0-17 12-28 28-28s28 11 28 28c0 15-12 25-28 25S22 77 22 62z" fill="#7cc35a" stroke="${JC_INK}" stroke-width="2.4"/><circle cx="37" cy="34" r="10" fill="#7cc35a" stroke="${JC_INK}" stroke-width="2.4"/><circle cx="63" cy="34" r="10" fill="#7cc35a" stroke="${JC_INK}" stroke-width="2.4"/><ellipse cx="50" cy="72" rx="16" ry="11" fill="#d9f7c6"/>`,
+  face:()=>jcEyes(37,63,34,5.4)+`<path d="M38 56q12 9 24 0" fill="none" stroke="${JC_INK}" stroke-width="2.2" stroke-linecap="round"/>`+jcCheek(30,70,55),
+  arm:`<path d="M76 62c7-1 11-6 12-12" fill="none" stroke="#7cc35a" stroke-width="7" stroke-linecap="round"/>`,
+  prop:`<g class="jc-prop"><rect x="16" y="58" width="12" height="20" rx="3" fill="#2f3b52" stroke="${JC_INK}" stroke-width="1.8"/><rect x="18" y="61" width="8" height="12" rx="1.5" fill="#9be7ff"/><path d="M19.5 66h5M19.5 69h3" stroke="#2f3b52" stroke-width="1.3" stroke-linecap="round"/></g>`},
+ /* 5 Claude — 주황 줄무늬 고양이 연구원: 연필과 수첩 (비중 50%라 작은 왕관 별) */
+ {bg:'#fff0e6',back:`<path d="M70 80c14 2 20-6 18-16-1-6 4-9 7-6" fill="none" stroke="#e58a5c" stroke-width="7" stroke-linecap="round" class="jc-tail"/>`,
+  body:`<path d="M24 50c0-16 11-27 26-27s26 11 26 27v14c0 14-12 23-26 23S24 78 24 64z" fill="#e58a5c" stroke="${JC_INK}" stroke-width="2.4"/><path d="M28 32l2-15 12 9M72 32l-2-15-12 9" fill="#e58a5c" stroke="${JC_INK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M31 27l1-5 4 3M69 27l-1-5-4 3" fill="#ffc7a8"/><path d="M44 26l2 6M50 24v7M56 26l-2 6" stroke="#c4663b" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="50" cy="68" rx="15" ry="13" fill="#ffe3cf"/><path d="M26 56h6M26 62h5M74 56h-6M74 62h-5" stroke="#c4663b" stroke-width="2.4" stroke-linecap="round"/>`,
+  face:()=>jcEyes(40,60,45,4.8)+`<path d="M47.5 51h5l-2.5 3z" fill="#ff8fa3" stroke="${JC_INK}" stroke-width="1.2" stroke-linejoin="round"/>`+`<path d="M45 56q2.5 2.5 5 0q2.5 2.5 5 0" fill="none" stroke="${JC_INK}" stroke-width="1.8" stroke-linecap="round"/>`+jcCheek(33,67,54),
+  arm:`<path d="M74 58c7-1 12-6 13-12" fill="none" stroke="#e58a5c" stroke-width="7" stroke-linecap="round"/>`,
+  prop:`<g class="jc-prop"><rect x="15" y="60" width="17" height="19" rx="2" fill="#fff" stroke="${JC_INK}" stroke-width="2"/><path d="M18 65h11M18 69h11M18 73h7" stroke="#d97757" stroke-width="1.5" stroke-linecap="round"/><path d="M30 56l6-6 3 3-6 6-4 1z" fill="#ffd36b" stroke="${JC_INK}" stroke-width="1.6" stroke-linejoin="round"/></g><path d="M50 9l1.6 3.4 3.7.5-2.7 2.6.7 3.7-3.3-1.8-3.3 1.8.7-3.7-2.7-2.6 3.7-.5z" fill="#ffd36b" stroke="${JC_INK}" stroke-width="1.2" class="jc-twinkle"/>`}
+];
+function mtCharSvg(i,desk){const c=JC_CH[i]||JC_CH[0];const d=(i*0.37).toFixed(2);
+ const fig=`<g class="jc-fig jc-m${i}" style="animation-delay:-${d}s">${c.back}${c.body}${c.face()}<g class="jc-arm" style="animation-delay:-${d}s">${c.arm}</g>${c.prop}</g>`;
+ if(desk)return `<svg class="mt-ava-svg mt-desk-svg jc jc-desk" viewBox="0 0 120 106" aria-hidden="true"><ellipse cx="60" cy="100" rx="30" ry="4" fill="rgba(0,0,0,.12)" class="jc-shadow"/><g transform="translate(10,6)">${fig}</g><rect x="14" y="86" width="92" height="16" rx="5" fill="#c9a27a" stroke="${JC_INK}" stroke-width="2"/><rect x="40" y="76" width="32" height="12" rx="2" fill="#475569" stroke="${JC_INK}" stroke-width="1.6" class="jc-laptop"/></svg>`;
+ return `<svg class="mt-ava-svg jc" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="${c.bg}"/><g transform="translate(6 7) scale(.88)">${fig}</g></svg>`}
+
+function mtAvatarSvg(i){if(useMode()==='jungeun')return mtCharSvg(i,!!arguments[1]);
  const id='mtg'+i+Math.random().toString(36).slice(2,6);
  const tile=['#101a3a','#ffffff','#000000','#0b1020','#eaffea','#f5f0e8'][i];
  const defs=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4285f4"/><stop offset=".45" stop-color="#9b72cb"/><stop offset=".75" stop-color="#d96570"/><stop offset="1" stop-color="#f9ab78"/></linearGradient><linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset=".5" stop-color="#818cf8"/><stop offset="1" stop-color="#e879f9"/></linearGradient></defs>`;
@@ -3928,7 +4005,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.12.43',CACHE_VER='lotto-planner-13-12-43';
+const APP_VER='13.12.44',CACHE_VER='lotto-planner-13-12-44';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -7830,7 +7907,7 @@ async function start(){
  loginScreen();
 })();
 if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude\.(ai|site)|claudeusercontent/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__app={navSnap,subGo,goBack,NAVS:()=>NAVS,NAVI:()=>NAVI,ST:()=>ST,snapBuild,wakeWant,APP_VER,CACHE_VER,nextShift,nxHero,backupData,backupCheck,toolsHTML,tbFavs,docPreview,docFileDl,docPages,prefs,setPref,expandFiles,pdfText,officeText,loadTess,upsert,seedPensionLoan2027Q1,attRepMake,attRepAuto,attRepBuild,attReports,vAttend,inbOpen,docOpen,inboxPut,vInbox,vDocs,vMeeting,mtSend,mtRefresh,mtReqs,docPlanFor,selectedDocPlan,softDeleteMany,bulkDelete,ruleEdit,vSched,vWorkHome,SPACES,spGo,S,vDesk,isDesk,parseDocText,SAMPLE_DOC,nudges,localAssistant,vHome2,vAI,AI,docAI,toggleTask,payCalc,parseReceipt,editEvent,go,ymd,addDays,today,parse,FT,ctxMsg,widgetHTML,LSCENES,lottoScene,quickParse,periodKey,shiftOn,DB,ACC,SH,partners,sunTimes,textOn,contrast,spanHours,lotto,S};
+window.__app={mtCharSvg,navSnap,subGo,goBack,NAVS:()=>NAVS,NAVI:()=>NAVI,ST:()=>ST,snapBuild,wakeWant,APP_VER,CACHE_VER,nextShift,nxHero,backupData,backupCheck,toolsHTML,tbFavs,docPreview,docFileDl,docPages,prefs,setPref,expandFiles,pdfText,officeText,loadTess,upsert,seedPensionLoan2027Q1,attRepMake,attRepAuto,attRepBuild,attReports,vAttend,inbOpen,docOpen,inboxPut,vInbox,vDocs,vMeeting,mtSend,mtRefresh,mtReqs,docPlanFor,selectedDocPlan,softDeleteMany,bulkDelete,ruleEdit,vSched,vWorkHome,SPACES,spGo,S,vDesk,isDesk,parseDocText,SAMPLE_DOC,nudges,localAssistant,vHome2,vAI,AI,docAI,toggleTask,payCalc,parseReceipt,editEvent,go,ymd,addDays,today,parse,FT,ctxMsg,widgetHTML,LSCENES,lottoScene,quickParse,periodKey,shiftOn,DB,ACC,SH,partners,sunTimes,textOn,contrast,spanHours,lotto,S};
 }
 </script>
 </body>
