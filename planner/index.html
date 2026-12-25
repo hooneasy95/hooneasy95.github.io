@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fdfbf8">
+<script>try{var t=localStorage.getItem('lotto-theme');if(t==='dark'||t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -732,8 +733,8 @@ aside .brand-lotto svg{width:92%!important;height:92%!important;display:block;ma
 .cm-stks[hidden]{display:none!important}
 .dfbox{display:flex;align-items:center;gap:.7rem;padding:.7rem .8rem;border:1px solid var(--line);border-radius:12px;background:var(--card2,var(--card))}
 .dfbox.none{border-style:dashed}.dficon{flex:0 0 2.4rem;height:2.4rem;border-radius:8px;background:#1f6fd1;color:#fff;font-weight:800;display:grid;place-items:center;font-size:1.05rem}
-.dfmeta{display:flex;flex-direction:column;gap:.15rem;min-width:0;flex:1}.dfmeta b{word-break:break-all}.dfmeta small{color:var(--muted)}
-.dftxt{margin-top:.4rem}.dftxt summary{cursor:pointer;color:var(--muted);font-size:.9rem;padding:.3rem 0}
+.dfmeta{display:flex;flex-direction:column;gap:.15rem;min-width:0;flex:1}.dfmeta b{word-break:break-all}.dfmeta small{color:var(--sub)}
+.dftxt{margin-top:.4rem}.dftxt summary{cursor:pointer;color:var(--sub);font-size:.9rem;padding:.3rem 0}
 .tag.hw{background:#1f6fd1;color:#fff}
 .ocrbar{position:sticky;bottom:0;z-index:9998;display:flex;gap:.6rem;align-items:center;justify-content:space-between;padding:.6rem .9rem;background:var(--cardsolid);color:var(--ink);border-top:1px solid var(--line);font-size:.85rem}body>.ocrbar{position:fixed;left:0;right:0;bottom:0}.ocrbar .btn{white-space:nowrap}
 .dupdlg{width:min(24rem,92vw);border:1px solid var(--line);border-radius:1rem;background:var(--cardsolid);color:var(--ink);padding:1.1rem}.dupdlg::backdrop{background:rgba(0,0,0,.5)}.dupdlg h2{margin:0 0 .4rem}.dupdlg p{margin:.3rem 0 .6rem;word-break:break-word}.dupdlg .btn{display:block;width:100%;margin-top:.45rem}
@@ -1540,7 +1541,7 @@ img,svg,video,canvas{max-width:100%}
 .dadbar{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin:0 0 .8rem;padding:.6rem .75rem;border-radius:14px;background:var(--accsoft,#e7ecff);border:1px solid var(--line)}
 .dadbar{flex-wrap:nowrap}.dadbar>span{flex:1;min-width:0;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dadbar .btn{white-space:nowrap;padding-left:.7rem;padding-right:.7rem}
 .guide .gd-toc{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:1rem}
-.gd-chip{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:.55rem .85rem;font:inherit;font-weight:700;font-size:.98rem;cursor:pointer;min-height:2.6rem}
+.gd-chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:.55rem .85rem;font:inherit;font-weight:700;font-size:.98rem;cursor:pointer;min-height:2.6rem}
 .gd-chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .gd-sec{scroll-margin-top:4.5rem;margin-bottom:.9rem}.gd-sec.on{outline:2px solid var(--acc);outline-offset:2px}
 .gd-sec h2{font-size:1.25rem;margin:0 0 .6rem}
@@ -1548,24 +1549,24 @@ img,svg,video,canvas{max-width:100%}
 .gd-list li{line-height:1.6;padding:.55rem .7rem;border-radius:10px;background:var(--hover,rgba(0,0,0,.03))}.gd-list li b{display:block;font-size:1.05rem;margin-bottom:.1rem}.gd-list li span{font-size:1rem}
 [data-dad] .btn{min-height:2.75rem;font-size:1rem}
 [data-dad] .btn.sm{min-height:2.45rem;font-size:.97rem}
-[data-dad] .muted,[data-dad] .small.muted{color:var(--text);opacity:.78}
+[data-dad] .muted,[data-dad] .small.muted{color:var(--ink);opacity:.78}
 [data-dad] h1{font-size:1.65rem}[data-dad] h2{font-size:1.2rem}
 [data-dad] .tabbar button span{font-size:.84rem;font-weight:750}
 [data-dad] .chip{min-height:2.4rem;font-size:.97rem}
 [data-dad] input,[data-dad] select,[data-dad] textarea{font-size:1.02rem}
 /* AI 회의실 정리 + 자료 만들기 */
 .mt-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin:0 0 .8rem;padding:.3rem;border-radius:14px;background:var(--hover,rgba(0,0,0,.04));border:1px solid var(--line)}
-.mt-tabs button{border:0;background:transparent;color:var(--text);font:inherit;font-weight:750;padding:.65rem .3rem;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.15rem;min-height:3.2rem}
+.mt-tabs button{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:750;padding:.65rem .3rem;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.15rem;min-height:3.2rem}
 .mt-tabs button span{font-size:1.2rem}.mt-tabs button[aria-selected=true]{background:var(--card);box-shadow:var(--shadow);color:var(--acc)}
 .mt-stepn{display:flex;align-items:center;gap:.5rem;margin:.2rem 0 .5rem;font-weight:800;font-size:1.05rem}
 .mt-stepn b,.mt-more summary b{display:inline-grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--acc);color:#fff;font-size:.9rem;flex:0 0 auto}
-.mt-ex{margin:.2rem 0 .6rem}.mt-more{margin:.6rem 0;border:1px dashed var(--line);border-radius:12px;padding:.5rem .7rem}.mt-more summary{cursor:pointer;font-weight:750;display:flex;align-items:center;gap:.5rem;list-style:none}.mt-more summary small{color:var(--muted);font-weight:600}
+.mt-ex{margin:.2rem 0 .6rem}.mt-more{margin:.6rem 0;border:1px dashed var(--line);border-radius:12px;padding:.5rem .7rem}.mt-more summary{cursor:pointer;font-weight:750;display:flex;align-items:center;gap:.5rem;list-style:none}.mt-more summary small{color:var(--sub);font-weight:600}
 .mt-go{min-height:3rem;font-size:1.05rem;padding-left:1.3rem;padding-right:1.3rem}
-.mt-orgd summary{cursor:pointer;display:flex;gap:.5rem;align-items:baseline;flex-wrap:wrap}.mt-orgd summary small{color:var(--muted)}.mt-orgd[open] summary{margin-bottom:.6rem}
+.mt-orgd summary{cursor:pointer;display:flex;gap:.5rem;align-items:baseline;flex-wrap:wrap}.mt-orgd summary small{color:var(--sub)}.mt-orgd[open] summary{margin-bottom:.6rem}
 .mk-note{margin:0 0 .8rem;padding:.6rem .8rem;border-radius:12px;background:var(--hover,rgba(0,0,0,.04));font-size:.92rem;line-height:1.5}
 .mk-fmt{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-bottom:.9rem}
-.mk-fmt button{border:2px solid var(--line);background:var(--card);color:var(--text);border-radius:14px;padding:.7rem .3rem;min-width:0;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.2rem;text-align:center}
-.mk-fmt button[aria-pressed=true]{border-color:var(--acc);background:var(--accsoft,rgba(80,100,255,.08))}.mk-ic{font-size:1.6rem}.mk-fmt b{font-size:.95rem;white-space:nowrap}.mk-fmt small{color:var(--muted);font-size:.75rem;letter-spacing:.04em}
+.mk-fmt button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:.7rem .3rem;min-width:0;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.2rem;text-align:center}
+.mk-fmt button[aria-pressed=true]{border-color:var(--acc);background:var(--accsoft,rgba(80,100,255,.08))}.mk-ic{font-size:1.6rem}.mk-fmt b{font-size:.95rem;white-space:nowrap}.mk-fmt small{color:var(--sub);font-size:.75rem;letter-spacing:.04em}
 .mk-item{padding:.7rem 0;border-top:1px solid var(--line)}.mk-item:first-of-type{border-top:0}
 .mk-h{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.mk-h b{flex:1;min-width:8rem}
 .mk-files{display:flex;flex-direction:column;gap:.35rem;margin:.5rem 0}.mk-f{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}.mk-f span{flex:1;min-width:10rem;font-size:.9rem;word-break:break-all}
@@ -1617,6 +1618,14 @@ img,svg,video,canvas{max-width:100%}
 @keyframes jcGlowO{0%,100%{fill:#ffb36b}50%{fill:#ffd9a3}}
 @media (prefers-reduced-motion:reduce){.jc *{animation:none!important}}
 
+/* 배경과 글자색이 비슷해 안 보이던 곳 */
+:root[data-theme=dark] :is(.mt-stepn b,.mt-more summary b,.mt-step.on,.mt-step.on *,.vz-chip.on,.vz-chip.on *){color:#0f1722}
+:root[data-theme=dark][data-style=pro] :is(.paytotal,.paytotal div,.paytotal b,.paytotal span,.paytotal small){color:#0f1722}
+:root:root .gm-w .td2 b,:root:root .g-w .td2 b{color:#fff}:root:root[data-theme=dark] .gm-w .td2 b,:root:root[data-theme=dark] .g-w .td2 b{color:#0f1722}
+.cyd.per,.cyd.per :is(small,.n){color:#4a0d24}
+:root[data-theme=dark] .wkg-head .td b{color:#0f1722!important}
+.item .meta>span{word-break:keep-all}
+:root[data-theme=dark] :is(.subnav .sn-name,.wd-tile em){color:color-mix(in srgb,var(--sp) 50%,#fff)}
 </style>
 </head>
 <body>
@@ -2136,21 +2145,25 @@ KEEP_ON=true;
 const termHTML=h=>{h=String(h);return isGov()&&!ezOn()?h:h.replace(/<[^>]*>|[^<]+/g,x=>x[0]==='<'?x.replace(/\b(placeholder|title|aria-label|alt)="([^"]*)"/g,(m,k,v)=>`${k}="${termText(v)}"`):termText(x))};
 /* 창·알림처럼 따로 그리는 곳도 같은 말로 */
 {const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');Object.defineProperty(Element.prototype,'innerHTML',{...d,set(v){d.set.call(this,typeof v==='string'&&mode?termHTML(v):v)}});const c=window.confirm.bind(window);window.confirm=m=>c(mode?termText(String(m)):m)}
-async function savePrefs(p){await upsert('settings',{user_id:user?.id||'demo',prefs:p})}
+/* 저장 중이거나 방금 바꾼 설정은 서버의 옛 값으로 되돌리지 않는다 */
+let PREF_N=0,PREF_W=0;
+async function savePrefs(p){PREF_N++;PREF_W++;try{return await savePrefs0(p)}finally{PREF_W--;PREF_N++}}
+async function savePrefs0(p){await upsert('settings',{user_id:user?.id||'demo',prefs:p})}
 async function setPref(k,v){const p=prefs();p[k]=v;if(DB.settings[0])DB.settings[0].prefs=p;else DB.settings.push({user_id:user?.id||'demo',prefs:p});await savePrefs(p)}
 /* v13.12.3 기기 간 동기화: 알림 읽음·타이머·스톱워치·공지 닫음을 settings.prefs에 함께 저장 */
 let SYNC_APPLY=false,SYNC_T=null,SYNC_Q={},SYNC_BUSY=false;
 function syncQueue(part){if(mode!=='sb'||!user||SYNC_APPLY)return;Object.assign(SYNC_Q,part);clearTimeout(SYNC_T);SYNC_T=setTimeout(syncFlush,600)}
 async function syncFlush(){if(SYNC_BUSY||!Object.keys(SYNC_Q).length)return;SYNC_BUSY=true;const part=SYNC_Q;SYNC_Q={};
- try{const{data,error}=await sb.from('settings').select('prefs').eq('user_id',user.id).maybeSingle();if(error)throw error;
+ try{for(let i=0;PREF_W&&i<40;i++)await new Promise(r=>setTimeout(r,150));const n0=PREF_N;const{data,error}=await sb.from('settings').select('prefs').eq('user_id',user.id).maybeSingle();if(error)throw error;
+  if(PREF_W||PREF_N!==n0)throw new Error('설정 저장 중');
   const p={...(data?.prefs||{})};
   for(const[k,v]of Object.entries(part)){if(k==='syncNcRead'){const m={...(p.syncNcRead||{})};for(const[id,t]of Object.entries(v||{}))m[id]=Math.max(m[id]||0,t);const cut=Date.now()-40*864e5;for(const id of Object.keys(m))if(m[id]<cut)delete m[id];p.syncNcRead=m}else p[k]=v}
   const{error:e2}=await sb.from('settings').upsert({user_id:user.id,prefs:p,updated_at:new Date().toISOString()});if(e2)throw e2;
-  if(DB.settings[0])DB.settings[0].prefs=p;else DB.settings.push({user_id:user.id,prefs:p});
- }catch(e){console.warn('sync push',e);Object.assign(SYNC_Q,part)}
- SYNC_BUSY=false;if(Object.keys(SYNC_Q).length)syncFlush()}
-async function syncPull(){if(mode!=='sb'||!user||document.hidden)return;
- try{const{data,error}=await sb.from('settings').select('prefs').eq('user_id',user.id).maybeSingle();if(error||!data?.prefs)return;
+  if(PREF_N===n0){if(DB.settings[0])DB.settings[0].prefs=p;else DB.settings.push({user_id:user.id,prefs:p})}
+ }catch(e){console.warn('sync push',e);SYNC_Q={...part,...SYNC_Q}}
+ SYNC_BUSY=false;if(Object.keys(SYNC_Q).length){clearTimeout(SYNC_T);SYNC_T=setTimeout(syncFlush,1500)}}
+async function syncPull(){if(mode!=='sb'||!user||document.hidden||PREF_W)return;const n0=PREF_N;
+ try{const{data,error}=await sb.from('settings').select('prefs').eq('user_id',user.id).maybeSingle();if(error||!data?.prefs||PREF_W||PREF_N!==n0)return;
   const p=data.prefs;if(DB.settings[0])DB.settings[0].prefs={...DB.settings[0].prefs,...p};
   SYNC_APPLY=true;let changed=false;
   if(p.syncNcRead&&typeof ncRd==='function'){const r=ncRd();let ch=false;for(const[id,t]of Object.entries(p.syncNcRead))if((r[id]||0)<t){r[id]=t;ch=true}
@@ -3488,7 +3501,7 @@ function mtSetStep(n,auto){
  MT_STEP=((n%MT_STEPS.length)+MT_STEPS.length)%MT_STEPS.length;if(!auto)MT_AUTO=false;
  const turn=MT_STEPS[MT_STEP][0],guide=MT_STEPS[MT_STEP][2];
  document.querySelectorAll('[data-mt-seat]').forEach(el=>{const idx=+el.dataset.mtSeat,on=idx===turn;el.classList.toggle('is-turn',on);el.classList.remove('react-nod','react-shake','react-memo','react-type');const r=mtReact(idx,turn);if(r)el.classList.add(r);const b=el.querySelector('.mt-bubble');if(b)b.textContent=guide});
- document.querySelectorAll('.mt-step').forEach((el,i)=>el.classList.toggle('on',i===MT_STEP));
+ document.querySelectorAll('.mt-steps>.mt-step').forEach((el,i)=>el.classList.toggle('on',i===MT_STEP));
 }
 setInterval(()=>{if(typeof S==='undefined'||S.view!=='meeting'){MT_IN=false;return}if(MT_AUTO&&document.querySelector('.mt-office'))mtSetStep(MT_STEP+1,true)},4500);
 const mtDocs=()=>allDocFiles().filter(x=>x.kind==='회의실 자료').sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
@@ -3644,7 +3657,7 @@ function vMeeting(){
  setTimeout(()=>{if(tab==='meet'){mtRefresh(true);mtLinkShow();mtFileShow()}if(tab==='make')mkFileShow()},60);
  const ex=simple?['거래처 두 곳 중 어디와 계약할까','부서 송년회 장소 정하기','노트북 교체 A안 B안 비교']:['편도 수술 당일입원 vs 1박2일','내년 업무계획 우선순위 정하기','차량 교체 시기 판단'];
  const tabs=[['meet','🗣','회의하기'],['make','📊','자료 만들기'],['docs','📁','자료함']];
- const meet=`<div class="card mt-step">
+ const meet=`<div class="card mt-formcard">
   <div class="mt-stepn"><b>1</b><span>무엇을 의논할까요?</span></div>
   <label class="f"><input id="mtTopic" placeholder="예: ${esc(ex[0])}" autocomplete="off"></label>
   <div class="mini mt-ex">${ex.map(t=>`<button type="button" data-act="mtEx" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>
@@ -3677,7 +3690,7 @@ const mkFiles=id=>(DB.doc_files||[]).filter(f=>!f.deleted_at&&f.inbox_id===id&&f
 const mkRoot=x=>x.answers?.make?.root||x.id;
 function mkNotice(){const me=ACC.me;if(!(prefs().dad||(me&&!me.is_admin)))return'';return `<p class="mk-note">🔐 이 요청은 관리자(지훈님) 계정의 Claude가 처리해요. 보낸 주제·요청과 붙인 자료만 처리에 쓰이고, 다른 기록은 열리지 않아요.</p>`}
 function mkHTML(){const f=MK_FMT_SEL,F=MK_FMT[f];
- return `<div class="card mt-step mk">
+ return `<div class="card mt-formcard mk">
  <div class="mt-stepn"><b>1</b><span>어떤 파일로 만들까요?</span></div>
  <div class="mk-fmt">${Object.entries(MK_FMT).map(([k,[ic,l,s]])=>`<button type="button" data-act="mkFmt" data-v="${k}" aria-pressed="${f===k}"><span class="mk-ic">${ic}</span><b>${l}</b><small>${s}</small></button>`).join('')}</div>
  <div class="mt-stepn"><b>2</b><span>무엇을 만들까요?</span></div>
@@ -3691,7 +3704,7 @@ function mkHTML(){const f=MK_FMT_SEL,F=MK_FMT[f];
  ${mkListHTML(false)}`}
 function mkListHTML(compact){const rows=mkRows();const roots=[...new Set(rows.map(mkRoot))];
  const st={waiting:['만들기 대기','var(--warn)'],working:['만드는 중','var(--acc)'],done:['완성','var(--ok)'],error:['확인 필요','var(--bad)'],draft_req:['만드는 중','var(--acc)']};
- const items=roots.map(r=>{const vs=rows.filter(x=>mkRoot(x)===r).sort((a,b)=>(+(b.answers?.make?.ver||1))-(+(a.answers?.make?.ver||1)));const cur=vs[0],m=cur.answers?.make||{},F=MK_FMT[m.format]||MK_FMT.hwpx,s=st[cur.status]||[cur.status,'var(--muted)'];
+ const items=roots.map(r=>{const vs=rows.filter(x=>mkRoot(x)===r).sort((a,b)=>(+(b.answers?.make?.ver||1))-(+(a.answers?.make?.ver||1)));const cur=vs[0],m=cur.answers?.make||{},F=MK_FMT[m.format]||MK_FMT.hwpx,s=st[cur.status]||[cur.status,'var(--sub)'];
   const fl=vs.flatMap(v=>mkFiles(v.id).map(d=>({d,ver:v.answers?.make?.ver||1}))).sort((a,b)=>b.ver-a.ver);
   return `<div class="mk-item"><div class="mk-h"><span class="tag">${F[0]} ${F[1]}</span><b>${esc(m.title||cur.title||'자료')}</b><small style="color:${s[1]};font-weight:750">V${m.ver||1} · ${s[0]}</small></div>
   ${cur.status==='error'&&cur.note?`<p class="small" style="margin:.3rem 0;color:var(--bad)">${esc(cur.note)}</p>`:''}
@@ -4068,7 +4081,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.12.45',CACHE_VER='lotto-planner-13-12-45';
+const APP_VER='13.12.46',CACHE_VER='lotto-planner-13-12-46';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -5219,7 +5232,7 @@ function adminCfg(){const c=ACC.cfg||{};openDlg(`<h2>가입·공지 설정</h2>
   const b={action:'admin_config',signup_open:$('#acOpen').checked,max_accounts:+$('#acMax').value},n=$('#acNote').value.trim();if(n!==(c.notice||''))b.notice=n;
   try{ACC.cfg=(await admApi(b)).config}catch(e){$('#acfErr').textContent=e.message;return false}toast('저장했어요')})}
 /* 임시 비밀번호로 들어온 계정: 새 비밀번호부터 정한다 */
-function newPwScreen(){document.documentElement.dataset.theme=isNight()?'dark':'light';
+function newPwScreen(){document.documentElement.dataset.theme=lastDark()?'dark':'light';
  $('#root').innerHTML=`<div class="login"><form class="card" id="npForm" novalidate>${loginHead('새 비밀번호 정하기','임시 비밀번호로 들어왔어요. 앞으로 쓸 비밀번호를 정해 주세요')}
  <label class="f">임시 비밀번호<input type="password" id="npCur" maxlength="72" autocomplete="current-password"></label>
  <label class="f">새 비밀번호 <small class="muted">6자 이상</small><input type="password" id="npPw" maxlength="72" autocomplete="new-password"></label>
@@ -5936,8 +5949,11 @@ const dPack=()=>{const p=deco().pack;return p===undefined||p===''||p===null?'ber
 /* 공부 화면을 볼 때만 입혔다가, 다른 화면으로 가면 원래 모습으로 돌아온다 */
 
 function frameCSS(fr,k){const A=k.acc,B=k.accbg,C=':is(.st .card,.dc .card)',R=':root[data-deco][data-frame] '+C;const M={dash2:`${R}{border:2.5px dashed ${A}}`,dotframe:`${R}{border:3px dotted ${A}}`,double:`${R}{border:5px double ${A}}`,groove:`${R}{border:4px groove ${B}}`,ridge:`${R}{border:4px ridge ${B}}`,thick:`${R}{border:4px solid ${A}}`,thin:`${R}{border:1px solid ${A}}`,offset:`${R}{outline:2px solid ${B};outline-offset:5px}`,shadow2:`${R}{box-shadow:6px 6px 0 ${B}}`,glow:`${R}{box-shadow:0 0 0 2px ${B},0 0 18px ${B}}`,corner2:`${R}{position:relative}${R}::before{content:'';position:absolute;top:-.45rem;left:-.45rem;width:1.1rem;height:1.1rem;border-radius:50%;background:${A};box-shadow:0 0 0 3px ${B}}`,waveframe:`${R}{border:3px solid ${A};border-radius:1.4rem .4rem 1.4rem .4rem}`,scallop:`${R}{border:3px solid ${B};border-radius:1.6rem;box-shadow:inset 0 0 0 3px var(--cardsolid),inset 0 0 0 5px ${B}}`,zigzag:`${R}{border:3px dashed ${A};border-radius:.4rem}`,tape2:`${R}{position:relative}${R}::before{content:'';position:absolute;top:-.55rem;left:1.2rem;width:4.5rem;height:1.15rem;background:repeating-linear-gradient(45deg,${B} 0 8px,#fff8 8px 16px);transform:rotate(3deg);border-radius:2px}`,tape3:`${R}{position:relative}${R}::before{content:'';position:absolute;top:-.55rem;left:50%;margin-left:-2.25rem;width:4.5rem;height:1.15rem;background:repeating-linear-gradient(90deg,${A} 0 8px,${B} 8px 16px);opacity:.85;transform:rotate(-2deg);border-radius:2px}`,ribbon2:`${R}{position:relative;border:2px solid ${B}}${R}::before{content:'🎀';position:absolute;top:-.9rem;left:.8rem;font-size:1.4rem}`,stitch2:`${R}{outline:3px dashed ${A};outline-offset:-7px}`,stitch3:`${R}{outline:2.5px dashed ${A};outline-offset:-6px;box-shadow:inset 0 0 0 2px ${B}}`,round2:`${R}{border-radius:1rem}`,round3:`${R}{border-radius:2.6rem}`,square:`${R}{border-radius:.25rem}`,inset:`${R}{box-shadow:inset 0 0 0 3px ${B},inset 0 0 0 6px var(--cardsolid),inset 0 0 0 8px ${A}}`,gradient:`${R}{border:3px solid transparent;background:linear-gradient(var(--cardsolid),var(--cardsolid)) padding-box,linear-gradient(120deg,${A},${B},${A}) border-box}`,heartframe:`${R}{position:relative;border:2px solid ${B}}${R}::before{content:'💗';position:absolute;top:-.8rem;right:.8rem;font-size:1.25rem}`};return M[fr]||''}
+const hexOf=c=>{const x=hexOf.x||(hexOf.x=document.createElement('canvas').getContext('2d'));x.fillStyle='#000';x.fillStyle=c;return x.fillStyle};
+const hexMix=(a,b,t)=>{const A=hexOf(a),B=hexOf(b),v=(h,i)=>parseInt(h.slice(i,i+2),16);return'#'+[1,3,5].map(i=>Math.round(v(A,i)*t+v(B,i)*(1-t)).toString(16).padStart(2,'0')).join('')};
+const packDark=k=>k.dark?k:{...k,dark:1,bg:hexMix(k.acc,'#14131a',.1),card:hexMix(k.acc,'#1f1e27',.12),soft:hexMix(k.acc,'#292832',.16),line:hexMix(k.acc,'#3c3a47',.2),accbg:hexMix(k.acc,'#2a2833',.42),acc:hexMix(k.acc,'#ffffff',.36),accink:'#fdf6fb'};
 function applyDeco(){const r=document.documentElement;let e=document.getElementById('decoCss');if(!e){e=document.createElement('style');e.id='decoCss';document.head.append(e)}
- const d=deco(),k=PACKS[dPack()],on=inStudy()&&!!k;r.toggleAttribute('data-deco',on);r.dataset.frame=on?(d.frame??k.frame):'';if(!on){if(e.textContent)e.textContent='';return}
+ const d=deco(),k0=PACKS[dPack()],on=inStudy()&&!!k0,k=on&&r.dataset.theme==='dark'&&r.dataset.desk!=='glass'?packDark(k0):k0;r.toggleAttribute('data-deco',on);r.dataset.frame=on?(d.frame??k.frame):'';if(!on){if(e.textContent)e.textContent='';return}
  r.dataset.desk='';r.dataset.theme=k.dark?'dark':'light';r.dataset.style='cute';delete r.dataset.accent;delete r.dataset.bg;
  const f=DFONTS.find(x=>x[0]===(d.font??k.font))||DFONTS[0];dfLoad(f);r.style.setProperty('--ff',dfFam(f[2]));r.style.setProperty('--ffb',dfFam(f[3]||f[2]));if(S.view==='deco')DFONTS.forEach(dfLoad);
  const pat=d.pat??k.pat;let css=`:root[data-deco][data-style][data-style][data-theme]{--bg:${k.bg};--card:${k.card};--cardsolid:${k.card};--side:${k.card};--hover:${k.soft};--soft:${k.soft};--ink:${k.dark?'#f4efff':'#33232c'};--sub:${k.dark?'#c0b4dc':'#6d5964'};--line:${k.line};--acc:${k.acc};--accbg:${k.accbg};--accink:${k.accink};--accsoft:${k.soft};--sp:${k.acc}!important;--hero1:${k.card};--hero2:${k.soft};--hero3:${k.accbg};--heroink:${k.accink};--bgimg:none;}`;
@@ -7329,9 +7345,11 @@ function vGuide(){const cur=S.guideSec||'';
 
 /* ================= 테마·글씨 ================= */
 const loadedFonts=new Set();
+const lastDark=()=>{try{const t=localStorage.getItem('lotto-theme');if(t==='dark')return true;if(t==='system')return matchMedia('(prefers-color-scheme: dark)').matches;if(t==='auto')return isNight()}catch(e){}return false};
 function applyTheme(){
  const p=prefs(),r=document.documentElement;
  const dark=p.theme==='dark'||(p.theme==='auto'&&isNight())||(p.theme==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);
+ try{if(localStorage.getItem('lotto-theme')!==p.theme)localStorage.setItem('lotto-theme',p.theme)}catch(e){}
  r.dataset.theme=dark?'dark':'light';r.dataset.desk=isDesk()?'glass':'';if(isDesk())r.dataset.theme='dark';
  r.style.fontSize=(16*(+p.size||1))+'px';
  const f=FONTS.find(x=>x[0]===p.font)||FONTS[0];
@@ -7341,7 +7359,7 @@ function applyTheme(){
  r.style.setProperty('--chk',p.bigChk?'1.85rem':'1.4rem');
  const st=p.style||'pro';r.dataset.style=st;if(st==='cute'){r.dataset.accent=p.accent||'pink';if(p.bg&&p.bg!=='pastel')r.dataset.bg=p.bg;else delete r.dataset.bg}else{delete r.dataset.accent;delete r.dataset.bg}
  try{applyDeco()}catch(e){console.error(e)}
- const mt=document.querySelector('meta[name=theme-color]');if(mt&&!r.hasAttribute('data-deco'))mt.content=dark?'#201a29':'#fdfbf8';
+ const mt=document.querySelector('meta[name=theme-color]');if(mt&&!r.hasAttribute('data-deco'))mt.content=getComputedStyle(r).getPropertyValue('--bg').trim()||(dark?'#201a29':'#fdfbf8');
 }
 const WMODE=new URLSearchParams(location.search).has('widget');
 function render(){if(!mode)return;if(VIEW_SP[S.view])S.sp=VIEW_SP[S.view];applyTheme();document.documentElement.toggleAttribute('data-mv',prefs().fxForce===true);{const r0=document.documentElement,o0=SPACES[curSp()]||SPACES.sched;r0.dataset.sp=curSp();r0.style.setProperty('--sp',o0.c)}if(WMODE){$('#root').innerHTML=termHTML(widgetHTML());return}refreshStages();$('#root').innerHTML=termHTML(shell(VIEWS[S.view]())+(S.pick?pickBar():''));try{foldM();chatAfter();stImgs();fxSync()}catch(e){console.error(e)}}
@@ -7858,7 +7876,7 @@ async function logOut(ask=true){
  for(const st of[localStorage,sessionStorage])try{for(const k of Object.keys(st))if(/^sb-.+-auth-token/.test(k)||k==='lp-live')st.removeItem(k)}catch(e){}
  try{await navigator.credentials?.preventSilentAccess?.()}catch(e){}
  location.replace(location.pathname+'?out='+Date.now())}
-function loginHead(t,sub){const night=isNight();document.documentElement.dataset.theme=night?'dark':'light';return `<div class="pic">${lotto(night?'sleep':'happy',night?'moon':'heart')}</div><h1 style="text-align:center;margin:0">${t}</h1><p class="muted" style="text-align:center;margin:0">${sub}</p>`}
+function loginHead(t,sub){const night=isNight();document.documentElement.dataset.theme=lastDark()?'dark':'light';return `<div class="pic">${lotto(night?'sleep':'happy',night?'moon':'heart')}</div><h1 style="text-align:center;margin:0">${t}</h1><p class="muted" style="text-align:center;margin:0">${sub}</p>`}
 function loginScreen(msg=''){
  $('#root').innerHTML=`<div class="login"><form class="card" id="loginForm">${loginHead('로또 플래너','일정 · 할 일 · 근무 · 운동을 한곳에서')}
  ${sb?`<label class="f">아이디<input type="text" id="em" name="username" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(localStorage.getItem('lp-saved-email')||'')}"></label><label class="f">비밀번호<input type="password" id="pw" name="password" required autocomplete="current-password"></label><div class="lg-opt"><label><input type="checkbox" id="lgAuto" ${localStorage.getItem('lp-auto')!=='0'?'checked':''}> 자동 로그인</label><label><input type="checkbox" id="lgSave" ${localStorage.getItem('lp-saved-email')?'checked':''}> 아이디 저장</label></div>
@@ -7892,7 +7910,7 @@ function signupScreen(){
 }
 let PEND_T=null;
 function pendingScreen(){
- const rej=ACC.me?.status==='rejected';document.documentElement.dataset.theme=isNight()?'dark':'light';
+ const rej=ACC.me?.status==='rejected';document.documentElement.dataset.theme=lastDark()?'dark':'light';
  $('#root').innerHTML=`<div class="login"><div class="card"><div class="pic">${lotto('sleep','moon')}</div><h1 style="text-align:center;margin:0">${rej?'사용 승인이 안 됐어요':'승인을 기다리는 중이에요'}</h1>
  <p class="muted" style="text-align:center;margin:0">${rej?'관리자가 이 계정을 승인하지 않았어요.':'관리자가 승인하면 바로 쓸 수 있어요. 승인 전에는 아무 내용도 보거나 저장할 수 없어요.'}</p>
  <p class="small muted" style="text-align:center">${esc(ACC.me?.display_name||'')} · ${esc(idOf(user?.email))}</p><button class="btn pri" id="reChk">다시 확인</button><button class="btn" id="outBtn">로그아웃</button></div></div>`;
