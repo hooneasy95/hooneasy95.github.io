@@ -1536,6 +1536,23 @@ img,svg,video,canvas{max-width:100%}
 @media(max-width:480px){main{padding-left:.85rem;padding-right:.85rem}.vz-card{padding:.9rem}.wkg,.wkg-head,.wkg-all{grid-template-columns:1.55rem repeat(7,minmax(0,1fr))}.wkg-ev{font-size:.56rem;padding:.14rem .16rem}.slp-big{font-size:1.65rem}.board{gap:.55rem;grid-auto-rows:minmax(5.6rem,auto)}.wg-big{font-size:1.45rem}.tabbar{left:.4rem;right:.4rem}.tabbar button{font-size:.62rem;padding-left:.1rem;padding-right:.1rem}}
 @media(max-width:360px){main{padding-left:.65rem;padding-right:.65rem}.vz-card{padding:.75rem}.tabbar button{font-size:.58rem}}
 .shchip{display:inline-flex;align-items:center;gap:.32rem;border:1px solid var(--line);background:var(--soft);color:var(--sub);border-radius:999px;padding:.14rem .55rem;font:inherit;font-size:.72rem;font-weight:700;cursor:pointer;vertical-align:middle;white-space:nowrap}.shchip i{width:.5rem;height:.5rem;border-radius:50%;background:#9aa3b2;flex:none}.shchip.on{color:#137a4b;border-color:#bfe6d2;background:#e9f7ef}.shchip.on i{background:#22b573;box-shadow:0 0 0 3px rgba(34,197,115,.18)}
+/* 아빠용 모드 */
+.dadbar{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin:0 0 .8rem;padding:.6rem .75rem;border-radius:14px;background:var(--accsoft,#e7ecff);border:1px solid var(--line)}
+.dadbar{flex-wrap:nowrap}.dadbar>span{flex:1;min-width:0;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dadbar .btn{white-space:nowrap;padding-left:.7rem;padding-right:.7rem}
+.guide .gd-toc{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:1rem}
+.gd-chip{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:.55rem .85rem;font:inherit;font-weight:700;font-size:.98rem;cursor:pointer;min-height:2.6rem}
+.gd-chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.gd-sec{scroll-margin-top:4.5rem;margin-bottom:.9rem}.gd-sec.on{outline:2px solid var(--acc);outline-offset:2px}
+.gd-sec h2{font-size:1.25rem;margin:0 0 .6rem}
+.gd-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:.7rem}
+.gd-list li{line-height:1.6;padding:.55rem .7rem;border-radius:10px;background:var(--hover,rgba(0,0,0,.03))}.gd-list li b{display:block;font-size:1.05rem;margin-bottom:.1rem}.gd-list li span{font-size:1rem}
+[data-dad] .btn{min-height:2.75rem;font-size:1rem}
+[data-dad] .btn.sm{min-height:2.45rem;font-size:.97rem}
+[data-dad] .muted,[data-dad] .small.muted{color:var(--text);opacity:.78}
+[data-dad] h1{font-size:1.65rem}[data-dad] h2{font-size:1.2rem}
+[data-dad] .tabbar button span{font-size:.84rem;font-weight:750}
+[data-dad] .chip{min-height:2.4rem;font-size:.97rem}
+[data-dad] input,[data-dad] select,[data-dad] textarea{font-size:1.02rem}
 </style>
 </head>
 <body>
@@ -2229,8 +2246,8 @@ function subGo(apply){ /* 같은 화면 안 하위 탭 이동도 한 단계로 �
  if(!NAVS.length)NAVS=[b],NAVI=0;
  NAVS=NAVS.slice(0,NAVI+1);NAVS.push(a);if(NAVS.length>120)NAVS.shift();NAVI=NAVS.length-1;depth=NAVI;
  history.pushState({v:a.view,nav:NAVI},'','#'+a.view);return true}
-const ALL_VIEWS=['family','chat','all','home','whome','inbox','docs','dash','calendar','ai','meeting','tasks','personal','cycle','money','focus','attend','work','habits','gather','study','pet','deco','settings','more','trash'];let TAB_KEYS=['home','calendar','tasks','money','focus','work','habits'];const VIEW_KEYS=ALL_VIEWS;
-const HIDDEN=()=>{const p=prefs();const h=p.easy?['attend','work','focus']:p.solo?['work']:[];if(!p.showCycle)h.push('cycle');return h};const showV=k=>!HIDDEN().includes(k);
+const ALL_VIEWS=['guide','family','chat','all','home','whome','inbox','docs','dash','calendar','ai','meeting','tasks','personal','cycle','money','focus','attend','work','habits','gather','study','pet','deco','settings','more','trash'];let TAB_KEYS=['home','calendar','tasks','money','focus','work','habits'];const VIEW_KEYS=ALL_VIEWS;
+const HIDDEN=()=>{const p=prefs();const h=p.dad?['work','focus','study','deco','pet']:p.easy?['attend','work','focus']:p.solo?['work']:[];if(!p.showCycle)h.push('cycle');return h};const showV=k=>!HIDDEN().includes(k);
 const tabsOf=()=>(SPACES[curSp()]||SPACES.sched).tabs.filter(showV);const tabsOld=()=>{const t=(prefs().tabs||[]).filter(k=>ALL_VIEWS.includes(k)&&k!=='more'&&showV(k));return t.length?t:['home','calendar','tasks','money']};
 function go(v,before){let rp=false;if(dlg.open){dlg.close();if(dlgPushed){dlgPushed=false;rp=true}}
  if(v==='study'&&S.view!=='study')S.chrN=(S.chrN||0)+1;if(v==='pet'){S.petD=null;setTimeout(petLoad,50)}if(v!=='study')S.stkEd=false;S.pick=null;
@@ -2281,7 +2298,7 @@ function peek(){return'';if(!chars()||!prefs().showPeek||S.view==='home'||S.view
 /* v13: 휴대폰은 어디서나 같은 하단 5칸, 세부 화면은 위쪽 한 줄 */
 const M_WORK=['whome','inbox','docs','meeting','tasks','attend','work'];
 const mArea=()=>{const v=S.view;return v==='home'||v==='personal'||v==='gather'?'home':M_WORK.includes(v)?(tab2()==='work'?'tab2':'more'):v===TAB2[tab2()][0]||(v==='focus'&&tab2()==='study')?'tab2':v==='calendar'?'calendar':'more'};
-const tbTitle=()=>{const a=mArea();if(narrow()&&a!=='more')return{home:'오늘',tab2:esc(mName('app',tab2())),calendar:'달력'}[a];return S.view==='more'||S.view==='all'?'전체':esc(['chat','family','focus','trash','deco','study','pet'].includes(S.view)?({chat:'채팅',family:'메시지',focus:'집중',trash:'휴지통',deco:'꾸미기',study:'공부',pet:'로또 돌봄'})[S.view]:mName('app',curSp()))};
+const tbTitle=()=>{const a=mArea();if(narrow()&&a!=='more')return{home:'오늘',tab2:esc(mName('app',tab2())),calendar:'달력'}[a];return S.view==='more'||S.view==='all'?'전체':esc(['guide','chat','family','focus','trash','deco','study','pet'].includes(S.view)?({guide:'사용 설명서',chat:'채팅',family:'메시지',focus:'집중',trash:'휴지통',deco:'꾸미기',study:'공부',pet:'로또 돌봄'})[S.view]:mName('app',curSp()))};
 const SVG_ALL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.6"/><rect x="14" y="4" width="6" height="6" rx="1.6"/><rect x="4" y="14" width="6" height="6" rx="1.6"/><rect x="14" y="14" width="6" height="6" rx="1.6"/></svg>';
 /* v13.12.3 하단 탭바 커스터마이징: settings.prefs에 계정 단위 저장(같은 계정 폰·PC 연동, 다른 계정과 분리) */
 const TB_VIEWS=['home','whome','calendar','more','money','study','meeting','docs','work','pet','tasks','dash','ai','inbox','attend','habits','focus','family','personal','settings'];
@@ -2400,7 +2417,7 @@ function shell(inner){
  ${mOrd('app').filter(k=>k!=='settings'&&!mHid('app').includes(k)).map(k=>spBtn([k,SPACES[k]])).join('')}<span class="spacer" style="flex:1"></span>${SH_V.includes(S.view)?`<button class="nav" data-act="shareView">${icon('sns')}<span>공유하기</span></button>`:''}${bellBtn(1)}<button class="nav" data-act="search">${icon('search')}<span>검색</span></button>${spBtn(['settings',SPACES.settings])}
  <div class="side-foot">${mode==='demo'?'체험 모드 · 이 기기에만 저장돼요':`서버에 저장 중<br>${esc(idOf(user?.email))}`}<br><button class="btn ghost sm" data-act="logout" style="padding:0">${mode==='demo'?'로그인 화면으로':'로그아웃'}</button></div></aside>
  <div><header class="topbar">${sub?`<button class="ib" data-act="back" aria-label="뒤로 가기">${icon('back')}</button>`:''}<b class="tb-title">${tbTitle()}</b><span class="spacer"></span><button class="ib" data-act="search" aria-label="검색">${icon('search')}</button>${bellBtn()}${SH_V.includes(S.view)?`<button class="ib" data-act="shareView" aria-label="이 화면 공유하기">${icon('sns')}</button>`:''}${awakeOn()?`<button class="ib awk" data-act="awake" aria-label="화면 켜 두기 끄기" title="화면 켜 두는 중"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"/></svg></button>`:''}<button class="ib" data-act="spGo" data-v="settings" aria-label="설정">${icon('settings')}</button></header>
- <main id="main" class="sp-${sp}">${narrow()?subM():S.view!=='more'&&tabs.length>1?`<nav class="subnav"><span class="sn-name">${o.ic} ${o.name}</span>${tabs.map(k=>`<button data-go="${k}" ${S.view===k?'aria-current="page"':''}>${icon(k)}${tabLab(k)}</button>`).join('')}</nav>`:''}${sp==='work'&&S.view!=='more'&&S.view!=='whome'?`<div id="clockbar">${clockbar()}</div>`:'<div id="clockbar" hidden></div>'}${noticeBar()}<div class="vin">${S.view==='home'?doodle():''}${inner}${relBar()}</div></main></div>
+ <main id="main" class="sp-${sp}">${narrow()?subM():S.view!=='more'&&tabs.length>1?`<nav class="subnav"><span class="sn-name">${o.ic} ${o.name}</span>${tabs.map(k=>`<button data-go="${k}" ${S.view===k?'aria-current="page"':''}>${icon(k)}${tabLab(k)}</button>`).join('')}</nav>`:''}${sp==='work'&&S.view!=='more'&&S.view!=='whome'?`<div id="clockbar">${clockbar()}</div>`:'<div id="clockbar" hidden></div>'}${noticeBar()}<div class="vin">${prefs().dad&&S.view!=='guide'?dadBar():''}${S.view==='home'?doodle():''}${inner}${relBar()}</div></main></div>
  ${tabbarHTML()}${stkTray()}${S.view==='study'&&S.stFull&&stRun()?stFull():''}${S.view==='study'&&S.pmBig?pmFull():''}</div>`;
 }
 const chars=()=>prefs().showCharacters;
@@ -3618,11 +3635,11 @@ document.addEventListener('input',e=>{const r=e.target.closest?.('[data-energy]'
 const SPACES={sched:{name:'일정',ic:'📅',c:'#3b5bdb',sub:'오늘 일정표·달력·개인 일정',tabs:['home','gather','calendar','personal']},work:{name:'업무',ic:'💼',c:'#1f4e8c',sub:'받은 공문함·문서함·마감·보드·근태',tabs:['whome','inbox','docs','tasks','attend','work']},money:{name:'살림',ic:'💰',c:'#0ca678',sub:'가계부·영수증·카드',tabs:['money']},study:{name:'공부',ic:'📚',c:'#c2417c',sub:'순공 시간·계획·복습·시험',tabs:['study','focus','deco']},pet:{name:'로또',ic:'🐶',c:'#c2571a',sub:'산책·밥·병원 인수인계',tabs:['pet']},habits:{name:'운동',ic:'🏃',c:'#f08c00',sub:'운동·산책 체크',tabs:['habits']},cycle:{name:'달빛 노트',ic:'🌙',c:'#d6336c',sub:'주기 기록·예측',tabs:['cycle']},ai:{name:'AI 비서',ic:'🤖',c:'#6d5efc',sub:'공문 분석·대화·회의실',tabs:['ai','meeting']},all:{name:'전체',ic:'⋯',c:'#5c7cfa',sub:'가족 채팅·꺼 둔 기능까지 바로',tabs:['all','family']},dash:{name:'한눈에 보기',ic:'📊',c:'#495057',sub:'모든 기능을 한 화면에',tabs:['dash']},settings:{name:'설정',ic:'⚙️',c:'#868e96',sub:'화면·계정·Claude 연결',tabs:['settings']}};
 const SP_SVG={pet:'<circle cx="7" cy="10" r="1.9"/><circle cx="17" cy="10" r="1.9"/><circle cx="10" cy="6.2" r="1.9"/><circle cx="14" cy="6.2" r="1.9"/><path d="M12 11.5c-3 0-5.2 3-5.2 5.2 0 1.9 1.5 2.5 2.8 2.300 1-.2 1.600-.5 2.400-.5s1.400.3 2.400.5c1.300.2 2.800-.4 2.800-2.300 0-2.200-2.200-5.200-5.200-5.200z"/>',study:'<path d="M12 6.5C10 5 7 4.6 3.5 5v13.5c3.5-.4 6.500 0 8.500 1.500 2-1.500 5-1.900 8.500-1.500V5C17 4.600 14 5 12 6.500z"/><path d="M12 6.500V20"/>',all:'<circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>',sched:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',work:'<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/>',money:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/>',habits:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',cycle:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',ai:'<path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/><path d="M18.5 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',dash:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>',settings:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'};
 for(const [k,o] of Object.entries(SPACES))o.ic=`<svg class="svi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SP_SVG[k]||''}</svg>`;
-const VIEW_SP={home:'sched',calendar:'sched',personal:'sched',whome:'work',inbox:'work',docs:'work',tasks:'work',attend:'work',work:'work',focus:'study',study:'study',gather:'sched',pet:'pet',deco:'study',money:'money',habits:'habits',cycle:'cycle',ai:'ai',meeting:'ai',dash:'dash',settings:'settings',all:'all',family:'all',chat:'all'};
-const TABL={all:'기능 모음',family:'메시지',chat:'채팅',home:'오늘',calendar:'달력',personal:'개인',whome:'마감',inbox:'공문함',docs:'문서함',tasks:'보드',attend:'근태',work:'수당',meeting:'회의실',pet:'로또',gather:'모아보기',study:'공부',focus:'집중 시작',deco:'꾸미기'};
+const VIEW_SP={guide:'settings',home:'sched',calendar:'sched',personal:'sched',whome:'work',inbox:'work',docs:'work',tasks:'work',attend:'work',work:'work',focus:'study',study:'study',gather:'sched',pet:'pet',deco:'study',money:'money',habits:'habits',cycle:'cycle',ai:'ai',meeting:'ai',dash:'dash',settings:'settings',all:'all',family:'all',chat:'all'};
+const TABL={guide:'사용 설명서',all:'기능 모음',family:'메시지',chat:'채팅',home:'오늘',calendar:'달력',personal:'개인',whome:'마감',inbox:'공문함',docs:'문서함',tasks:'보드',attend:'근태',work:'수당',meeting:'회의실',pet:'로또',gather:'모아보기',study:'공부',focus:'집중 시작',deco:'꾸미기'};
 const tabLab=k=>TABL[k]||L(k);
 const curSp=()=>VIEW_SP[S.view]||S.sp||'sched';
-const spOn=k=>k!=='cycle'||prefs().showCycle;
+const spOn=k=>(k!=='cycle'||prefs().showCycle)&&!(prefs().dad&&['study','pet','cycle'].includes(k));
 function spGo(k){const o=SPACES[k];if(!o||!spOn(k))return;const v=o.tabs.find(showV)||o.tabs[0];if(curSp()!==k){const d=document.createElement('div');d.className='wssplash';d.style.setProperty('--sp',o.c);d.innerHTML=`<div><span class="wss-ic">${o.ic}</span><b>${o.name}</b><small>${o.sub}</small></div>`;document.body.append(d);setTimeout(()=>d.classList.add('out'),360);setTimeout(()=>d.remove(),760)}S.sp=k;go(v)}
 const TOOLS=[['talk','로또와 대화','말로 묻고 듣기','mic'],['appsDlg','다른 앱 연결','뮤즈·피클·Claude','share'],['brNow','오늘 브리핑','지금 다시 보기','calendar'],['kakaoOpen','카톡 열기','카카오톡 바로 열기','share'],['shareDay','오늘 일정 공유','카톡·문자로 보내기','calendar'],['docAI','공문서 분석','사진 → 마감·할 일','ai'],['ftQuick','집중 시작','바로 시작','focus'],['widget','PC 미니 위젯','작은 창으로','calendar'],['search','검색','전체에서 찾기','search'],['exportDlg','내보내기','엑셀·CSV','download'],['trash','휴지통','지운 항목 7일 보관·복구','trash']];
 /* v11.7: 가족 — 항목별 공유 · 보이는 것 모아 보기 · 채팅·쪽지(실시간, 로또 이모티콘) */
@@ -3818,7 +3835,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.12.41',CACHE_VER='lotto-planner-13-12-41';
+const APP_VER='13.12.42',CACHE_VER='lotto-planner-13-12-42';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -4871,7 +4888,7 @@ function vSettings(){
  const sun=sunTimes(new Date(),p.lat,p.lon);
  return `<h1>${esc(L('settings'))}</h1><div class="grid g2" style="margin-top:.8rem">
  <div class="card"><h2>사용 방식</h2><p class="small muted" style="margin-top:0">혼자 쓰는 분(예: 아버님)은 「솔로 모드」를 고르면 아내 근무·연결 계정 같은 부부용 기능과 교대근무·근무 단가·수당 계산이 모두 빠지고, 평일 출퇴근(회사원) 기준으로 바뀌어요. 다른 사람 기록은 원래부터 보이지 않아요.</p>
- <div class="seg" style="flex-wrap:wrap">${[['couple','부부·교대근무'],['solo','솔로 모드'],['easy','솔로 · 큰 글씨 쉬운 화면']].map(([k,l])=>`<button data-act="setUse" data-v="${k}" aria-pressed="${(p.easy?'easy':p.solo?'solo':'couple')===k}">${l}</button>`).join('')}</div></div>
+ <div class="seg" style="flex-wrap:wrap">${[['couple','부부·교대근무'],['solo','솔로 모드'],['easy','솔로 · 큰 글씨 쉬운 화면'],['dad','아빠용 (회사원)']].map(([k,l])=>`<button data-act="setUse" data-v="${k}" aria-pressed="${(p.dad?'dad':p.easy?'easy':p.solo?'solo':'couple')===k}">${l}</button>`).join('')}</div>${p.dad?`<p class="small" style="margin:.6rem 0 0">아빠용 화면이에요. 글씨와 버튼이 크고, 회사 일에 필요한 기능만 보여요. 화면마다 위에 있는 「❓ 사용법」을 누르면 그 화면 설명이 나와요.</p><div class="row" style="margin-top:.5rem"><button class="btn pri" data-act="guide">📖 사용 설명서 보기</button></div>`:''}</div>
  <div class="card"><h2>기록 지키기 · 백업</h2><p class="small muted" style="margin-top:0">기록은 절대 잃지 않게, 전체 백업 파일을 받아 두세요. 복원할 때는 확인 창이 먼저 떠요.</p><p class="small" style="margin:.2rem 0"><b>${bkWhen()}</b></p><div class="bk-line"><button class="btn pri sm" data-act="backupOut">전체 백업 받기(JSON)</button><label class="btn sm">백업 복원하기<input type="file" accept=".json,application/json" id="bkIn" hidden></label></div><div class="mini" style="margin-top:.7rem"><button data-act="exportDlg">${icon('download')}내보내기(엑셀·CSV)</button><button data-act="icsOut">${icon('calendar')}일정 .ics</button><button data-act="voice">${icon('mic')}말로 입력</button><button data-act="search">${icon('search')}전체 검색</button>${mode==='demo'?`<button data-act="sampleClear">${icon('trash')}예시 지우기</button>`:''}</div><p class="small muted" style="margin:.7rem 0 0">앱 버전 v${APP_VER} · 캐시 ${CACHE_VER}</p></div>
  <div class="card"><h2>PC 넓은 화면</h2><p class="small muted" style="margin-top:0">앱은 「일정」에서 시작해요. 위쪽 이름(📅 일정 ▾)을 누르면 다른 기능으로 바뀌어요.</p><p class="small muted" style="margin:.8rem 0 .3rem">PC처럼 넓은 화면</p><div class="seg"><button data-act="deskLook" data-v="glass" aria-pressed="${p.deskLook!=='off'}">유리 대시보드</button><button data-act="deskLook" data-v="off" aria-pressed="${p.deskLook==='off'}">휴대폰과 같게</button></div><p class="small muted" style="margin:.9rem 0 .3rem">PC 첫 화면 배치</p><div class="dk-pick">${DESK_LAYOUTS.map(([k,l,d])=>`<button data-act="deskHome" data-v="${k}" aria-pressed="${(p.deskHome||'today')===k}"><b>${l}</b><small>${d}</small></button>`).join('')}</div></div>
  ${aiSettingsCard()}
@@ -6992,7 +7009,90 @@ async function ncChat(x){S.chatConn=x.cid;CHAT.tab=x.k;CHAT.q='';CHAT.reply=null
 const ACT_NC=(id,v)=>({ncOpen});
 
 document.addEventListener('change',e=>{if(e.target.id==='awkIn')awakeSet(e.target.checked)});document.addEventListener('lp-act',()=>calLinksDlg());
-const VIEWS={family:vFamily,chat:vChat,all:vWhole,inbox:vInbox,docs:vDocs,whome:vWorkHome,dash:()=>prefs().boardFree?vBoard():vDash(),ai:vAI,meeting:vMeeting,personal:vPersonal,cycle:vCycle,study:vStudy,gather:vGather,pet:vPet,deco:vDeco,more:vWhole,attend:vAttend,money:vMoney,home:vSched,calendar:vCalendar,tasks:vTasks,focus:vFocus,work:vWork,habits:vHabits,settings:vSettings,trash:vTrash};
+const VIEWS={guide:vGuide,family:vFamily,chat:vChat,all:vWhole,inbox:vInbox,docs:vDocs,whome:vWorkHome,dash:()=>prefs().boardFree?vBoard():vDash(),ai:vAI,meeting:vMeeting,personal:vPersonal,cycle:vCycle,study:vStudy,gather:vGather,pet:vPet,deco:vDeco,more:vWhole,attend:vAttend,money:vMoney,home:vSched,calendar:vCalendar,tasks:vTasks,focus:vFocus,work:vWork,habits:vHabits,settings:vSettings,trash:vTrash};
+
+/* ================= 아빠용 모드: 화면마다 사용법 + 사용 설명서 ================= */
+const GD_MAP={home:'sched',gather:'sched',personal:'sched',calendar:'sched',whome:'work',tasks:'work',inbox:'inbox',docs:'docs',attend:'attend',money:'money',habits:'habits',ai:'ai',meeting:'meeting',settings:'settings'};
+const GUIDE=[
+ ['start','🧭','처음 쓰실 때','all',null,[
+  ['화면 아래 메뉴','맨 아래 줄에 「오늘」「업무」「달력」「전체」 버튼이 있어요. 가운데 둥근 「＋」는 무엇이든 새로 적는 버튼이에요.'],
+  ['「전체」 버튼','모든 기능이 모여 있는 곳이에요. 찾는 기능이 안 보이면 「전체」를 누르고 위 검색 칸에 이름을 적으세요(예: 출퇴근, 가계부).'],
+  ['맨 위 버튼','돋보기는 검색, 종은 알림, 톱니바퀴는 설정이에요. 왼쪽 위 「‹」는 바로 전 화면으로 돌아가요.'],
+  ['화면마다 사용법','어느 화면이든 맨 위 줄의 「❓ 사용법」을 누르면 그 화면 설명으로 바로 오고, 「📖 전체」를 누르면 이 설명서 처음으로 와요.'],
+  ['잘못 눌렀을 때','지운 것은 「전체 → 휴지통」에서 되살릴 수 있어요. 겁내지 말고 눌러 보셔도 돼요.']]],
+ ['sched','📅','일정 · 달력','home',null,[
+  ['오늘 화면','오늘 할 일과 다가오는 일정이 보여요. 다 한 일은 왼쪽 동그라미를 눌러 체크하세요.'],
+  ['빠르게 적기','「적기만 하세요」 칸에 「내일 3시 회의」처럼 평소 말투로 적으면 날짜·시간을 알아서 넣어요. 마이크를 누르면 말로도 돼요.'],
+  ['달력','아래 「달력」을 누르면 한 달이 보여요. 날짜를 누르면 그날 일정이 나오고, 빈 날을 누르면 일정을 새로 넣을 수 있어요.'],
+  ['일정 고치기·지우기','일정을 누르면 내용이 열려요. 고친 뒤 「저장」, 필요 없으면 「지우기」를 누르세요.']]],
+ ['work','💼','업무 · 마감 · 보드','whome',null,[
+  ['마감','「업무」를 누르면 기한 지남 · 오늘 마감 · 7일 안 마감 숫자가 먼저 보여요. 빨간색일수록 급한 일이에요.'],
+  ['할 일 넣기','「추가」나 가운데 「＋」로 할 일을 넣고 마감 날짜를 정하세요. 마감 하루 전·당일에 알려 드려요.'],
+  ['보드','보드는 할 일을 「할 일 → 작성 중 → 검토·결재 → 끝」 칸으로 나눠 보는 화면이에요. 카드를 눌러 단계를 바꿀 수 있어요.']]],
+ ['inbox','📥','받은 공문함','inbox',null,[
+  ['공문 넣기','「＋ 공문 넣기」를 누르고 공문 파일(PDF·한글·사진·ZIP)을 고르세요. PC에서는 화면에 끌어다 놓아도 돼요.'],
+  ['처리','넣을 때 「확인」만 누르면 앱이 알아서 읽고 마감·할 일·필요한 문서를 정리해요. 따로 말할 필요 없어요.'],
+  ['결과 넣기','결과가 뜨면 내용을 보고, 체크한 것만 업무·일정에 들어가요. 체크 안 한 것은 들어가지 않아요.'],
+  ['주의','대외비·개인정보가 담긴 공문은 올리지 마세요.']]],
+ ['docs','🗂','문서함','docs',null,[
+  ['무엇이 있나','공문을 처리하거나 회의를 하면 만든 문서가 공문별로 묶여 여기 모여요.'],
+  ['문서 열기','문서를 누르면 「미리 보기」로 먼저 보고, 「한글 파일 받기」로 한글(HWPX) 파일을 내려받아요.'],
+  ['회의에 올리기','「문서 골라 회의실에 넣기」를 누르면 그 문서를 놓고 AI 회의를 할 수 있어요.']]],
+ ['attend','⏰','출퇴근','attend',null,[
+  ['출근·퇴근','회사에 도착하면 「출근하기」, 나갈 때 「퇴근하기」를 누르세요. 잊었으면 「직접 입력」으로 시간을 적으면 돼요.'],
+  ['통계','이번 달 출근한 날, 총 근무, 평균 출근·퇴근 시간이 자동으로 계산돼요.'],
+  ['월간 보고서','매달 1일이 지나 앱을 열면 지난달 출퇴근 보고서가 자동으로 만들어져요. 인쇄·PDF로 뽑을 수도 있어요.']]],
+ ['money','💰','살림 · 가계부','money',null,[
+  ['기록','「＋ 기록」을 누르고 금액과 쓴 곳을 적으세요. 「📷 영수증」으로 영수증을 찍으면 금액을 읽어 넣어요.'],
+  ['요약','이번 달 지출, 지난달과 비교, 예산이 얼마 남았는지 한눈에 보여요.'],
+  ['내 기록만','기록은 본인 계정에만 보여요. 다른 사람은 볼 수 없어요.']]],
+ ['habits','🏃','운동 체크','habits',null,[
+  ['체크','운동한 날을 누르면 ✓가 생겨요. 다시 누르면 지워져요.'],
+  ['항목 추가','「＋ 항목」으로 걷기·등산처럼 하고 싶은 운동을 넣고, 일주일에 몇 번 할지 정하세요.'],
+  ['기록','체크할 때 운동 종류와 시간을 적어 두면 주·월 합계가 나와요.']]],
+ ['ai','🤖','AI 비서 (자세히)','ai',null,[
+  ['무엇을 하나','AI 비서는 말로 부탁하면 일정·할 일을 대신 넣어 주고, 오늘 할 일을 정리해 주는 도우미예요.'],
+  ['1. 들어가기','아래 「전체」 → 「AI 비서」를 누르세요. 첫 화면 「회의실」 옆 버튼으로도 갈 수 있어요.'],
+  ['2. 부탁하기','맨 아래 대화 칸에 평소 말투로 적고 「보내기」를 누르세요. 예: 「금요일까지 결과 보고 할 일 넣어 줘」, 「내일 오후 3시 부서 회의 추가해 줘」. 마이크 버튼을 누르면 말로 해도 돼요.'],
+  ['3. 예시 버튼','「오늘 뭐부터 하면 돼?」 같은 회색 예시 버튼을 누르면 그 말이 바로 보내져요. 처음엔 이걸로 시작해 보세요.'],
+  ['4. 「넣기」로 확정','비서가 일정·할 일을 만들면 대답 밑에 「넣기」 버튼이 붙어요. 누르기 전에는 아무것도 바뀌지 않아요. 여러 개면 「모두 넣기」를 누르세요.'],
+  ['5. 잘못 넣었을 때','대화 칸에 「취소해」라고 적으면 방금 넣은 것을 되돌려요. 지우거나 보내는 일은 항상 한 번 더 물어봐요.'],
+  ['오늘 정리 칸','놓치면 안 되는 것(기한 지난 일·오늘 마감), 어제 한 일, 오늘·내일·이번 주 할 일이 자동으로 보여요. 「🧭 오늘 브리핑」을 누르면 무엇부터 할지 순서를 정리해 줘요.'],
+  ['알림 타이머','「5분」「10분」「30분」 버튼을 누르거나, 대화에 「20분 뒤 결재 확인 알림」처럼 적으면 시간이 되면 알려 줘요. 끝나기 1분 전에도 한 번 알려요. 앱이 열려 있을 때 확실히 울려요.'],
+  ['공문서 분석','「📄 공문서 분석」을 누르고 공문 사진이나 PDF를 넣으면 마감·할 일을 뽑아 줘요. 결과도 「넣기」를 눌러야 들어가요.'],
+  ['말로 대화하기','「로또와 말로 대화하기」를 누르면 손을 안 쓰고 말로 묻고 대답을 들을 수 있어요.'],
+  ['기본 비서와 Claude','처음에는 「기본 비서」로 돼요. 더 똑똑하게 쓰려면 「⚙️ 연결 설정」에서 Claude를 연결해야 하는데, 이건 따로 요금이 드니 지훈이에게 먼저 물어보세요.'],
+  ['주의','Claude를 연결하면 대화와 공문 사진이 Claude 서버로 보내져요. 회사 대외비·개인정보는 넣지 마세요.']]],
+ ['meeting','🏢','AI 회의실 (자세히)','meeting',null,[
+  ['무엇을 하나','고민되는 주제를 보내면 여러 AI 담당자가 차례로 의견을 내고, 마지막에 결론과 할 일을 정리해 주는 회의실이에요. 혼자 결정하기 어려운 일을 맡겨 보세요.'],
+  ['1. 들어가기','「AI 비서」 화면의 「🏢 AI 회의실 입장」을 누르거나, 첫 화면의 「회의실」 버튼을 누르세요.'],
+  ['2. 주제 적기','맨 위 칸에 회의 주제를 한 줄로 적으세요. 예: 「부서 송년회 장소 두 곳 중 어디가 나을까」, 「노트북 교체 A안 B안 비교」.'],
+  ['3. 추가 설명','「추가 설명」 칸에 예산·날짜·꼭 따져야 할 점을 적으면 회의가 더 정확해져요. 비워도 돼요.'],
+  ['4. 자료 붙이기(선택)','「📎 회의 자료 파일 첨부」로 PDF·사진·한글·워드·엑셀 파일을 붙이면 그 내용을 놓고 회의해요. 인터넷 기사 주소는 「외부 링크」 칸에 붙여 넣고 「링크 추가」를 누르세요.'],
+  ['5. 회의 시작','「회의 시작하기」를 누르면 바로 아래 「실시간 회의」 목록에 회의가 올라가요.'],
+  ['6. 진행 상태 보기','목록 왼쪽 표시를 보세요. 「접수 대기」 → 「회의 중」 → 「회의 끝」 순서로 바뀌어요. 「확인 필요」가 뜨면 내용을 고쳐 다시 보내세요. 접수까지 시간이 걸릴 수 있으니 가끔 「새로고침」을 눌러 주세요.'],
+  ['7. 발언 읽기','회의 제목을 누르면 펼쳐져서 담당자들의 발언이 채팅처럼 차례로 쌓여요. 다 읽었으면 「회의 내용 접기」를 누르세요.'],
+  ['회의 순서','안건 정리 → 자료 조사 → 깊이 있는 연구 → 실행 방법 → 논리·위험 검토 → 서로 반박·검수 → 최종안 → 결론과 담당 배정 순서로 진행돼요. 화면 아래 「조직도」에서 누가 무엇을 맡는지 볼 수 있어요.'],
+  ['8. 결과 쓰기','회의가 끝나면 「회의 요약」이 나와요. 「📄 결론으로 문서 고치기·만들기」를 누르면 결론으로 보고서를 만들고, 「회의 공유하기」로 다른 사람에게 보낼 수 있어요.'],
+  ['문서함에 저장','회의 내용을 남겨 두고 싶으면 「문서함에 저장」을 누르세요. 아래 「회의실 자료」와 문서함에서 다시 볼 수 있어요.'],
+  ['내 회의는 나만','회의 주제와 내용은 본인 계정에만 보여요. 그래도 회사 대외비·개인정보는 넣지 마세요.']]],
+ ['settings','⚙️','설정 · 글씨 크기 · 로그아웃','settings',null,[
+  ['글씨 크기','설정 → 「화면 · 글씨 · 근무 시간」에서 글씨를 더 크게 하거나 줄일 수 있어요.'],
+  ['근무 시간','같은 곳에서 출근·퇴근·점심 시간을 맞춰 두면 알림과 출퇴근 계산이 정확해져요.'],
+  ['화면 모드','설정 → 「계정 · 가족」 → 「사용 방식」에서 지금 쓰는 「아빠용 (회사원)」 화면을 고를 수 있어요. 다른 방식을 눌러도 기록은 그대로예요.'],
+  ['로그아웃','설정 → 「계정 · 가족」 맨 아래 「로그아웃」을 누르세요. 다시 들어올 때는 이메일과 비밀번호를 넣으면 돼요.']]],
+ ['faq','❓','자주 묻는 것','all',null,[
+  ['기능이 안 보여요','「전체」를 누르고 맨 위 찾기 칸에 기능 이름을 적어 보세요.'],
+  ['알림이 안 와요','이 앱은 열려 있을 때 알림이 확실히 와요. 중요한 일은 휴대폰 홈 화면에 앱을 꺼내 두고 자주 열어 보세요.'],
+  ['화면이 이상해요','앱을 완전히 닫았다가 다시 열어 보세요. 그래도 그러면 지훈이에게 화면을 찍어 보내 주세요.']]]
+];
+function dadBar(){const k=GD_MAP[S.view]||'start',g=GUIDE.find(x=>x[0]===k);
+ return `<div class="dadbar"><span>${g[1]} <b>${esc(g[2].replace(/ \(자세히\)/,''))}</b></span><button class="btn sm" data-act="guide" data-v="${k}">❓ 사용법</button><button class="btn ghost sm" data-act="guide" aria-label="사용 설명서 전체">📖 전체</button></div>`}
+function vGuide(){const cur=S.guideSec||'';
+ return `<div class="guide"><h1 style="margin:0 0 .3rem">📖 사용 설명서</h1><p class="muted" style="margin:0 0 .8rem">궁금한 부분을 누르면 바로 그 설명으로 가요. 설명 밑의 「이 화면 열기」를 누르면 그 기능으로 이동해요.</p>
+ <div class="gd-toc">${GUIDE.map(([k,ic,t])=>`<button class="gd-chip ${k===cur?'on':''}" data-act="guideTo" data-v="${k}">${ic} ${esc(t)}</button>`).join('')}</div>
+ ${GUIDE.map(([k,ic,t,v,,items])=>`<section class="card gd-sec ${k===cur?'on':''}" id="gd-${k}"><h2>${ic} ${esc(t)}</h2><ul class="gd-list">${items.map(([h,d])=>`<li><b>${esc(h)}</b><span>${esc(d)}</span></li>`).join('')}</ul>${v&&showV(v)?`<div class="row" style="margin-top:.6rem"><span class="spacer"></span><button class="btn pri" data-go="${v}">이 화면 열기 ›</button></div>`:''}</section>`).join('')}
+ <p class="small muted" style="text-align:center;margin:1rem 0">모르는 게 있으면 언제든 이 설명서를 다시 열어 보세요.</p></div>`}
 
 /* ================= 테마·글씨 ================= */
 const loadedFonts=new Set();
@@ -7004,7 +7104,7 @@ function applyTheme(){
  const f=FONTS.find(x=>x[0]===p.font)||FONTS[0];
  if(f[3]&&!loadedFonts.has(f[0])){const l=document.createElement('link');l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${f[3]}&display=swap`;document.head.append(l);loadedFonts.add(f[0])}
  r.style.setProperty('--ff',f[2]);
- document.body.classList.toggle('bold',!!p.bold);
+ document.body.classList.toggle('bold',!!p.bold);r.toggleAttribute('data-dad',!!p.dad);
  r.style.setProperty('--chk',p.bigChk?'1.85rem':'1.4rem');
  const st=p.style||'pro';r.dataset.style=st;if(st==='cute'){r.dataset.accent=p.accent||'pink';if(p.bg&&p.bg!=='pastel')r.dataset.bg=p.bg;else delete r.dataset.bg}else{delete r.dataset.accent;delete r.dataset.bg}
  try{applyDeco()}catch(e){console.error(e)}
@@ -7329,7 +7429,7 @@ document.addEventListener('click',async e=>{
   ...ACT_ST(id,v,day),...ACT_DC(id,v),...ACT_LK(id,v),...ACT_MT(id,v),...ACT_RL(id,v),...ACT_PT(id,v),...ACT_SH(),...ACT_GT(id,v,day),...ACT_DM(id,v),...ACT_FX(id,v),...ACT_DS(id,v),...ACT_LN(),...ACT_PM(id,v),scnTap,...ACT_AP(id,v),...ACT_BR(id,v),...ACT_MI(id,v),...ACT_GM(id,v),makeNow,...ACT_NC(id,v),talk:()=>talkOpen(),
   nextMsg:()=>{msgOff++;render()},moreMenu:()=>go('more'),addSheet:()=>addSheet(),voice:()=>voiceStart(),exportDlg:()=>exportDlg(),editTabs:()=>editTabs(),ftEdit:()=>ftEditDlg(),
   paySet:()=>paySetDlg(),payMode:async()=>{const p=prefs();p.pay={...(p.pay||{}),mode:v};await savePrefs(p);render()},myDuty:async()=>{const p=prefs();p.myDuty=v;p.pay={...(p.pay||{}),mode:v==='일근'?'day':'shift'};await savePrefs(p);render();toast(v==='일근'?'일근(비현업)으로 바꿨어요':'교대(현업)으로 바꿨어요')},
-  setTheme:async()=>{await setPref('theme',v);render()},setStyle:async()=>{await setPref('style',v);render();toast(v==='pro'?'전문가 스타일로 바꿨어요':v==='cute'?'귀여운 스타일로 바꿨어요':'깔끔한 스타일로 바꿨어요')},locRefresh:()=>locRefresh(),nextQuote:()=>{quoteOff++;render()},qArea:()=>{S.qArea=S.qArea==='personal'?'work':'personal';render();setTimeout(()=>$('#quickIn')?.focus(),0)},areaF:()=>{S.areaF=v;render()},cyStart:()=>cyStart(),cyEnd:()=>cyEnd(),cyRec:()=>cyRecord(),cyAddP:()=>cyEditPeriod(null),cyEditP:()=>cyEditPeriod(id),cySet:()=>cySetDlg(),cyDayOpen:()=>cyRecord(day),cyMon:()=>{const m=S.cyMon||today().slice(0,7);const[y,mm]=m.split('-').map(Number);const d=new Date(y,mm-1+(+v),1);S.cyMon=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;render()},setUse:async()=>{const p=prefs();if(v==='couple')Object.assign(p,{solo:false,easy:false,showShift:true,showPartners:true});if(v==='solo')Object.assign(p,{solo:true,easy:false,showShift:false,showPartners:false,showOvertime:false,tabs:(p.tabs||[]).filter(k=>k!=='work')});if(v==='easy')Object.assign(p,{solo:true,easy:true,showShift:false,showPartners:false,showOvertime:false,size:Math.max(+p.size||1,1.2),tabs:['home','calendar','tasks','money'],style:p.style||'clean'});await savePrefs(p);if(HIDDEN().includes(S.view))S.view='home';render();toast(v==='couple'?'부부·기본 방식으로 바꿨어요':v==='solo'?'솔로 모드로 바꿨어요. 부부용·교대근무 기능을 숨겼어요':'큰 글씨 쉬운 화면으로 바꿨어요')},rItem:async()=>{await rItem(id,a.dataset.i);render()},rAddItem:()=>rAddItem(id),rInline:()=>rInline(id,a),widgetSet:()=>widgetSet(),sampleClear:()=>sampleClear(),gallery:()=>galleryDlg(),widget:()=>openWidget(),
+  guide:()=>{S.guideSec=v||'';go('guide');if(v)setTimeout(()=>document.getElementById('gd-'+v)?.scrollIntoView({block:'start'}),80)},guideTo:()=>{S.guideSec=v;render();setTimeout(()=>document.getElementById('gd-'+v)?.scrollIntoView({block:'start',behavior:'smooth'}),40)},setTheme:async()=>{await setPref('theme',v);render()},setStyle:async()=>{await setPref('style',v);render();toast(v==='pro'?'전문가 스타일로 바꿨어요':v==='cute'?'귀여운 스타일로 바꿨어요':'깔끔한 스타일로 바꿨어요')},locRefresh:()=>locRefresh(),nextQuote:()=>{quoteOff++;render()},qArea:()=>{S.qArea=S.qArea==='personal'?'work':'personal';render();setTimeout(()=>$('#quickIn')?.focus(),0)},areaF:()=>{S.areaF=v;render()},cyStart:()=>cyStart(),cyEnd:()=>cyEnd(),cyRec:()=>cyRecord(),cyAddP:()=>cyEditPeriod(null),cyEditP:()=>cyEditPeriod(id),cySet:()=>cySetDlg(),cyDayOpen:()=>cyRecord(day),cyMon:()=>{const m=S.cyMon||today().slice(0,7);const[y,mm]=m.split('-').map(Number);const d=new Date(y,mm-1+(+v),1);S.cyMon=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;render()},setUse:async()=>{const p=prefs();p.dad=v==='dad';if(v==='dad')Object.assign(p,{solo:true,easy:false,showShift:false,showPartners:false,showOvertime:false,showCycle:false,size:Math.max(+p.size||1,1.12),bigChk:true});if(v==='couple')Object.assign(p,{solo:false,easy:false,showShift:true,showPartners:true});if(v==='solo')Object.assign(p,{solo:true,easy:false,showShift:false,showPartners:false,showOvertime:false,tabs:(p.tabs||[]).filter(k=>k!=='work')});if(v==='easy')Object.assign(p,{solo:true,easy:true,showShift:false,showPartners:false,showOvertime:false,size:Math.max(+p.size||1,1.2),tabs:['home','calendar','tasks','money'],style:p.style||'clean'});await savePrefs(p);if(HIDDEN().includes(S.view))S.view='home';render();toast(v==='dad'?'아빠용 화면으로 바꿨어요':v==='couple'?'부부·기본 방식으로 바꿨어요':v==='solo'?'솔로 모드로 바꿨어요. 부부용·교대근무 기능을 숨겼어요':'큰 글씨 쉬운 화면으로 바꿨어요')},rItem:async()=>{await rItem(id,a.dataset.i);render()},rAddItem:()=>rAddItem(id),rInline:()=>rInline(id,a),widgetSet:()=>widgetSet(),sampleClear:()=>sampleClear(),gallery:()=>galleryDlg(),widget:()=>openWidget(),
   setAccent:async()=>{await setPref('accent',v);render()},setBg:async()=>{await setPref('bg',v);render()},
   stage:async()=>{await setStage(id,v);render()},
   pickStart:()=>{S.pick=new Set();render();toast('고를 항목을 눌러 주세요')},pickEnd:()=>{S.pick=null;render()},
