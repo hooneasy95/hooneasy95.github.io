@@ -1008,7 +1008,13 @@ main{padding-top:1rem}
 .mt-more-i{flex:0 0 auto;color:var(--sub);transition:transform .2s}.mt-more[open] .mt-more-i{transform:rotate(180deg)}
 .mt-sendrow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:.5rem}
 .mt-sendrow .btn{min-height:3rem;width:100%;justify-content:center;font-size:1rem;padding-left:.6rem;padding-right:.6rem}
-.mt-hint{margin:.5rem 0 0}.mt-status{flex:none;font-size:.74rem;font-weight:850;padding:.22rem .5rem;border-radius:2rem;background:var(--line)}.mt-status.waiting{background:#fff3bf;color:#7a5200}.mt-status.working{background:#d3f9d8;color:#1b5e20}.mt-status.done{background:#d0ebff;color:#114a7a}.mt-status.error{background:#ffe3e3;color:#8a1f1f}
+.mt-hint{margin:.5rem 0 0}
+.mt-att{display:flex;align-items:center;gap:.35rem;max-width:100%}
+.mt-att-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt-att small{color:var(--sub);font-weight:600;white-space:nowrap}
+.mt-att.err small{color:var(--bad,#c0392b);white-space:normal}
+.mt-att.wait small{animation:mtAttP 1.2s ease-in-out infinite}
+@keyframes mtAttP{50%{opacity:.45}}.mt-status{flex:none;font-size:.74rem;font-weight:850;padding:.22rem .5rem;border-radius:2rem;background:var(--line)}.mt-status.waiting{background:#fff3bf;color:#7a5200}.mt-status.working{background:#d3f9d8;color:#1b5e20}.mt-status.done{background:#d0ebff;color:#114a7a}.mt-status.error{background:#ffe3e3;color:#8a1f1f}
 .mt-close{position:sticky;bottom:calc(5.4rem + env(safe-area-inset-bottom));display:block;margin:.7rem auto 0;box-shadow:0 4px 14px rgba(0,0,0,.2);background:var(--cardsolid);z-index:3}@media(min-width:861px){.mt-close{bottom:1rem}}.mt-chat{display:grid;gap:.65rem;margin:.7rem 0}.mt-msg{display:flex;gap:.55rem;align-items:flex-start}.mt-ava{flex:none;width:2.35rem;height:2.35rem;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:.78rem}.mt-bub{flex:1;min-width:0;padding:.65rem .75rem;border:1px solid var(--line);border-radius:.35rem 1rem 1rem 1rem;background:var(--card)}.mt-bub b{font-size:.86rem}.mt-bub small{color:var(--sub);margin-left:.35rem}.mt-bub p{margin:.3rem 0 0;white-space:pre-wrap;line-height:1.55;font-size:.92rem}.mt-empty{padding:.9rem;border:1px dashed var(--line);border-radius:.9rem;color:var(--sub);text-align:center}
 .pickbar{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.55rem 0;padding:.6rem .7rem;border:1px solid var(--line);border-radius:.9rem;background:var(--card)}.pickbar b{margin-right:auto}.docs .pickbar,.inbox .pickbar{position:sticky;top:.4rem;bottom:auto;left:auto;transform:none;width:auto;z-index:5;background:var(--cardsolid)}.dfile.pick,.inb.pick{cursor:default}.pickchk{width:1.25rem;height:1.25rem;flex:none;accent-color:var(--acc)}.dfile .open{flex:1;min-width:0;display:flex;align-items:center;gap:.55rem;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}.inb .open{flex:1;min-width:0;display:flex;align-items:center;gap:.65rem;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}
 .docplan{display:grid;gap:.45rem;margin:.55rem 0}.planrow{display:flex;gap:.55rem;align-items:flex-start;padding:.6rem .7rem;border:1px solid var(--line);border-radius:.85rem;background:var(--card)}.planrow input{width:1.2rem;height:1.2rem;accent-color:var(--acc);flex:none;margin-top:.1rem}.planrow b{font-size:.9rem}.planrow small{display:block;color:var(--sub);line-height:1.45;margin-top:.12rem}.reqtag{font-size:.72rem;font-weight:850;padding:.16rem .45rem;border-radius:2rem;background:#ffe3e3;color:#8a1f1f}.opttag{font-size:.72rem;font-weight:850;padding:.16rem .45rem;border-radius:2rem;background:var(--line);color:var(--sub)}
@@ -3129,8 +3135,8 @@ setInterval(arrivalCheck,15000);
 let HID_AT=0;
 document.addEventListener('visibilitychange',async()=>{if(document.hidden){HID_AT=Date.now();return}if(mode!=='sb'||!user||!HID_AT||Date.now()-HID_AT<30000||dlg.open)return;
  try{const[a,b]=await Promise.all(['doc_inbox','doc_files'].map(t=>sb.from(t).select('*').eq('user_id',user.id)));if(a.error||b.error)return;DB.doc_inbox=a.data;DB.doc_files=b.data;if(['docs','inbox','whome'].includes(S.view)&&!dlg.open&&!DOC_PICK&&!INB_PICK)render()}catch(e){console.warn(e)}});
-document.addEventListener('change',e=>{if(e.target.id==='mtFiles'){MTF.push(...[...e.target.files].slice(0,10-MTF.length));e.target.value='';mtFileShow();if(MTF.length)toast(`파일 ${MTF.length}개를 첨부했어요`)}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-mtrm]');if(b){MTF.splice(+b.dataset.mtrm,1);mtFileShow()}});
+document.addEventListener('change',e=>{if(e.target.id==='mtFiles'){const add=[...e.target.files].slice(0,Math.max(0,10-MTF.length));MTF.push(...add);e.target.value='';add.forEach(mtPrep);mtFileShow();if(add.length)toast(`파일 ${add.length}개를 붙였어요. 바로 준비할게요`);else toast('파일은 10개까지 붙일 수 있어요')}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mtrm]');if(b){const f=MTF.splice(+b.dataset.mtrm,1)[0];if(f)MTP.delete(f);mtFileShow();mtDraftSave()}const r=e.target.closest('[data-mtretry]');if(r){const f=MTF[+r.dataset.mtretry];if(f){MTP.delete(f);mtPrep(f);mtFileShow()}}});
 function vInbox(){
  const L2=(DB.doc_inbox||[]).filter(x=>!x.deleted_at&&!MT_SRC.has(x.source)).sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));const wait=L2.filter(x=>x.status==='waiting'||x.status==='draft_req').length;
  return `<div class="inbox"><div class="row"><h1 style="margin:0">받은 공문함</h1><span class="spacer"></span><button class="btn sm" data-act="inbPick">${INB_PICK?'선택 취소':'선택 삭제'}</button><button class="btn pri sm" data-act="docAI">+ 공문 넣기</button></div>
@@ -3747,25 +3753,50 @@ async function mtRefreshBtn(){const b=()=>document.querySelector('[data-act=mtRe
  toast(mode!=='sb'?'새로고침했어요':ok?`새로 받아 왔어요 · 회의 ${mtReqs().length}건`:'새로고침하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요')}
 setInterval(()=>{if(!document.hidden)mtRefresh(false)},3000);
 let MTF=[];
-function mtFileShow(){const el=document.querySelector('#mtFileList');if(el)el.innerHTML=MTF.map((f,i)=>`<span class="docf">📎 ${esc(f.name.slice(0,28))}<button type="button" data-mtrm="${i}" aria-label="빼기">✕</button></span>`).join('')}
+/* v13.18: 첨부 파일은 고르자마자 하나씩 준비해 두고, 회의 시작 때는 준비된 것만 모아 보낸다 */
+const MTP=new Map();let MT_PQ=Promise.resolve();
+const mtWait=(p,ms,msg)=>{let t;return Promise.race([p,new Promise((_,no)=>{t=setTimeout(()=>no(new Error(msg)),ms)})]).finally(()=>clearTimeout(t))};
+function mtPrep(f){if(MTP.has(f))return MTP.get(f).p;const e={st:'wait',parts:[],imgs:[],notes:[]};MTP.set(f,e);
+ e.p=MT_PQ=MT_PQ.then(async()=>{if(!MTF.includes(f)){e.st='err';e.err='뺐어요';return}const keep=MT_IMGS;MT_IMGS=[];MT_PHN0=MTF.filter(x=>x!==f).reduce((n,x)=>n+(MTP.get(x)?.imgs?.length||0),0);mtFileShow();
+  try{const{items,notes}=await mtWait(expandFiles([f]),60000,'파일을 여는 데 시간이 너무 걸려요');e.notes=notes;
+   for(const it of items){if(it.kind==='text')e.parts.push(`[첨부 파일: ${it.name}]\n${String(it.text||'').slice(0,30000)}`);else if(it.kind==='pdf')e.parts.push(await mtWait(mtPdf(it),120000,'PDF를 읽는 데 시간이 너무 걸려요'));else if(it.kind==='img'){const pt=await mtWait(mtPhoto(it.name,it.blob),60000,'사진을 올리는 데 시간이 너무 걸려요');if(/사진을 열지 못했어요/.test(pt))notes.push(`${it.name}: 열 수 없는 사진이에요`);else e.parts.push(pt)}}
+   e.imgs=MT_IMGS;if(e.parts.length)e.st='ok';else{e.st='err';e.err=String(notes[0]||'읽을 내용이 없어요').replace(f.name+': ','')}}
+  catch(x){e.st='err';e.err=x.message||String(x);e.imgs=MT_IMGS}
+  finally{MT_IMGS=keep;MT_PHN0=0;mtFileShow();mtDraftSave()}}).catch(()=>{});return e.p}
+function mtFileShow(){const el=document.querySelector('#mtFileList');if(!el)return;el.innerHTML=MTF.map((f,i)=>{const e=MTP.get(f),st=e?.st||'wait',ni=e?.imgs?.length||0;
+ return `<span class="docf mt-att ${st}">${st==='ok'?'✅':st==='err'?'⚠️':'⏳'} <span class="mt-att-n">${esc(f.name.slice(0,28))}</span><small>${st==='ok'?(ni?`사진 ${ni}장 준비됨`:'내용 준비됨'):st==='err'?esc(String(e.err||'못 읽었어요').slice(0,40)):'준비하는 중'}</small>${st==='err'&&!f._r?`<button type="button" data-mtretry="${i}" aria-label="다시 시도">↻</button>`:''}<button type="button" data-mtrm="${i}" aria-label="빼기">✕</button></span>`}).join('')}
+const MT_DK='lp-mt-draft';let MT_RESTORED=false;
+function mtDraftSave(){try{const t=document.querySelector('#mtTopic'),d=document.querySelector('#mtDetail'),o=JSON.parse(localStorage.getItem(MT_DK)||'{}');if(t)o.topic=t.value;if(d)o.detail=d.value;
+ o.att=MTF.map(f=>{const e=MTP.get(f);return e&&e.st==='ok'?{name:f.name,parts:e.parts,imgs:e.imgs,notes:e.notes}:null}).filter(Boolean);o.at=Date.now();
+ if(!o.topic&&!o.detail&&!o.att.length)localStorage.removeItem(MT_DK);else localStorage.setItem(MT_DK,JSON.stringify(o))}catch(e){}}
+function mtDraftClear(){try{localStorage.removeItem(MT_DK)}catch(e){}}
+function mtDraftRestore(){let o=null;try{o=JSON.parse(localStorage.getItem(MT_DK)||'null')}catch(e){}if(!o||Date.now()-(o.at||0)>3*864e5)return;let got=false;
+ const t=document.querySelector('#mtTopic'),d=document.querySelector('#mtDetail');if(t&&!t.value&&o.topic){t.value=o.topic;got=true}if(d&&!d.value&&o.detail){d.value=o.detail;got=true;d.closest('details')?.setAttribute('open','')}
+ if(!MTF.length&&o.att?.length){for(const a of o.att){const f={name:a.name,_r:true},e={st:'ok',parts:a.parts||[],imgs:a.imgs||[],notes:a.notes||[]};e.p=Promise.resolve();MTP.set(f,e);MTF.push(f)}got=true;document.querySelector('#mtFiles')?.closest('details')?.setAttribute('open','')}
+ if(got&&!MT_RESTORED){MT_RESTORED=true;toast('작성하던 회의 내용을 다시 불러왔어요')}}
+document.addEventListener('input',e=>{if(e.target.id==='mtTopic'||e.target.id==='mtDetail')mtDraftSave()});
 const MT_METHOD=`[회의 방식]\n회의는 12단계로 진행: 1 Muse 안건·결정 기준 → 2 Gemini 시장·자료조사 → 3 Claude ① 심층연구 → 4 Antigravity 기술·구현 설계 → 5 ChatGPT 논리·리스크 검토 → 6 Claude ② 전략분석 → 7 피클 예약·대행 확인 → 8 전원 반박·독립 검수(ChatGPT·Gemini가 작성자와 분리해 숫자·근거 확인) → 9 Claude ③ 리스크 검증 → 10 Claude ④ 최종안 작성 → 11 Claude ⑤ 검수 반영·최종 확정 → 12 Muse 결론·담당 배정. Claude 5단계는 연속으로 몰지 않고 다른 파트 발언 사이에 분산해, 앞 단계 결과를 받아 깊이 있게 진행할 것. Claude는 다른 파트보다 약 5배의 업무 영역과 분량을 맡을 것. 아첨 없이 근거로 말하고, 솔직하고 직설적으로 조언할 것. Muse가 처음 정리하고 마지막에 결론·배정을 확정할 것.`;
+let MT_SENDING=false;
 async function mtSend(topicOverride,detailOverride,docIds){
+ if(topicOverride==null&&MT_SENDING){toast('회의를 보내는 중이에요. 잠시만 기다려 주세요');return}
  let topic=(topicOverride??document.querySelector('#mtTopic')?.value.trim())||'';
  let detail=(detailOverride??document.querySelector('#mtDetail')?.value.trim())||'';
+ if(topicOverride==null&&!topic&&!MTL.length&&!document.querySelector('#mtLink')?.value.trim()){toast('회의 주제를 먼저 적어 주세요');document.querySelector('#mtTopic')?.focus();return}
+ const b0=topicOverride==null?document.querySelector('[data-act="mtAsk"]'):null;
+ if(topicOverride==null){MT_SENDING=true;if(b0){b0.disabled=true;b0.textContent=MTF.length?'첨부 준비 중…':'회의 등록 중…'}}
+ try{
  if(topicOverride==null&&MTF.length){
-  toast('첨부 파일 글자를 꺼내는 중이에요');
-  try{
-   MT_IMGS=[];const{items,notes}=await expandFiles(MTF);const parts=[];
-   for(const it of items){
-    if(it.kind==='text')parts.push(`[첨부 파일: ${it.name}]\n${String(it.text||'').slice(0,30000)}`);
-    else if(it.kind==='pdf')parts.push(await mtPdf(it));
-    else if(it.kind==='img')parts.push(await mtPhoto(it.name,it.blob));
-   }
-   if(notes.length)parts.push('[첨부 참고]\n'+notes.join('\n'));
-   detail=(detail?detail+'\n\n':'')+parts.join('\n\n');
-  }catch(e){toast('첨부 파일을 읽지 못했어요: '+(e.message||e));return}
+  MTF.forEach(mtPrep);const left=()=>MTF.filter(f=>MTP.get(f)?.st==='wait').length;
+  if(left())toast(`첨부 파일을 준비하는 중이에요 (${MTF.length-left()}/${MTF.length})`);
+  try{await mtWait(Promise.all(MTF.map(f=>MTP.get(f).p)),180000,'첨부 파일 준비가 너무 오래 걸려요')}catch(e){toast(e.message+'. 준비된 것만 넣어서 보낼게요')}
+  const E=MTF.map(f=>MTP.get(f)).filter(Boolean),bad=MTF.filter(f=>MTP.get(f)?.st!=='ok');
+  MT_IMGS=E.filter(e=>e.st==='ok').flatMap(e=>e.imgs||[]);
+  const parts=E.filter(e=>e.st==='ok').flatMap(e=>e.parts||[]),notes=[...E.flatMap(e=>e.notes||[]),...bad.map(f=>`${f.name}: ${MTP.get(f)?.err||'준비가 끝나지 않았어요'} (이 파일 내용은 회의에 못 넣었어요)`)];
+  if(notes.length)parts.push('[첨부 참고]\n'+[...new Set(notes)].join('\n'));
+  detail=(detail?detail+'\n\n':'')+parts.join('\n\n');
+  if(bad.length)toast(`${bad.map(f=>f.name).join(', ')}은(는) 읽지 못해서 빼고 보내요`);
  }
- if(topicOverride==null){const b=document.querySelector('[data-act="mtAsk"]');if(b)b.disabled=true;try{const lk=await mtLinksDone(topic,document.querySelector('#mtDetail')?.value);if(lk)detail=(detail?detail+'\n\n':'')+lk;if(!topic&&MTL.length)topic=`${MTL[0].title||MTL[0].url}에 대해 이야기하기`.slice(0,120)}catch(e){toast(e.message||'링크를 읽지 못했어요');return}finally{if(b)b.disabled=false}}
+ if(topicOverride==null){try{const lk=await mtWait(mtLinksDone(topic,document.querySelector('#mtDetail')?.value),60000,'링크를 읽는 데 시간이 너무 걸려요');if(lk)detail=(detail?detail+'\n\n':'')+lk;if(!topic&&MTL.length)topic=`${MTL[0].title||MTL[0].url}에 대해 이야기하기`.slice(0,120)}catch(e){toast(e.message||'링크를 읽지 못했어요');return}}
  if(!topic){toast('회의 주제나 링크를 먼저 넣어 주세요');document.querySelector('#mtTopic')?.focus();return}
  const btn=document.querySelector('[data-act="mtAsk"]');if(btn){btn.disabled=true;btn.textContent='회의 등록 중…'}
  try{
@@ -3776,11 +3807,12 @@ async function mtSend(topicOverride,detailOverride,docIds){
    answers:{meeting:{topic,detail,docs:docIds||[],...(topicOverride==null&&MTF.length&&MT_IMGS.length?{images:MT_IMGS}:{}),requested_at:new Date().toISOString()}},
    result:{meeting:{status:'waiting',speeches:[],summary:''}}
   });
-  MT_SEL=req.id;MT_OPEN.add(req.id);MT_SIG='';if(topicOverride==null){MTL=[];MTF=[]}
+  MT_SEL=req.id;MT_OPEN.add(req.id);MT_SIG='';if(topicOverride==null){MTL=[];MTF=[];MTP.clear();MT_IMGS=[];mtDraftClear()}
   try{await insertRowVerified('doc_files',{kind:'회의실 자료',group_title:topic.slice(0,80),inbox_id:req.id,title:topic.slice(0,120),content:`회의 주제: ${topic}\n${detail?`\n추가 설명: ${detail}\n`:''}\n상태: 접수 대기\n\n회의 발언은 AI 회의실 실시간 화면에 쌓이고, 끝나면 이 자료에 결론이 정리돼요.`,version:1,created_at:new Date().toISOString()})}catch(e){console.warn('회의실 자료 placeholder failed',e);toast('회의는 등록됐지만 문서함 자료를 만들지 못했어요. 회의방에서는 볼 수 있어요')}
   S.view='meeting';render();toast('회의가 등록됐어요. 회의방으로 들어왔어요');
   setTimeout(()=>{document.querySelector('#mtLive')?.scrollIntoView?.({behavior:'smooth',block:'start'});mtRefresh(true)},80);
- }catch(e){console.error(e);toast('회의를 등록하지 못했어요: '+(e.message||e));if(btn){btn.disabled=false;btn.textContent='회의 시작하기'}}
+ }catch(e){console.error(e);toast('회의를 등록하지 못했어요: '+(e.message||e)+'. 적은 내용은 남아 있어요');if(btn){btn.disabled=false;btn.textContent='회의 시작하기'}}
+ }finally{if(topicOverride==null){MT_SENDING=false;const b=document.querySelector('[data-act="mtAsk"]');if(b&&b.disabled){b.disabled=false;b.textContent='회의 시작하기'}}}
 }
 function mtDocDlg(title,content){
  openDlg(`<h2>회의실 자료로 저장</h2><p class="small muted" style="margin-top:0">문서함 「회의실 자료」에 저장돼요. 회의 결과를 붙여 넣거나 직접 적어 주세요.</p>
@@ -3797,7 +3829,7 @@ function mtDocsHTML(){
 }
 function vMeeting(){
  const simple=!!(prefs().dad||prefs().solo),tab=S.mtTab||'meet';
- setTimeout(()=>{if(tab==='meet'){mtRefresh(true);mtLinkShow();mtFileShow()}if(tab==='make')mkFileShow()},60);
+ setTimeout(()=>{if(tab==='meet'){mtDraftRestore();mtRefresh(true);mtLinkShow();mtFileShow()}if(tab==='make')mkFileShow()},60);
  const ex=simple?['거래처 두 곳 중 어디와 계약할까','부서 송년회 장소 정하기','노트북 교체 A안 B안 비교']:['편도 수술 당일입원 vs 1박2일','내년 업무계획 우선순위 정하기','차량 교체 시기 판단'];
  const tabs=[['meet','🗣','회의하기'],['make','📊','자료 만들기'],['docs','📁','자료함']];
  const meet=`<div class="card mt-formcard">
@@ -4245,7 +4277,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.17.0',CACHE_VER='lotto-planner-13-17-0';
+const APP_VER='13.18.0',CACHE_VER='lotto-planner-13-18-0';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -7284,8 +7316,9 @@ async function mtShrink(blob){const u=URL.createObjectURL(blob);try{const i=awai
 /* 사진 속 글자. 뜻 없는 부스러기는 버린다 */
 async function mtOcr(blob){try{await loadTess();if(!OCRW)OCRW=await Tesseract.createWorker('kor+eng',1,tessOpt());let tm;const r=await Promise.race([OCRW.recognize(await prepImage(blob)),new Promise((_,no)=>{tm=setTimeout(()=>no(new Error('time')),45000)})]).finally(()=>clearTimeout(tm));const t=(r.data.text||'').split('\n').map(x=>x.trim()).filter(x=>(x.match(/[가-힣A-Za-z0-9]/g)||[]).length>=2).join('\n');return r.data.confidence>=55&&(t.match(/[가-힣A-Za-z0-9]/g)||[]).length>=8?t.slice(0,8000):''}catch(e){try{OCRW?.terminate()}catch(x){}OCRW=null;return''}}
 let MT_IMGS=[];
-async function mtPhoto(name,blob){const n=MT_IMGS.length+1;let j;try{j=await mtShrink(blob)}catch(e){return`[첨부 사진 ${n}: ${name}]\n(사진을 열지 못했어요. 보지 못한 내용은 지어내지 말고 못 봤다고 말해 주세요)`}
- toast(`사진을 올리는 중이에요 · ${name}`);const tx=await mtOcr(j);let url='';
+let MT_PHN0=0;const MT_NO_OCR=()=>isMobile()||matchMedia('(pointer:coarse)').matches;
+async function mtPhoto(name,blob){const n=MT_PHN0+MT_IMGS.length+1;let j;try{j=await mtShrink(blob)}catch(e){return`[첨부 사진 ${n}: ${name}]\n(사진을 열지 못했어요. 보지 못한 내용은 지어내지 말고 못 봤다고 말해 주세요)`}
+ toast(`사진을 올리는 중이에요 · ${name}`);const tx=MT_NO_OCR()?'':await Promise.race([mtOcr(j),new Promise(r=>setTimeout(()=>r(''),30000))]);let url='';
  if(mode==='sb'){const path=`${user.id}/meeting/${uid()}.jpg`,{error}=await sb.storage.from('docinbox').upload(path,j,{contentType:'image/jpeg'});if(error)throw new Error('사진을 올리지 못했어요 ('+error.message+')');const s=await sb.storage.from('docinbox').createSignedUrl(path,7*86400);if(s.error)throw new Error('사진 주소를 만들지 못했어요');url=s.data.signedUrl;MT_IMGS.push({name,path,url,mime:'image/jpeg',text:tx||null})}else MT_IMGS.push({name,url:await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(j)}),mime:'image/jpeg',text:tx||null});
  return`[첨부 사진 ${n}: ${name}]\n${url?`사진 주소(7일 동안 열려요): ${url}\n이 주소의 JPG를 내려받거나 열어서 사진을 직접 보고 논의해 주세요. 무엇이 보이는지 먼저 말해 주세요. 열지 못했으면 본 척하지 말고 못 열었다고 말해 주세요.`:''}${tx?`\n[사진 ${n} 속 글자]\n${tx}`:''}`}
 /* 글자가 없는 스캔 PDF 는 앞쪽 네 쪽을 사진으로 넘긴다 */
@@ -7844,7 +7877,7 @@ document.addEventListener('click',async e=>{
   ...ACT_ST(id,v,day),...ACT_DC(id,v),...ACT_LK(id,v),...ACT_MT(id,v),...ACT_RL(id,v),...ACT_PT(id,v),...ACT_SH(),...ACT_GT(id,v,day),...ACT_DM(id,v),...ACT_FX(id,v),...ACT_DS(id,v),...ACT_LN(),...ACT_PM(id,v),scnTap,...ACT_AP(id,v),...ACT_BR(id,v),...ACT_MI(id,v),...ACT_GM(id,v),makeNow,...ACT_NC(id,v),talk:()=>talkOpen(),
   nextMsg:()=>{msgOff++;render()},moreMenu:()=>go('more'),addSheet:()=>addSheet(),voice:()=>voiceStart(),exportDlg:()=>exportDlg(),editTabs:()=>editTabs(),ftEdit:()=>ftEditDlg(),
   paySet:()=>paySetDlg(),payMode:async()=>{const p=prefs();p.pay={...(p.pay||{}),mode:v};await savePrefs(p);render()},myDuty:async()=>{const p=prefs();p.myDuty=v;p.pay={...(p.pay||{}),mode:v==='일근'?'day':'shift'};await savePrefs(p);render();toast(v==='일근'?'일근(비현업)으로 바꿨어요':'교대(현업)으로 바꿨어요')},
-  mtTab:()=>{S.mtTab=v||'meet';render();window.scrollTo({top:0})},mtEx:()=>{const i=document.querySelector('#mtTopic');if(i){i.value=v;i.focus()}},mkViz:()=>{S.mkViz=v;const t=document.querySelector('#mkTitle'),dd=document.querySelector('#mkDetail');if(t)S.mkTitle=t.value;if(dd)S.mkDetail=dd.value;render()},mkFmt:()=>{MK_FMT_SEL=v;const t=document.querySelector('#mkTitle'),dd=document.querySelector('#mkDetail');if(t)S.mkTitle=t.value;if(dd)S.mkDetail=dd.value;render()},mkSend:()=>mkSend(),mkMeetGo:()=>{S.mtTab='meet';MT_SEL=id;MT_OPEN.clear();MT_OPEN.add(id);go('meeting');setTimeout(()=>{mtRefresh(true);document.querySelector('#mtLive')?.scrollIntoView?.({behavior:'smooth',block:'start'})},120)},mkRev:()=>mkRevise(id),mkCopy:()=>mkCopy(id),mkShare:()=>mkShare(id),mkPv:()=>{const d=(DB.doc_files||[]).find(x=>x.id===id);if(d)docPreview(d)},mkDl:()=>{const d=(DB.doc_files||[]).find(x=>x.id===id);if(d)docFileDl(d)},
+  mtTab:()=>{S.mtTab=v||'meet';render();window.scrollTo({top:0})},mtEx:()=>{const i=document.querySelector('#mtTopic');if(i){i.value=v;i.focus();mtDraftSave()}},mkViz:()=>{S.mkViz=v;const t=document.querySelector('#mkTitle'),dd=document.querySelector('#mkDetail');if(t)S.mkTitle=t.value;if(dd)S.mkDetail=dd.value;render()},mkFmt:()=>{MK_FMT_SEL=v;const t=document.querySelector('#mkTitle'),dd=document.querySelector('#mkDetail');if(t)S.mkTitle=t.value;if(dd)S.mkDetail=dd.value;render()},mkSend:()=>mkSend(),mkMeetGo:()=>{S.mtTab='meet';MT_SEL=id;MT_OPEN.clear();MT_OPEN.add(id);go('meeting');setTimeout(()=>{mtRefresh(true);document.querySelector('#mtLive')?.scrollIntoView?.({behavior:'smooth',block:'start'})},120)},mkRev:()=>mkRevise(id),mkCopy:()=>mkCopy(id),mkShare:()=>mkShare(id),mkPv:()=>{const d=(DB.doc_files||[]).find(x=>x.id===id);if(d)docPreview(d)},mkDl:()=>{const d=(DB.doc_files||[]).find(x=>x.id===id);if(d)docFileDl(d)},
   guide:()=>{S.guideSec=v||'';go('guide');if(v)setTimeout(()=>document.getElementById('gd-'+v)?.scrollIntoView({block:'start'}),80)},guideTo:()=>{S.guideSec=v;render();setTimeout(()=>document.getElementById('gd-'+v)?.scrollIntoView({block:'start',behavior:'smooth'}),40)},setTheme:async()=>{await setPref('theme',v);render()},setStyle:async()=>{await setPref('style',v);render();toast(v==='pro'?'전문가 스타일로 바꿨어요':v==='cute'?'귀여운 스타일로 바꿨어요':'깔끔한 스타일로 바꿨어요')},locRefresh:()=>locRefresh(),nextQuote:()=>{quoteOff++;render()},qArea:()=>{S.qArea=S.qArea==='personal'?'work':'personal';render();setTimeout(()=>$('#quickIn')?.focus(),0)},areaF:()=>{S.areaF=v;render()},cyStart:()=>cyStart(),cyEnd:()=>cyEnd(),cyRec:()=>cyRecord(),cyAddP:()=>cyEditPeriod(null),cyEditP:()=>cyEditPeriod(id),cySet:()=>cySetDlg(),cyDayOpen:()=>cyRecord(day),cyMon:()=>{const m=S.cyMon||today().slice(0,7);const[y,mm]=m.split('-').map(Number);const d=new Date(y,mm-1+(+v),1);S.cyMon=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;render()},setUse:async()=>{const p=prefs();p.dad=v==='dad';if(v==='dad')Object.assign(p,{solo:true,easy:false,showShift:false,showPartners:false,showOvertime:false,showCycle:false,size:Math.max(+p.size||1,1.12),bigChk:true});if(v==='couple'||v==='jihoon'||v==='jungeun')Object.assign(p,{solo:false,easy:false,showShift:true,showPartners:true,who:v==='couple'?(isOwnerAccount()?'jihoon':'jungeun'):v});if(v==='solo')Object.assign(p,{solo:true,easy:false,showShift:false,showPartners:false,showOvertime:false,tabs:(p.tabs||[]).filter(k=>k!=='work')});if(v==='easy')Object.assign(p,{solo:true,easy:true,showShift:false,showPartners:false,showOvertime:false,size:Math.max(+p.size||1,1.2),tabs:['home','calendar','tasks','money'],style:p.style||'clean'});await savePrefs(p);if(HIDDEN().includes(S.view))S.view='home';render();toast(v==='dad'?'아빠용 화면으로 바꿨어요':v==='jihoon'?'지훈용 화면으로 바꿨어요':v==='jungeun'?'정은용 화면으로 바꿨어요':v==='couple'?'기본 방식으로 바꿨어요':v==='solo'?'솔로 모드로 바꿨어요. 부부용·교대근무 기능을 숨겼어요':'큰 글씨 쉬운 화면으로 바꿨어요')},rItem:async()=>{await rItem(id,a.dataset.i);render()},rAddItem:()=>rAddItem(id),rInline:()=>rInline(id,a),widgetSet:()=>widgetSet(),sampleClear:()=>sampleClear(),gallery:()=>galleryDlg(),widget:()=>openWidget(),
   setAccent:async()=>{await setPref('accent',v);render()},setBg:async()=>{await setPref('bg',v);render()},
   stage:async()=>{await setStage(id,v);render()},
