@@ -3802,7 +3802,7 @@ async function mtSend(topicOverride,detailOverride,docIds){
  try{
   const req=await insertRowVerified('doc_inbox',{
    title:topic.slice(0,120),files:[],source:'meeting',status:'waiting',
-   text:`[AI 회의실 주제]\n${topic}${detail?`\n\n[추가 설명]\n${detail}`:''}\n\n${MT_METHOD}`,
+   text:`[AI 회의실 주제]\n${topic}${topicOverride==null&&MT_IMGS.some(i=>i.path)?`\n\n[첨부 원본 받는 법]\n이 회의에 사진 ${MT_IMGS.filter(i=>i.path).length}장이 붙어 있어요. meeting-relay의 list_files {"action":"list_files","id":"(이 회의 id)"}로 목록을, get_file {"action":"get_file","id":"(이 회의 id)","path":"(경로)"}로 원본을 base64로 받아 직접 보고 회의해 주세요. 서명 주소는 쓰지 않아요.`:''}${detail?`\n\n[추가 설명]\n${detail}`:''}\n\n${MT_METHOD}`,
    note:'로또 플래너 AI 회의실에서 등록된 회의 요청',
    answers:{meeting:{topic,detail,docs:docIds||[],...(topicOverride==null&&MTF.length&&MT_IMGS.length?{images:MT_IMGS}:{}),requested_at:new Date().toISOString()}},
    result:{meeting:{status:'waiting',speeches:[],summary:''}}
@@ -4277,7 +4277,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.18.0',CACHE_VER='lotto-planner-13-18-0';
+const APP_VER='13.19.0',CACHE_VER='lotto-planner-13-19-0';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -7318,9 +7318,9 @@ async function mtOcr(blob){try{await loadTess();if(!OCRW)OCRW=await Tesseract.cr
 let MT_IMGS=[];
 let MT_PHN0=0;const MT_NO_OCR=()=>isMobile()||matchMedia('(pointer:coarse)').matches;
 async function mtPhoto(name,blob){const n=MT_PHN0+MT_IMGS.length+1;let j;try{j=await mtShrink(blob)}catch(e){return`[첨부 사진 ${n}: ${name}]\n(사진을 열지 못했어요. 보지 못한 내용은 지어내지 말고 못 봤다고 말해 주세요)`}
- toast(`사진을 올리는 중이에요 · ${name}`);const tx=MT_NO_OCR()?'':await Promise.race([mtOcr(j),new Promise(r=>setTimeout(()=>r(''),30000))]);let url='';
- if(mode==='sb'){const path=`${user.id}/meeting/${uid()}.jpg`,{error}=await sb.storage.from('docinbox').upload(path,j,{contentType:'image/jpeg'});if(error)throw new Error('사진을 올리지 못했어요 ('+error.message+')');const s=await sb.storage.from('docinbox').createSignedUrl(path,7*86400);if(s.error)throw new Error('사진 주소를 만들지 못했어요');url=s.data.signedUrl;MT_IMGS.push({name,path,url,mime:'image/jpeg',text:tx||null})}else MT_IMGS.push({name,url:await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(j)}),mime:'image/jpeg',text:tx||null});
- return`[첨부 사진 ${n}: ${name}]\n${url?`사진 주소(7일 동안 열려요): ${url}\n이 주소의 JPG를 내려받거나 열어서 사진을 직접 보고 논의해 주세요. 무엇이 보이는지 먼저 말해 주세요. 열지 못했으면 본 척하지 말고 못 열었다고 말해 주세요.`:''}${tx?`\n[사진 ${n} 속 글자]\n${tx}`:''}`}
+ toast(`사진을 올리는 중이에요 · ${name}`);const tx=MT_NO_OCR()?'':await Promise.race([mtOcr(j),new Promise(r=>setTimeout(()=>r(''),30000))]);let url='',pth='';
+ if(mode==='sb'){const path=pth=`${user.id}/meeting/${uid()}.jpg`,{error}=await sb.storage.from('docinbox').upload(path,j,{contentType:'image/jpeg'});if(error)throw new Error('사진을 올리지 못했어요 ('+error.message+')');const s=await sb.storage.from('docinbox').createSignedUrl(path,7*86400);if(s.error)throw new Error('사진 주소를 만들지 못했어요');url=s.data.signedUrl;MT_IMGS.push({name,path,url,mime:'image/jpeg',text:tx||null})}else MT_IMGS.push({name,url:await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(j)}),mime:'image/jpeg',text:tx||null});
+ return`[첨부 사진 ${n}: ${name}]\n${pth?`원본 경로: ${pth}\n원본 받는 법: meeting-relay에 {"action":"get_file","id":"(이 요청 id)","path":"${pth}"}를 보내면 JPG 원본을 base64로 바로 받아요. 주소를 열지 말고 이 방법으로 받으세요. 사진을 직접 보고 무엇이 보이는지 먼저 말해 주세요. 받지 못했으면 본 척하지 말고 못 받았다고 말해 주세요.`:''}${tx?`\n[사진 ${n} 속 글자]\n${tx}`:''}`}
 /* 글자가 없는 스캔 PDF 는 앞쪽 네 쪽을 사진으로 넘긴다 */
 async function mtPdf(it){const t=await pdfText(it.blob,()=>{}).catch(()=>'');if(String(t||'').replace(/\s/g,'').length>80)return`[첨부 파일: ${it.name}]\n${String(t).slice(0,30000)}`;const o=[`[첨부 파일: ${it.name}] (스캔 문서라 쪽을 사진으로 넣었어요)`];try{const d=await PDFJS.getDocument({data:new Uint8Array(await it.blob.arrayBuffer())}).promise;for(let i=1;i<=Math.min(4,d.numPages);i++){const p=await d.getPage(i),v=p.getViewport({scale:1.700}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;o.push(await mtPhoto(`${it.name} ${i}쪽`,await mtJpeg(c,c.width,c.height)))}}catch(e){if(/올리지|주소/.test(e.message))throw e;o.push('(문서를 열지 못했어요)')}return o.join('\n\n')}
 const mtImgs=x=>{const L=x?.answers?.meeting?.images||[];return L.length?`<div class="mt-ph">${L.map(i=>`<button type="button" data-act="mtPh" data-v="${esc(i.path||i.url)}" aria-label="${esc(i.name)} 크게 보기"><img data-mph="${esc(i.path||'')}" ${i.path?'':`src="${esc(i.url)}"`} alt="${esc(i.name)}"></button>`).join('')}</div>`:''};
