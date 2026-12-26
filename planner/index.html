@@ -1693,6 +1693,21 @@ img,svg,video,canvas{max-width:100%}
 :root[data-theme=dark] .wkg-head .td b{color:#0f1722!important}
 .item .meta>span{word-break:keep-all}
 :root[data-theme=dark] :is(.subnav .sn-name,.wd-tile em){color:color-mix(in srgb,var(--sp) 50%,#fff)}
+
+/* ===== v13.20 대기 화면 (검은 화면 시계) ===== */
+#stbyBtn{position:fixed;right:.55rem;top:50%;transform:translateY(-50%);z-index:60;display:none;flex-direction:column;align-items:center;gap:.1rem;padding:.55rem .38rem;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--cardsolid) 82%,transparent);color:var(--sub);font:inherit;font-size:.62rem;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 6px 18px -8px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:.88}
+#stbyBtn.on{display:flex}
+#stbyBtn svg{width:1.05rem;height:1.05rem}
+#stbyBtn:active{transform:translateY(-50%) scale(.94)}
+@media(max-width:860px){#stbyBtn{top:auto;bottom:calc(5.2rem + env(safe-area-inset-bottom));transform:none}#stbyBtn:active{transform:scale(.94)}}
+#stby{position:fixed;inset:0;z-index:200;background:#000;color:#f2f2f2;display:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+#stby.on{display:block}
+#stby .stby-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;text-align:center;padding:2rem;transition:transform 55s linear;will-change:transform}
+#stby .stby-clock{font-size:clamp(4.6rem,17vw,11rem);font-weight:800;letter-spacing:.01em;line-height:1;font-variant-numeric:tabular-nums;color:#f5f5f5}
+#stby .stby-clock small{font-size:.24em;font-weight:600;color:#8a8a8a;margin-left:.35em;vertical-align:baseline}
+#stby .stby-date{font-size:clamp(.95rem,2.8vw,1.25rem);color:#6f6f6f;font-weight:600;letter-spacing:.02em}
+#stby .stby-info{margin-top:.9rem;display:flex;flex-direction:column;gap:.34rem;font-size:clamp(.85rem,2.4vw,1.02rem);color:#5f5f5f;font-weight:550;max-width:min(92vw,44rem)}
+#stby .stby-info b{color:#8c8c8c;font-weight:650}
 </style>
 </head>
 <body>
@@ -4277,7 +4292,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.19.0',CACHE_VER='lotto-planner-13-19-0';
+const APP_VER='13.20.0',CACHE_VER='lotto-planner-13-20-0';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -8185,7 +8200,70 @@ async function start(){
  loginScreen();
 })();
 if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude\.(ai|site)|claudeusercontent/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__app={mtCharSvg,navSnap,subGo,goBack,NAVS:()=>NAVS,NAVI:()=>NAVI,ST:()=>ST,snapBuild,wakeWant,APP_VER,CACHE_VER,nextShift,nxHero,backupData,backupCheck,toolsHTML,tbFavs,docPreview,docFileDl,docPages,prefs,setPref,expandFiles,pdfText,officeText,loadTess,upsert,seedPensionLoan2027Q1,attRepMake,attRepAuto,attRepBuild,attReports,vAttend,inbOpen,docOpen,inboxPut,vInbox,vDocs,vMeeting,mtSend,mtRefresh,mtReqs,docPlanFor,selectedDocPlan,softDeleteMany,bulkDelete,ruleEdit,vSched,vWorkHome,SPACES,spGo,S,vDesk,isDesk,parseDocText,SAMPLE_DOC,nudges,localAssistant,vHome2,vAI,AI,docAI,toggleTask,payCalc,parseReceipt,editEvent,go,ymd,addDays,today,parse,FT,ctxMsg,widgetHTML,LSCENES,lottoScene,quickParse,periodKey,shiftOn,DB,ACC,SH,partners,sunTimes,textOn,contrast,spanHours,lotto,S};
+
+/* ===== v13.20 대기 화면: 검은 화면 + 실시간 시계 (기존 기능 위에 얹음) ===== */
+const STBY={on:false,timer:0,lock:null,pushed:false};
+function stbyInfoLines(){
+ const out=[],t=today(),p=prefs();
+ try{ /* 다음 근무 */
+  if(p.myDuty==='일근'){for(let i=0;i<8;i++){const d=addDays(parse(t),i),k=ymd(d),w=d.getDay();
+    if(w>=1&&w<=5&&!HOLI[k]){out.push(`<span>다음 근무 <b>${i===0?'오늘':i===1?'내일':`${d.getMonth()+1}/${d.getDate()} ${DOW[w]}`} 일근</b></span>`);break}}}
+  else{const n=nextShift('나');if(n)out.push(`<span>다음 근무 <b>${n.i===0?'오늘':n.i===1?'내일':`${parse(n.day).getMonth()+1}/${parse(n.day).getDate()} ${DOW[parse(n.day).getDay()]}`} ${esc(n.s.label)}${n.s.start_time?` ${n.s.start_time.slice(0,5)}`:''}</b></span>`)}
+ }catch(e){}
+ try{ /* 오늘 남은 할 일 */
+  const ts=tasksOn(t),open=ts.filter(x=>!x.done_at),late=openTasks().filter(x=>x.due_date&&x.due_date<t);
+  if(open.length||late.length){const first=(late[0]||open[0]);out.push(`<span>남은 할 일 <b>${open.length+late.length}개</b>${first?` · ${esc(String(first.title||'').slice(0,26))}`:''}</span>`)}
+  else if(ts.length)out.push(`<span>오늘 할 일 <b>다 끝냈어요</b></span>`);
+ }catch(e){}
+ return out.join('');
+}
+function stbyTick(){
+ const el=document.getElementById('stby');if(!el)return;
+ const n=new Date(),c=el.querySelector('.stby-clock'),d=el.querySelector('.stby-date'),inf=el.querySelector('.stby-info'),inn=el.querySelector('.stby-in');
+ if(c)c.innerHTML=`${pad(n.getHours())}:${pad(n.getMinutes())}<small>${pad(n.getSeconds())}</small>`;
+ if(d)d.textContent=`${n.getFullYear()}년 ${n.getMonth()+1}월 ${n.getDate()}일 ${DOW[n.getDay()]}요일`;
+ if(inf&&n.getSeconds()===0)inf.innerHTML=stbyInfoLines()
+ if(inn){const m=n.getHours()*60+n.getMinutes(),ox=Math.round(Math.sin(m/9)*16),oy=Math.round(Math.cos(m/11)*11);
+  inn.style.transform=`translate(${ox}px,${oy}px)`}
+}
+async function stbyWake(on){
+ try{
+  if(on){if(!STBY.lock&&navigator.wakeLock){STBY.lock=await navigator.wakeLock.request('screen');
+    STBY.lock.addEventListener('release',()=>{STBY.lock=null})}}
+  else if(STBY.lock){const l=STBY.lock;STBY.lock=null;await l.release()}
+ }catch(e){}
+}
+function stbyOpen(){
+ if(STBY.on||!mode)return;
+ let el=document.getElementById('stby');
+ if(!el){el=document.createElement('div');el.id='stby';el.setAttribute('role','dialog');el.setAttribute('aria-label','대기 화면. 누르면 돌아갑니다');
+  el.innerHTML=`<div class="stby-in"><div class="stby-clock"></div><div class="stby-date"></div><div class="stby-info"></div></div>`;
+  document.body.append(el);
+  el.addEventListener('click',()=>stbyClose(true));
+ }
+ el.querySelector('.stby-info').innerHTML=stbyInfoLines();
+ el.classList.add('on');STBY.on=true;
+ try{history.pushState({standby:1,nav:NAVI},'',location.hash);STBY.pushed=true}catch(e){STBY.pushed=false}
+ stbyTick();clearInterval(STBY.timer);STBY.timer=setInterval(stbyTick,1000);stbyWake(true);
+}
+function stbyClose(fromTap){
+ if(!STBY.on)return;
+ STBY.on=false;clearInterval(STBY.timer);stbyWake(false);
+ const el=document.getElementById('stby');if(el)el.classList.remove('on');
+ if(fromTap&&STBY.pushed){STBY.pushed=false;try{history.back()}catch(e){}}
+ else STBY.pushed=false;
+}
+addEventListener('popstate',()=>{if(STBY.on){STBY.pushed=false;stbyClose(false)}});
+document.addEventListener('visibilitychange',()=>{if(STBY.on&&!document.hidden)stbyWake(true)});
+(function stbyBtnInit(){
+ const b=document.createElement('button');b.id='stbyBtn';b.type='button';
+ b.setAttribute('aria-label','대기 화면 열기');b.title='대기 화면 (검은 화면 시계)';
+ b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a6.8 6.8 0 0 0 9.5 9.5z"/></svg><span>대기</span>`;
+ b.addEventListener('click',stbyOpen);document.body.append(b);
+ setInterval(()=>{b.classList.toggle('on',!!mode&&!WMODE&&!STBY.on)},600);
+})();
+
+window.__app={stbyOpen,stbyClose,STBY,mtCharSvg,navSnap,subGo,goBack,NAVS:()=>NAVS,NAVI:()=>NAVI,ST:()=>ST,snapBuild,wakeWant,APP_VER,CACHE_VER,nextShift,nxHero,backupData,backupCheck,toolsHTML,tbFavs,docPreview,docFileDl,docPages,prefs,setPref,expandFiles,pdfText,officeText,loadTess,upsert,seedPensionLoan2027Q1,attRepMake,attRepAuto,attRepBuild,attReports,vAttend,inbOpen,docOpen,inboxPut,vInbox,vDocs,vMeeting,mtSend,mtRefresh,mtReqs,docPlanFor,selectedDocPlan,softDeleteMany,bulkDelete,ruleEdit,vSched,vWorkHome,SPACES,spGo,S,vDesk,isDesk,parseDocText,SAMPLE_DOC,nudges,localAssistant,vHome2,vAI,AI,docAI,toggleTask,payCalc,parseReceipt,editEvent,go,ymd,addDays,today,parse,FT,ctxMsg,widgetHTML,LSCENES,lottoScene,quickParse,periodKey,shiftOn,DB,ACC,SH,partners,sunTimes,textOn,contrast,spanHours,lotto,S};
 }
 </script>
 </body>
