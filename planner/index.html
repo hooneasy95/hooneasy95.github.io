@@ -1695,15 +1695,14 @@ img,svg,video,canvas{max-width:100%}
 :root[data-theme=dark] :is(.subnav .sn-name,.wd-tile em){color:color-mix(in srgb,var(--sp) 50%,#fff)}
 
 /* ===== v13.20 대기 화면 (검은 화면 시계) ===== */
-#stbyBtn{position:fixed;right:.55rem;top:50%;transform:translateY(-50%);z-index:60;display:none;flex-direction:column;align-items:center;gap:.1rem;padding:.55rem .38rem;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--cardsolid) 82%,transparent);color:var(--sub);font:inherit;font-size:.62rem;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 6px 18px -8px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:.88}
+#stbyBtn{position:fixed;right:.9rem;top:calc(.65rem + env(safe-area-inset-top));z-index:60;display:none;align-items:center;padding:.55rem .6rem;border:0;border-radius:.6rem;background:transparent;color:var(--sub);font:inherit;font-size:.72rem;font-weight:600;letter-spacing:.02em;line-height:1;cursor:pointer;opacity:.45;transition:opacity .2s}
 #stbyBtn.on{display:flex}
-#stbyBtn svg{width:1.05rem;height:1.05rem}
-#stbyBtn:active{transform:translateY(-50%) scale(.94)}
-@media(max-width:860px){#stbyBtn{top:auto;bottom:calc(5.2rem + env(safe-area-inset-bottom));transform:none}#stbyBtn:active{transform:scale(.94)}}
+#stbyBtn:hover,#stbyBtn:active,#stbyBtn:focus-visible{opacity:.9}
+@media(max-width:860px){#stbyBtn{right:.55rem;top:calc(3.55rem + env(safe-area-inset-top))}}
 #stby{position:fixed;inset:0;z-index:200;background:#000;color:#f2f2f2;display:none;cursor:pointer;-webkit-user-select:none;user-select:none}
 #stby.on{display:block}
-#stby .stby-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;text-align:center;padding:2rem;transition:transform 55s linear;will-change:transform}
-#stby .stby-clock{font-size:clamp(4.6rem,17vw,11rem);font-weight:800;letter-spacing:.01em;line-height:1;font-variant-numeric:tabular-nums;color:#f5f5f5}
+#stby .stby-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;text-align:center;padding:1.2rem;transition:transform 55s linear;will-change:transform}
+#stby .stby-clock{font-size:clamp(4.2rem,17vw,11rem);font-weight:800;letter-spacing:.01em;line-height:1;font-variant-numeric:tabular-nums;color:#f5f5f5}
 #stby .stby-clock small{font-size:.24em;font-weight:600;color:#8a8a8a;margin-left:.35em;vertical-align:baseline}
 #stby .stby-date{font-size:clamp(.95rem,2.8vw,1.25rem);color:#6f6f6f;font-weight:600;letter-spacing:.02em}
 #stby .stby-info{margin-top:.9rem;display:flex;flex-direction:column;gap:.34rem;font-size:clamp(.85rem,2.4vw,1.02rem);color:#5f5f5f;font-weight:550;max-width:min(92vw,44rem)}
@@ -4292,7 +4291,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.20.0',CACHE_VER='lotto-planner-13-20-0';
+const APP_VER='13.21.0',CACHE_VER='lotto-planner-13-21-0';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -8234,7 +8233,7 @@ async function stbyWake(on){
  }catch(e){}
 }
 function stbyOpen(){
- if(STBY.on||!mode)return;
+ if(STBY.on||!mode||WMODE)return;
  let el=document.getElementById('stby');
  if(!el){el=document.createElement('div');el.id='stby';el.setAttribute('role','dialog');el.setAttribute('aria-label','대기 화면. 누르면 돌아갑니다');
   el.innerHTML=`<div class="stby-in"><div class="stby-clock"></div><div class="stby-date"></div><div class="stby-info"></div></div>`;
@@ -8258,7 +8257,7 @@ document.addEventListener('visibilitychange',()=>{if(STBY.on&&!document.hidden)s
 (function stbyBtnInit(){
  const b=document.createElement('button');b.id='stbyBtn';b.type='button';
  b.setAttribute('aria-label','대기 화면 열기');b.title='대기 화면 (검은 화면 시계)';
- b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a6.8 6.8 0 0 0 9.5 9.5z"/></svg><span>대기</span>`;
+ b.textContent='대기 화면';
  b.addEventListener('click',stbyOpen);document.body.append(b);
  setInterval(()=>{b.classList.toggle('on',!!mode&&!WMODE&&!STBY.on)},600);
 })();
