@@ -4310,7 +4310,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.23.0',CACHE_VER='lotto-planner-13-23-0';
+const APP_VER='13.23.1',CACHE_VER='lotto-planner-13-23-1';
 /* v13.23: 지훈 계정 전용 — 정보공개 처리대장 바로 가기(다른 계정·체험 모드에는 안 보임) */
 const FOI_OWNER='35b566da-a786-4399-a8b2-750b9a30fdbf',FOI_URL='https://claude.ai/artifact/5hfEv985bSgtNYM1XoYL2r';
 const foiOn=()=>mode==='sb'&&!!user&&user.id===FOI_OWNER&&ACC.me?.id===FOI_OWNER&&ACC.me?.status==='approved'&&!!ACC.me?.is_admin;
@@ -4558,7 +4558,7 @@ function vCalendar(){
  const dows=[...Array(7)].map((_,i)=>(i+p.weekStart)%7),ps=p.showShift?personsWithShift():[];
  return head+`<div class="calwrap"><div class="cal">${dows.map(k=>`<div class="dow" style="${k===0?'color:var(--sun)':k===6?'color:var(--sat)':''}">${DOW[k]}</div>`).join('')}${cells}</div></div>
  <div class="card" style="margin-top:1rem">${dayBody(S.sel||today(),false)}</div>
- <p class="muted small" style="margin-top:.6rem">날짜를 누르면 아래에 그날 내용이 보여요.${ps.includes('나')?' 테두리만 있는 근무 표시는 내 근무예요.':''}</p>${narrow()?'<div class="row" style="margin-bottom:.6rem"><button class="btn sm" data-act="rangeGo" data-v="quarter">분기로 보기</button><button class="btn sm" data-act="rangeGo" data-v="half">반기로 보기</button></div>':''}<button class="btn sm" data-act="evColors">🎨 일정 색상</button><button class="btn sm" data-act="calLinks">🔗 구글·애플 캘린더 연결${EXT.links.length?` · ${EXT.links.length}개`:''}</button>`;
+ <p class="muted small" style="margin-top:.6rem">날짜를 누르면 아래에 그날 내용이 보여요.${ps.includes('나')?' 테두리만 있는 근무 표시는 내 근무예요.':''}</p>${narrow()?'<div class="row" style="margin-bottom:.6rem"><button class="btn sm" data-act="rangeGo" data-v="quarter">분기로 보기</button><button class="btn sm" data-act="rangeGo" data-v="half">반기로 보기</button></div>':''}<button class="btn sm" data-act="evColors">🎨 일정 색상</button><button class="btn sm" data-act="calLinks">🔗 구글·애플 캘린더 연결${EXT.links.length?` · ${EXT.links.length}개`:''}</button><button class="btn sm" data-act="calSyncNow">🔄 지금 새로고침</button><span class="muted small">${EXT.at?'마지막 동기화 '+pad(new Date(EXT.at).getHours())+':'+pad(new Date(EXT.at).getMinutes()):'아직 안 읽음'}</span>`;
 }
 /* v13.12.8 일정 색상: 등록자 기준 고정 — 관리자(이지훈) 일정 파랑, 연결 계정(아내) 일정 핑크가 양쪽 계정에서 동일하게 보임.
    색상 수정은 각 계정 prefs(evColors.byUser)에만 저장돼 자기 화면에서만 바뀌고 상대 화면에는 영향 없음 */
@@ -7995,7 +7995,7 @@ document.addEventListener('click',async e=>{
   linkDecline:async()=>{await rpc('link_respond',{conn:id,accept:false});render()},
   linkRemove:async()=>{await rpc('link_remove',{conn:id});render();toast('연결을 끊었어요')},
   editName:()=>{openDlg(`<h2>내 이름</h2><label class="f">연결된 사람에게 보이는 이름<input name="n" maxlength="20" required value="${esc(ACC.me?.display_name||'')}"></label>${btns(false)}`,async()=>{await rpc('set_display_name',{name:new FormData(body).get('n')})})},
-  back:goBack,search:searchDlg,logout:()=>logOut(),calLinks:()=>calLinksDlg(),evColors:()=>evColorDlg(),acctEdit:()=>acctDlg(),adminGive:()=>adminGive(id),adminDel:()=>adminDel(id),adminManage:()=>adminManage(id),adminNew:()=>adminNew(),adminCfg:()=>adminCfg(),noticeX:()=>{try{localStorage.setItem('lp-notice',ACC.cfg?.notice_at||'')}catch(e){}syncQueue({syncNoticeSeen:ACC.cfg?.notice_at||''});render()},
+  back:goBack,search:searchDlg,logout:()=>logOut(),calLinks:()=>calLinksDlg(),calSyncNow:async()=>{await Promise.allSettled([calLoad(),wlLoad()]);toast('캘린더를 새로 받아 왔어요')},evColors:()=>evColorDlg(),acctEdit:()=>acctDlg(),adminGive:()=>adminGive(id),adminDel:()=>adminDel(id),adminManage:()=>adminManage(id),adminNew:()=>adminNew(),adminCfg:()=>adminCfg(),noticeX:()=>{try{localStorage.setItem('lp-notice',ACC.cfg?.notice_at||'')}catch(e){}syncQueue({syncNoticeSeen:ACC.cfg?.notice_at||''});render()},
   icsOut:icsExport,backupOut:backupExport,tbFav:async()=>{const f=tbFavs().slice(),i=f.indexOf(v);if(i>=0)f.splice(i,1);else f.push(v);await setPref('toolFavs',f);render()}};
  if(A[act])A[act]();else toast('이 버튼은 아직 연결되지 않았어요. 윌리엄에게 알려 주세요');
 });
@@ -8073,7 +8073,8 @@ async function calLoad(){
   if(a.data.some(l=>l.enabled)){const j=await calApi({});EXT.err={};for(const c of j.cals)if(c.events)EXT.ev[c.id]=c.events;else EXT.err[c.id]=c.error}
   EXT.at=Date.now();if(!dlg.open&&!S.pickMode)render()}
  catch(e){console.warn('cal',e)}finally{EXT.busy=false}}
-setInterval(()=>{if(mode==='sb'&&!document.hidden&&EXT.at&&Date.now()-EXT.at>18e5)calLoad()},60000);
+setInterval(()=>{if(mode==='sb'&&!document.hidden&&EXT.at&&Date.now()-EXT.at>3e5)calLoad()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='sb'&&EXT.at&&Date.now()-EXT.at>60000)calLoad()});
 function calLinksDlg(){
  if(mode!=='sb'){toast('캘린더 연결은 로그인한 뒤 쓸 수 있어요');return}
  const f=EXT.feed,u=feedURL(),wc=u.replace(/^https:/,'webcal:');
