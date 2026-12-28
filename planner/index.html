@@ -1725,6 +1725,7 @@ img,svg,video,canvas{max-width:100%}
 .lr-flash{position:absolute;inset:-30%;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,0) 65%);pointer-events:none;animation:lrFlash .45s ease-out both;z-index:3}
 @keyframes lrFlash{from{opacity:1}to{opacity:0}}
 @media print{#lrun{display:none!important}}
+.foi-ln{text-decoration:none}.foi-ln svg{width:1.25rem;height:1.25rem}.foi-tb{color:var(--acc,#3b5bdb)}
 </style>
 </head>
 <body>
@@ -2596,9 +2597,9 @@ function shell(inner){
  const sp=curSp(),o=SPACES[sp]||SPACES.sched,tabs=tabsOf(),sub=S.view!=='home';
  const spBtn=([k,x])=>`<button class="nav spn" data-act="spGo" data-v="${k}" ${k!=='settings'?`data-dnd="app" data-k="${k}"`:''} ${k===sp&&S.view!=='more'?'aria-current="page"':''} style="--c:${x.c}"><span class="spi">${x.ic}</span><span>${esc(mName('app',k))}</span></button>`;
  return `<div class="app"><aside><button class="brand" data-go="home" aria-label="첫 화면(일정)으로"><span class="brand-lotto">${chars()?lottoTag('home',BRAND_SEED):logo()}</span><span>${esc(L('app'))}</span></button><button class="btn pri sidenew" data-act="addSheet">＋ 새로 기록</button>
- ${mOrd('app').filter(k=>k!=='settings'&&!mHid('app').includes(k)).map(k=>spBtn([k,SPACES[k]])).join('')}<span class="spacer" style="flex:1"></span>${SH_V.includes(S.view)?`<button class="nav" data-act="shareView">${icon('sns')}<span>공유하기</span></button>`:''}${bellBtn(1)}<button class="nav" data-act="search">${icon('search')}<span>검색</span></button>${spBtn(['settings',SPACES.settings])}
+ ${mOrd('app').filter(k=>k!=='settings'&&!mHid('app').includes(k)).map(k=>spBtn([k,SPACES[k]])).join('')}<span class="spacer" style="flex:1"></span>${SH_V.includes(S.view)?`<button class="nav" data-act="shareView">${icon('sns')}<span>공유하기</span></button>`:''}${bellBtn(1)}${foiOn()?`<a class="nav foi-ln" href="${FOI_URL}" target="_blank" rel="noopener" title="지훈 전용 · 새 창">${FOI_SVG}<span>정보공개 처리대장</span></a>`:''}<button class="nav" data-act="search">${icon('search')}<span>검색</span></button>${spBtn(['settings',SPACES.settings])}
  <div class="side-foot">${mode==='demo'?'체험 모드 · 이 기기에만 저장돼요':`서버에 저장 중<br>${esc(idOf(user?.email))}`}<br><button class="btn ghost sm" data-act="logout" style="padding:0">${mode==='demo'?'로그인 화면으로':'로그아웃'}</button></div></aside>
- <div><header class="topbar">${sub?`<button class="ib" data-act="back" aria-label="뒤로 가기">${icon('back')}</button>`:''}<b class="tb-title">${tbTitle()}</b><span class="spacer"></span><button class="ib" data-act="search" aria-label="검색">${icon('search')}</button>${bellBtn()}${SH_V.includes(S.view)?`<button class="ib" data-act="shareView" aria-label="이 화면 공유하기">${icon('sns')}</button>`:''}${awakeOn()?`<button class="ib awk" data-act="awake" aria-label="화면 켜 두기 끄기" title="화면 켜 두는 중"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"/></svg></button>`:''}<button class="ib" data-act="spGo" data-v="settings" aria-label="설정">${icon('settings')}</button></header>
+ <div><header class="topbar">${sub?`<button class="ib" data-act="back" aria-label="뒤로 가기">${icon('back')}</button>`:''}<b class="tb-title">${tbTitle()}</b><span class="spacer"></span><button class="ib" data-act="search" aria-label="검색">${icon('search')}</button>${bellBtn()}${SH_V.includes(S.view)?`<button class="ib" data-act="shareView" aria-label="이 화면 공유하기">${icon('sns')}</button>`:''}${awakeOn()?`<button class="ib awk" data-act="awake" aria-label="화면 켜 두기 끄기" title="화면 켜 두는 중"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"/></svg></button>`:''}${foiOn()?`<a class="ib foi-ln foi-tb" href="${FOI_URL}" target="_blank" rel="noopener" aria-label="정보공개 처리대장 열기(새 창)" title="정보공개 처리대장">${FOI_SVG}</a>`:''}<button class="ib" data-act="spGo" data-v="settings" aria-label="설정">${icon('settings')}</button></header>
  <main id="main" class="sp-${sp}">${narrow()?subM():S.view!=='more'&&tabs.length>1?`<nav class="subnav"><span class="sn-name">${o.ic} ${o.name}</span>${tabs.map(k=>`<button data-go="${k}" ${S.view===k?'aria-current="page"':''}>${icon(k)}${tabLab(k)}</button>`).join('')}</nav>`:''}${sp==='work'&&S.view!=='more'&&S.view!=='whome'?`<div id="clockbar">${clockbar()}</div>`:'<div id="clockbar" hidden></div>'}${noticeBar()}<div class="vin">${prefs().dad&&S.view!=='guide'?dadBar():''}${S.view==='home'?doodle():''}${inner}${relBar()}</div></main></div>
  ${tabbarHTML()}${stkTray()}${S.view==='study'&&S.stFull&&stRun()?stFull():''}${S.view==='study'&&S.pmBig?pmFull():''}</div>`;
 }
@@ -4309,7 +4310,11 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.22.1',CACHE_VER='lotto-planner-13-22-1';
+const APP_VER='13.23.0',CACHE_VER='lotto-planner-13-23-0';
+/* v13.23: 지훈 계정 전용 — 정보공개 처리대장 바로 가기(다른 계정·체험 모드에는 안 보임) */
+const FOI_OWNER='35b566da-a786-4399-a8b2-750b9a30fdbf',FOI_URL='https://claude.ai/artifact/5hfEv985bSgtNYM1XoYL2r';
+const foiOn=()=>mode==='sb'&&!!user&&user.id===FOI_OWNER&&ACC.me?.id===FOI_OWNER&&ACC.me?.status==='approved'&&!!ACC.me?.is_admin;
+const FOI_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg>';
 const lastBackupAt=()=>{try{return localStorage.getItem('lotto-last-backup')}catch(e){return null}};
 const bkWhen=()=>{const x=lastBackupAt();if(!x)return '아직 백업한 적 없어요';const d=new Date(x);return isNaN(d)?'아직 백업한 적 없어요':`마지막 백업 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${hm(d)}`};
 function nextShift(person){
@@ -4401,7 +4406,8 @@ function vWorkHome(){
   showV('attend')?`<button class="wd-tile" data-act="${!r?'punchIn':!r.out?'punchOut':'editAtt'}" data-day="${t}"><small>근태</small><b>${!r?'출근 전':!r.out?`출근 ${hm(r.in)}`:`퇴근 ${hm(r.out)}`}</b><em>${!r?'눌러서 출근':!r.out?'눌러서 퇴근':'오늘 끝'}</em></button>`:'',
   `<button class="wd-tile ${rv?'hot':''}" data-act="boardGo"><small>결재·검토 대기</small><b>${rv}<span>건</span></b><em>작성 중 ${dr}건</em></button>`,
   p.showRoutines?`<button class="wd-tile" data-act="openRoutines" data-v="daily"><small>${esc(L('routines'))}</small><b>${rsOpen}<span>개 남음</span></b><em>오늘 체크할 일</em></button>`:'',
-  showV('focus')?`<button class="wd-tile" data-act="ftQuick"><small>집중</small><b>${fm.m}<span>분</span></b><em>집중 시작</em></button>`:''].filter(Boolean);
+  showV('focus')?`<button class="wd-tile" data-act="ftQuick"><small>집중</small><b>${fm.m}<span>분</span></b><em>집중 시작</em></button>`:'',
+  foiOn()?`<a class="wd-tile foi-ln" href="${FOI_URL}" target="_blank" rel="noopener"><small>지훈 전용</small><b>정보공개</b><em>처리대장 열기 ↗</em></a>`:''].filter(Boolean);
  return `<div class="whome">${inbBanner()}
  <section class="wd-bar" data-act="nextMsg" title="눌러서 다른 말 보기">${chars()?`<span class="wd-face">${lottoFace()}</span>`:''}<div class="wd-bt"><b>${fmtDate(t)} · ${esc(ci.t)}</b><span>${esc(MG.text)}</span></div>${wx?`<span class="wd-wx">${wi} ${Math.round(wx.t)}°</span>`:''}</section>
  <div class="wd-sum"><div><b>${late}</b><small>기한 지남</small></div><div><b>${tod}</b><small>오늘 마감</small></div><div><b>${due.length-late-tod}</b><small>7일 안 마감</small></div><div><b>${doneT}</b><small>오늘 끝냄</small></div></div>
