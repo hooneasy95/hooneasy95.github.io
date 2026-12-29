@@ -157,6 +157,9 @@ input.chk:checked::after{content:"";width:28%;height:52%;border:solid #fff;borde
 .ev.extc{background:color-mix(in srgb,var(--c) 13%,var(--cardsolid));color:var(--ink);border:0;border-left:3px solid var(--c)}a.btn{text-decoration:none;color:inherit}a.btn.pri{color:#fff}#caColor{height:2.75rem;padding:.25rem}.callink{display:flex;align-items:center;gap:.6rem;padding:.6rem 0;border-top:1px solid var(--line)}.callink .t{flex:1;min-width:0}.callink b{display:block;overflow-wrap:anywhere}.how{margin:.3rem 0;padding-left:1.2rem;font-size:.88rem;line-height:1.6}
 .ev.shared{background:color-mix(in srgb,var(--c,#ec4899) 18%,transparent);color:var(--ink);border:1px dashed var(--c,#ec4899);border-left-width:3px}
 .more{font-size:.7rem;color:var(--sub);padding-left:.2rem;line-height:1.2}
+/* v13.23.5 달력 월 보기 가독성: 일정 칩 제목 최대 2줄 표시 */
+.cal .ev{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere;line-height:1.3}
+@media(max-width:860px){.cal .ev{font-size:.66rem;line-height:1.25;padding:.08rem .2rem}}
 .day.drop{outline:2px dashed var(--acc);outline-offset:-3px}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .week .day{min-height:15rem;border-bottom:0}
@@ -4310,7 +4313,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.23.4',CACHE_VER='lotto-planner-13-23-4';
+const APP_VER='13.23.5',CACHE_VER='lotto-planner-13-23-5';
 /* v13.23: 지훈 계정 전용 — 정보공개 처리대장 바로 가기(다른 계정·체험 모드에는 안 보임) */
 const FOI_OWNER='35b566da-a786-4399-a8b2-750b9a30fdbf',FOI_URL='https://hooneasy95.github.io/foi/';
 const foiOn=()=>mode==='sb'&&!!user&&user.id===FOI_OWNER&&ACC.me?.id===FOI_OWNER&&ACC.me?.status==='approved'&&!!ACC.me?.is_admin;
@@ -4546,7 +4549,7 @@ function vCalendar(){
  const head=`<div class="cal-head"><h1>${cur.getFullYear()}년 ${cur.getMonth()+1}월</h1><button class="ib" data-act="calPrev" aria-label="이전">‹</button><button class="btn sm" data-act="calToday">오늘</button><button class="ib" data-act="calNext" aria-label="다음">›</button><span class="spacer"></span>
   <div class="seg">${[['month','월'],['week','주'],['list','목록']].map(([k,l])=>`<button data-act="calMode" data-v="${k}" aria-pressed="${S.calMode===k}">${l}</button>`).join('')}</div><span class="lgnd">${evColorPersons().map(per=>`<i style="background:${evColorFor(per.id)}"></i>${esc(per.label)}`).join(' ')}</span><button class="btn sm" data-act="pickStart">선택</button><button class="btn pri sm" data-act="newEvent" data-day="${S.cur}">+ 일정</button></div>`;
  const cellInner=(d,dd,full)=>{const ev=p.showEvents?eventsOn(d):[],ts=p.showTasks?tasksOn(d).filter(x=>full||!x.done_at):[],ot=p.showOvertime?otOn(d):[],hb=p.showHabits?habitsOn(d):[];
-  const sh=sharedOn(d);const all=[...ev.map(e=>evChip(e,d)),...sh.map(shChip),...ts.map(tChip),...ot.map(o=>`<div class="ev ot" data-act="editOT" data-id="${o.id}">초과 ${esc(o.person)} ${Math.round(o.hours*10)/10}h</div>`)];const lim=full?99:(narrow()?2:3);
+  const sh=sharedOn(d);const all=[...ev.map(e=>evChip(e,d)),...sh.map(shChip),...ts.map(tChip),...ot.map(o=>`<div class="ev ot" data-act="editOT" data-id="${o.id}">초과 ${esc(o.person)} ${Math.round(o.hours*10)/10}h</div>`)];const lim=full?99:3;
   const hdot=!full&&hb.length?`<i class="hdot" title="${esc(hb.map(x=>x.name).join(', '))}" style="background:${esc(hb[0].color)}"></i>`:'';
   const cyd=p.showCycle&&p.cyOnCal?(()=>{const c=cyInfo(d);return c.period||c.pred?`<i class="cydot ${c.pred?'pr':''}"></i>`:''})():'';
   return `<div class="top"><span class="num">${dd.getDate()}</span>${hdot}${cyd}${full?`<span class="small muted" style="line-height:1.6rem">${DOW[dd.getDay()]}</span>`:''}${p.showHolidays&&HOLI[d]?`<span class="hname">${HOLI[d]}</span>`:''}${full?`<span class="badges">${shiftBadges(d,full)}</span>`:''}</div>${!full?`<div class="badges mb">${shiftBadges(d,false)}</div>`:''}${full&&hb.length?`<div class="hdots">${hb.map(x=>`<i style="background:${esc(x.color)}"></i>`).join('')}<span class="small muted">${esc(hb.map(x=>x.name).join(' · '))}</span></div>`:''}${all.slice(0,lim).join('')}${all.length>lim?`<span class="more">+${all.length-lim}</span>`:''}`};
@@ -4595,7 +4598,7 @@ function evColorDlg(){const persons=evColorPersons();const pal=['#2563eb','#1c7e
  persons.forEach((per,i)=>body.querySelector('#evc-'+i).oninput=()=>sync(i));
  body.querySelector('#evcReset').onclick=()=>persons.forEach((per,i)=>{body.querySelector('#evc-'+i).value=evColorDefault(per.id);sync(i)});
 }
-function shChip(e){if(e.ext)return `<div class="ev extc" style="--c:${esc(extColorFor(e))}" title="${esc(e.cal)} · ${esc(e.title)}">${e.all_day?'':timeOf(e.start_at)+' '}${esc(e.title)}</div>`;return `<div class="ev shared" style="--c:${evColorFor(e.user_id)}" title="${esc(nameOf(e.user_id))} 공유 일정">${e.all_day?'':timeOf(e.start_at)+' '}${esc(nameOf(e.user_id).slice(0,2))} · ${esc(e.title)}</div>`}
+function shChip(e){if(e.ext)return `<div class="ev extc" style="--c:${esc(extColorFor(e))}" title="${esc(e.cal)} · ${esc(e.title)}">${e.all_day?'':`<span class="ev-t">${timeOf(e.start_at)} </span>`}${esc(e.title)}</div>`;return `<div class="ev shared" style="--c:${evColorFor(e.user_id)}" title="${esc(nameOf(e.user_id))} 공유 일정">${e.all_day?'':`<span class="ev-t">${timeOf(e.start_at)} </span>`}${esc(nameOf(e.user_id).slice(0,2))} · ${esc(e.title)}</div>`}
 function shRow(e){if(e.ext)return `<div class="item"><span class="dot" style="background:${esc(extColorFor(e))}"></span><div class="t"><span class="tt">${esc(e.title)}</span><div class="meta"><span>${e.all_day?'하루 종일':timeOf(e.start_at)+(e.end_at?' – '+timeOf(e.end_at):'')}</span>${e.place?`<span>${esc(e.place)}</span>`:''}<span class="tag" style="background:var(--hover);color:var(--ink)">${esc(e.cal)}</span></div></div></div>`;return `<div class="item"><span class="dot" style="background:${evColorFor(e.user_id)}"></span><div class="t"><span class="tt">${esc(e.title)}</span><div class="meta"><span>${e.all_day?'하루 종일':timeOf(e.start_at)+(e.end_at?' – '+timeOf(e.end_at):'')}</span><span class="tag" style="background:var(--hover);color:var(--ink)">${esc(nameOf(e.user_id))} 공유</span></div></div></div>`}
 function evChip(e,d){const c=e.color||evColorFor(e.user_id);return `<div class="ev ${areaOf(e)==='personal'?'pl':'wkc'}" style="--c:${esc(c)}" data-act="editEvent" data-id="${e.id}" data-day="${typeof d==='string'?d:''}">${e.all_day?'':`<span class="ev-t">${timeOf(e.start_at)} </span>`}${esc(e.title)}</div>`}
 function tChip(t){return `<div class="ev task ${t.done_at?'done':''}" draggable="true" data-task="${t.id}" data-act="editTask" data-id="${t.id}">${esc(t.title)}</div>`}
