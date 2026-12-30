@@ -145,6 +145,7 @@ details.ty>summary{cursor:pointer;font-weight:800;font-size:18px;min-height:44px
 .ty-foot{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style id="v14touch">#docQuick{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--soft)}#docQuick .dq-h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}#docQuick .dq-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}#docQuick textarea{width:100%;min-height:70px;box-sizing:border-box}@media(max-width:760px){#docQuick .dq-g{grid-template-columns:1fr}}.dp-ed{margin:8px 0 6px}.dp-paper{background:#fff;color:#111;max-width:720px;margin:0 auto;padding:36px 44px;border:1px solid #d6d6d6;box-shadow:0 2px 10px rgba(0,0,0,.08);font-family:"Malgun Gothic","맑은 고딕",sans-serif;font-size:15px;line-height:1.7}.dp-paper .dp-l{margin:0;min-height:1.7em;white-space:pre-wrap;border-radius:4px;cursor:text}.dp-paper .dp-l:hover{background:#f3f6ff}.dp-pb{text-align:center;color:#888;font-size:12px;margin:14px 0}@media(max-width:600px){.dp-paper{padding:18px 16px;font-size:14px}}@media print{#docQuick,.dp-ed{display:none}.dp-paper{box-shadow:none;border:0}}nav.tabs a[data-v],#detail .dpane>*>legend,#detail .dpane>*>h3,#detail .dpane>details>summary{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.arr-edit .arr-tools button,.arr-edit .arr-tools select{min-height:34px;min-width:34px}#docPaper .dp-l:focus{outline:2px solid var(--acc,#2563eb);outline-offset:2px}</style>
 </head>
 <body>
 <div class="wrap">
@@ -1005,7 +1006,7 @@ let docModeV='both';
 function docBox(){if(!cur)return;try{qBox()}catch(e){}const sel=$('docSel');const k=sel?sel.value:'decision';if($('docMode'))docModeV=$('docMode').value;
  $('docBox').innerHTML='<div class="row"><select id="docSel" aria-label="통지 문서 종류" style="flex:1 1 260px">'+DOCS.map(d=>'<option value="'+d[0]+'"'+(d[0]===k?' selected':'')+'>'+esc(d[1])+'</option>').join('')+'</select><select id="docMode" aria-label="문서 구성" style="flex:0 1 200px">'+[['both','공문 갑지 + 통지서'],['gap','공문 갑지만'],['form','통지서만']].map(o=>'<option value="'+o[0]+'"'+(o[0]===docModeV?' selected':'')+'>'+o[1]+'</option>').join('')+'</select><button class="pri" id="docHwpx">HWPX 받기</button><button class="ghost" id="docCopy">본문 복사</button></div>'+
  (k==='decision'?(()=>{const a=audit(cur);return a.length?'<div class="ref" style="border-color:var(--red);margin-top:8px"><b>결정 통지 검수: 빠진 항목 '+a.length+'개</b><ul style="margin:4px 0 0;padding-left:20px">'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'<p class="small t-ok" style="margin:8px 0 0;font-weight:700">결정 통지 검수: 빠진 근거·항목이 없어요.</p>'})():'')+
- '<pre id="docPre" style="white-space:pre-wrap;border:1.5px solid var(--line);border-radius:8px;padding:12px;margin-top:8px;font:15px/1.6 inherit;max-height:360px;overflow:auto">'+esc(docLines(k).map(x=>x[1]==='pb'?'──────── 다음 쪽(붙임) ────────':x[0]).join('\n'))+'</pre><p class="small muted">첫 장 공문 갑지는 경남 「정보공개 처리방법 매뉴얼」(2023. 6.) Ⅳ. 공문기안 예시문'+(gapPage(k)?' '+gapPage(k)+'쪽':'(예시 없는 문서는 같은 모양으로 맞춤)')+' 모양, 붙임 통지서는 시행규칙 별지 서식 항목이에요. 발신명의·주소·검토자 등은 [설정]에서 바꿔요. 파일 이름은 「YYMMDD 접수번호 문서명 V1.hwpx」로 붙어요.</p>'}
+ '<pre id="docPre" style="white-space:pre-wrap;border:1.5px solid var(--line);border-radius:8px;padding:12px;margin-top:8px;font:15px/1.6 inherit;max-height:360px;overflow:auto">'+esc(docLines(k).map(x=>x[1]==='pb'?'──────── 다음 쪽(붙임) ────────':x[0]).join('\n'))+'</pre><p class="small muted">첫 장 공문 갑지는 경남 「정보공개 처리방법 매뉴얼」(2023. 6.) Ⅳ. 공문기안 예시문'+(gapPage(k)?' '+gapPage(k)+'쪽':'(예시 없는 문서는 같은 모양으로 맞춤)')+' 모양, 붙임 통지서는 시행규칙 별지 서식 항목이에요. 발신명의·주소·검토자 등은 [설정]에서 바꿔요. 파일 이름은 「YYMMDD 접수번호 문서명 V1.hwpx」로 붙어요.</p>';try{docPaper();docQuickFill()}catch(e){}}
 function docLines(k){if(k==='decision'&&cur&&cur.dtype==='부존재')k='absent';const d=DOCS.find(x=>x[0]===k)||DOCS[4];const body=d[2](cur).filter(x=>x);const m=docModeV;if(m==='form')return body;const g=gapji(cur,k);const att=!!(GAP[k]||GAP.decision)(cur).att;if(m==='gap'||!att)return g;return[...g,['','pb'],...body]}
 /* ===== 민원 답변·이의신청·행정심판 대응 ===== */
 function ansBox(){if(!cur)return;const c=cur;c.civilAns=c.civilAns||{};const A=c.civilAns;
@@ -1030,8 +1031,8 @@ $('ansBox').addEventListener('input',e=>{if(!cur)return;const A=cur.civilAns;con
 $('ansBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!cur)return;if(b.id==='ansGo')ansRun();else if(b.id==='ansTpl'){const k=$('ansKind').value;cur.civilAns.text=ansTemplate(cur,k);cur.civilAns.kind=k;touch();ansBox()}else if(b.id==='ansCopy')copy(cur.civilAns.text||'','답변을 복사했어요')});
 $('docBox').addEventListener('change',e=>{if(e.target.id==='docSel'||e.target.id==='docMode')docBox()});
 $('docBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!cur)return;const k=$('docSel').value;const d=DOCS.find(x=>x[0]===k);
- if(b.id==='docHwpx'){logChange('통지 문서',d[1]+' 작성');saveHwpx(stamp()+' '+safeNo(cur)+' '+d[1].replace(/\(.*?\)/g,'').trim()+' V1.hwpx',docLines(k))}
- else if(b.id==='docCopy')copy(docLines(k).map(x=>x[0]).join('\n'),'통지 문안을 복사했어요')});
+ if(b.id==='docHwpx'){logChange('통지 문서',d[1]+' 작성');saveHwpx(stamp()+' '+safeNo(cur)+' '+d[1].replace(/\(.*?\)/g,'').trim()+' V1.hwpx',docLinesEd(k))}
+ else if(b.id==='docCopy')copy(docLinesEd(k).map(x=>x[0]).join('\n'),'통지 문안을 복사했어요')});
 
 /* ===== 반복 청구 ===== */
 const norm=s=>String(s||'').replace(/\s|-/g,'').toLowerCase();
@@ -1310,15 +1311,15 @@ const LSL='foi-look-v1';
 const LOOKS=[['gray','밝은 회색(눈 편함, 추천)',{skin:'gray',size:105,lh:1.7,space:'normal',weight:'normal'}],['white','흰 바탕 또렷하게',{skin:'white',size:100,lh:1.6,space:'normal',weight:'bold'}],['paper','크림 종이',{skin:'paper',size:110,lh:1.8,space:'wide',weight:'normal'}],['dim','어두운 회색',{skin:'dim',size:105,lh:1.7,space:'normal',weight:'normal'}],['black','검정(예전 화면)',{skin:'black',size:100,lh:1.55,space:'normal',weight:'normal'}]];
 const SKINS=[['gray','밝은 회색'],['white','흰색'],['paper','크림'],['dim','어두운 회색'],['black','검정'],['auto','기기 설정 따라가기']];
 let LOOK=Object.assign({},LOOKS[0][2],store.get(LSL,{}));
-function applyLook(){const r=document.documentElement;if(LOOK.skin==='auto')delete r.dataset.skin;else r.dataset.skin=LOOK.skin;r.dataset.space=LOOK.space||'normal';r.dataset.weight=LOOK.weight||'normal';r.style.setProperty('--lh',String(LOOK.lh||1.6));document.body.style.zoom=String((+LOOK.size||100)/100)}
+function applyLook(){const r=document.documentElement;if(LOOK.skin==='auto')delete r.dataset.skin;else r.dataset.skin=LOOK.skin;r.dataset.space=LOOK.space||'normal';r.dataset.weight=LOOK.weight||'normal';r.style.setProperty('--lh',String(LOOK.lh||1.6));document.body.style.zoom=String((+LOOK.size||100)/100);if(LOOK.lay)r.dataset.lay=LOOK.lay;else delete r.dataset.lay;try{layApply()}catch(e){}}
 function lookRender(){const h=$('lookBox');if(!h)return;const cur5=(LOOKS.find(([k,,o])=>['skin','size','lh','space','weight'].every(x=>String(o[x])===String(LOOK[x])))||[''])[0];
- h.innerHTML='<h3 style="margin-top:0">화면 스타일 고르기</h3><div class="look5">'+LOOKS.map(([k,n,o])=>'<button type="button" class="lk lk-'+o.skin+(cur5===k?' on':'')+'" data-look="'+k+'" aria-pressed="'+(cur5===k)+'"><span class="lk-sw"></span><b>'+esc(n)+'</b><small>글자 '+o.size+'% · 줄 간격 '+o.lh+'</small></button>').join('')+'</div>'+
+ h.innerHTML=layPickerHTML()+'<h3>바탕색·글자 크기 고르기</h3><div class="look5">'+LOOKS.map(([k,n,o])=>'<button type="button" class="lk lk-'+o.skin+(cur5===k?' on':'')+'" data-look="'+k+'" aria-pressed="'+(cur5===k)+'"><span class="lk-sw"></span><b>'+esc(n)+'</b><small>글자 '+o.size+'% · 줄 간격 '+o.lh+'</small></button>').join('')+'</div>'+
  '<h3>세부 조절</h3><div class="grid"><div><label class="f" for="lkSkin">바탕색</label><select id="lkSkin">'+SKINS.map(([v,n])=>'<option value="'+v+'"'+(LOOK.skin===v?' selected':'')+'>'+n+'</option>').join('')+'</select></div>'+
  '<div><label class="f" for="lkSize">글자 크기 <b id="lkSizeV">'+LOOK.size+'%</b></label><input type="range" id="lkSize" min="85" max="140" step="5" value="'+LOOK.size+'"></div>'+
  '<div><label class="f" for="lkLh">줄 간격 <b id="lkLhV">'+LOOK.lh+'</b></label><input type="range" id="lkLh" min="1.4" max="2.2" step="0.1" value="'+LOOK.lh+'"></div>'+
  '<div><label class="f" for="lkSpace">여백</label><select id="lkSpace">'+[['tight','좁게'],['normal','보통'],['wide','넓게']].map(([v,n])=>'<option value="'+v+'"'+(LOOK.space===v?' selected':'')+'>'+n+'</option>').join('')+'</select></div>'+
  '<div><label class="f" for="lkWeight">글자 굵기</label><select id="lkWeight">'+[['normal','보통'],['bold','조금 진하게']].map(([v,n])=>'<option value="'+v+'"'+(LOOK.weight===v?' selected':'')+'>'+n+'</option>').join('')+'</select></div></div>'+
- '<p class="small muted">고른 화면은 '+(window.FOI_STORE?'서버(잠긴 보관함)':'이 브라우저')+'에 저장돼요.</p>'+hideListHTML()}
+ '<p class="small muted">고른 화면은 '+(window.FOI_STORE?'서버(잠긴 보관함)':'이 브라우저')+'에 저장돼요.</p>'+hideListHTML()+arrSettingsHTML()}
 function lookSet(o){Object.assign(LOOK,o);store.set(LSL,LOOK);applyLook();lookRender()}
 /* ===== 칸 꾹 눌러 지우기(되돌리기) ===== */
 const LSD='foi-hide-v1';let HIDE=Object.assign({rv:[],step:[]},store.get(LSD,{}));const saveHide=()=>store.set(LSD,HIDE);
@@ -1915,7 +1916,7 @@ $('stCtl').addEventListener('change',e=>{const id=e.target.id;const v=e.target.v
 $('stCtl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='stRep')stRepShow();else if(b.id==='stXlsx')stXlsx();else if(b.id==='stPdf')stPdf();else if(b.id==='stCopy2')copy(stCopyTxt(),'통계 표를 복사했어요. 엑셀에 붙여 넣으세요')});
 $('stRepX').onclick=()=>closeM('mStRep');$('stRepPdf').onclick=()=>stPdf();
 function statsRender(){statsV12()}
-window.__v13={get TYF(){return TYF},maskOpen,d13Tab,d13Sync,typesRender};window.__v12={get MAN(){return MAN},get CL(){return CL},get TYPES(){return TYPES},lawTagsOf,get cases(){return cases},get cur(){return cur},lawChk,stCompute,portalParse,xlsxRows,dropRoute,ctypeAll};
+window.__v14={get LOOK(){return LOOK},lookSet,get ARR(){return ARR},arrApply,arrEdit,arrDone,kbSync,docLinesEd};window.__v13={get TYF(){return TYF},maskOpen,d13Tab,d13Sync,typesRender};window.__v12={get MAN(){return MAN},get CL(){return CL},get TYPES(){return TYPES},lawTagsOf,get cases(){return cases},get cur(){return cur},lawChk,stCompute,portalParse,xlsxRows,dropRoute,ctypeAll};
 /* 판례·매뉴얼·유형 법령 칩 */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cllaw],[data-manlaw],[data-tylaw]');if(!b)return;if(b.dataset.cllaw!=null){CLLAW=b.dataset.cllaw;clRender()}else if(b.dataset.manlaw!=null){MANLAW=b.dataset.manlaw;manRender()}else{TYLAW=b.dataset.tylaw;typesRender()}});
 /* 자동 입력 표시 스타일 */
@@ -2161,6 +2162,139 @@ function menuInit(){const nav=document.querySelector('nav.tabs');if(!nav||nav.da
 try{menuInit()}catch(e){console.error(e)}
 try{d13Init()}catch(e){console.error(e)}
 new MutationObserver(()=>{if(!$('detail').classList.contains('open'))d13Last=''}).observe($('detail'),{attributes:true,attributeFilter:['class']});
+
+/* ===================== V14 (2026. 12. 31.) — 화면 구성 5가지(설정에서 고르기) ===================== */
+const LAYS=[['','기본(지금 화면)','지금까지 쓰던 화면이에요. 바탕색·글자 크기는 아래에서 따로 골라요.'],
+ ['a1','1안 행정 포털형','남색 상단 띠, 네모난 버튼, 촘촘한 표. 정보공개포털처럼 익숙하고 한 화면에 건이 가장 많이 보여요.'],
+ ['b2','2안 대시보드형','왼쪽 청록 메뉴, 숫자 카드, 흰 카드 칸. 급한 일과 마감이 첫눈에 보여요(넓은 화면에서 메뉴가 왼쪽으로 가요).'],
+ ['c3','3안 칸반 보드형','처리대장을 접수·검토·결정·통지·공개·종결 다섯 칸 보드로 보여요. 카드를 누르면 그 건의 지금 단계가 열려요.'],
+ ['d4','4안 문서 편집기형','크림 종이 바탕, 명조 제목, 흰 종이 칸. 통지서·보고서를 보며 일하는 느낌이에요.'],
+ ['e5','5안 고대비 다크형','어두운 바탕에 노랑·하늘 강조, 큰 글씨. 단축키: N 새 건, / 찾기, M 개인정보 가리기, T 통지 탭, Esc 닫기.']];
+function layPickerHTML(){const cur=LOOK.lay||'';return '<h3 style="margin-top:0">화면 구성 고르기(5가지)</h3><p class="small muted" style="margin:0 0 8px">기능은 똑같고 화면 모양만 바뀌어요. PC·휴대폰 모두 적용되고, 고른 화면은 저장돼요.</p><div class="lay6">'+LAYS.map(([k,n,d])=>'<button type="button" class="layb'+(cur===k?' on':'')+'" data-lay="'+k+'" aria-pressed="'+(cur===k)+'"><span class="laysw laysw-'+(k||'base')+'" aria-hidden="true"><i></i><i></i><i></i></span><b>'+esc(n)+'</b><small>'+esc(d)+'</small></button>').join('')+'</div>'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lay]');if(!b)return;const k=b.dataset.lay;lookSet({lay:k});const n=(LAYS.find(x=>x[0]===k)||LAYS[0])[1];toast('「'+n+'」 화면으로 바꿨어요')});
+/* --- 칸반 보드(3안) --- */
+let KBMODE=store.get('foi-kb-v1','board');
+function kbStage(c){let p;try{p=plan(c)}catch(e){return 0}if(p.state==='완료')return 4;if(!c.content&&!c.applicant)return 0;const k=p.cur&&p.cur.k;if(!k)return 2;if(/^(recv|receive)$/.test(k))return 0;if(/^(review|rec|coop)$/.test(k))return 1;if(/^(decide|extend|third|fee|support)$/.test(k))return 2;if(k==='notify')return 3;return 4}
+function kbHTML(){const S=['접수','검토','결정','통지','공개·종결'];const col=S.map(()=>[]);let L=cases.slice();try{const q=($('q')||{}).value||'';if(q.trim())L=L.filter(c=>[c.no,c.content,c.officer,c.applicant].join(' ').includes(q.trim()))}catch(e){}
+ let P=L.map(c=>{let p={};try{p=plan(c)}catch(e){}return{c,p}});try{P=advFilter(P)}catch(e){}
+ for(const {c,p} of P)col[kbStage(c)].push([c,p]);
+ const card=([c,p])=>{const nd=p.nextDue;const dd=nd?ddTxt(nd):(p.state==='완료'?'완료':'');const late=nd&&diff(nd)<0,soon=nd&&diff(nd)<=2;let ty='';try{ty=ctype1(c)}catch(e){}const role={solo:'단독',lead:'주관',sup:'지원'}[c.role||'solo'];
+  return '<button type="button" class="kbc" data-kbid="'+esc(c.id)+'"><span class="kbh"><b>'+esc(c.no||'번호 없음')+'</b><span class="kbd'+(late?' late':soon?' soon':'')+'">'+esc(dd)+'</span></span><span class="kbt">'+esc((c.content||'(청구 내용 없음)').slice(0,46))+'</span><span class="kbm"><span class="kbty">'+esc(ty)+'</span><span>'+role+'</span></span></button>'};
+ return '<div class="kbbar row"><span class="small muted">카드를 누르면 그 건의 지금 단계가 열려요</span><span style="flex:1"></span><button type="button" class="ghost" data-kbm="table">표로 보기</button></div><div class="kb">'+S.map((s,i)=>'<div class="kbcol"><div class="kbch"><b>'+s+'</b><span>'+col[i].length+'</span></div>'+col[i].map(card).join('')+(col[i].length?'':'<p class="small muted" style="margin:6px 4px">없음</p>')+'</div>').join('')+'</div>'}
+function kbSync(){const L=$('list');if(!L)return;let box=$('kbBox');const on=(LOOK.lay==='c3');if(!box){box=document.createElement('div');box.id='kbBox';L.parentNode.insertBefore(box,L)}
+ if(on&&KBMODE==='board'){box.innerHTML=kbHTML();box.hidden=false;L.classList.add('kbhide')}else{box.hidden=!on;box.innerHTML=on?'<div class="kbbar row"><span style="flex:1"></span><button type="button" class="ghost" data-kbm="board">보드로 보기</button></div>':'';L.classList.remove('kbhide')}}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-kbid]');if(c){openCase(c.dataset.kbid);return}const m=e.target.closest('[data-kbm]');if(m){KBMODE=m.dataset.kbm;store.set('foi-kb-v1',KBMODE);kbSync()}});
+function layApply(){try{kbSync()}catch(e){}const h=$('e5keys');if(h)h.hidden=LOOK.lay!=='e5'}
+/* --- 5안 단축키 --- */
+document.addEventListener('keydown',e=>{if(LOOK.lay!=='e5'||e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;const typing=t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable);
+ if(e.key==='Escape'){const m=document.querySelector('.modal.open');if(m){m.classList.remove('open');return}if(cur){$('dClose').click();return}return}
+ if(typing)return;const k=e.key.toLowerCase();
+ if(k==='n'&&!cur){e.preventDefault();$('btnNew').click()}
+ else if(e.key==='/'&&!cur){e.preventDefault();location.hash='#ledger';setTimeout(()=>{const q=$('q');if(q)q.focus()},30)}
+ else if(k==='m'&&cur){e.preventDefault();maskOpen()}
+ else if(k==='t'&&cur){e.preventDefault();d13Tab('4')}
+ else if(/^[1-5]$/.test(e.key)&&cur){e.preventDefault();d13Tab(e.key)}});
+/* ===================== 꾹 눌러 메뉴·칸 옮기기·넣고 빼기(PC·휴대폰) ===================== */
+const LSA='foi-arr-v1';let ARR=store.get(LSA,{});const arrSave=()=>store.set(LSA,ARR);
+const ARRNOHIDE=['ledger','basis'];
+function arrId(el){if(el.dataset.arrId)return el.dataset.arrId;let t='';if(el.matches('nav.tabs a'))t=el.dataset.v;else{const h=el.querySelector(':scope>legend,:scope>h3,:scope>summary');t=h?h.textContent.replace(/\s+/g,' ').replace(/(위반|주의) \d+.*$/,'').replace(/걸리는 곳 없음.*$/,'').trim():(el.id||'')}el.dataset.arrId=t;return t}
+function arrItems(box){return box.matches('nav.tabs')?[...box.querySelectorAll(':scope>a[data-v]')]:[...box.children].filter(x=>!x.classList.contains('arr-bar'))}
+function arrBoxes(){return[document.querySelector('nav.tabs'),...document.querySelectorAll('#detail .dpane')].filter(Boolean)}
+function arrKey(box){return box.matches('nav.tabs')?'nav':'p'+box.dataset.p}
+function arrApply(){const boxes=arrBoxes();const all=new Map();boxes.forEach(b=>arrItems(b).forEach(it=>all.set(arrKey(b)+'|'+arrId(it),it)));
+ /* 다른 탭으로 옮긴 칸 */ const mv=ARR.move||{};for(const [id,to] of Object.entries(mv)){const it=[...all.entries()].find(([k])=>k.split('|')[1]===id&&k.startsWith('p'));const dest=document.querySelector('#detail .dpane[data-p="'+to+'"]');if(it&&dest&&it[1].parentElement!==dest)dest.appendChild(it[1])}
+ for(const b of boxes){const k=arrKey(b);const cfg=ARR[k]||{};const items=arrItems(b);const ord=cfg.order||[];const sorted=items.slice().sort((x,y)=>{const a=ord.indexOf(arrId(x)),c=ord.indexOf(arrId(y));return(a<0?999+items.indexOf(x):a)-(c<0?999+items.indexOf(y):c)});sorted.forEach(it=>b.appendChild(it));items.forEach(it=>{const h=(cfg.hide||[]).includes(arrId(it))&&!(k==='nav'&&ARRNOHIDE.includes(arrId(it)));it.toggleAttribute('data-arr-hidden',h)})}}
+function arrRecord(b){const k=arrKey(b);ARR[k]=ARR[k]||{};ARR[k].order=arrItems(b).map(arrId);ARR[k].hide=arrItems(b).filter(x=>x.hasAttribute('data-arr-hidden')).map(arrId);arrSave()}
+let ARRBOX=null;
+function arrEdit(b){if(ARRBOX&&ARRBOX!==b)arrDone();ARRBOX=b;b.classList.add('arr-edit');const nav=b.matches('nav.tabs');
+ arrItems(b).forEach(it=>{if(it.querySelector(':scope>.arr-tools'))return;const t=document.createElement('span');t.className='arr-tools';const id=arrId(it);
+  t.innerHTML='<button type="button" data-arr="up" aria-label="앞으로">'+(nav?'◀':'▲')+'</button><button type="button" data-arr="down" aria-label="뒤로">'+(nav?'▶':'▼')+'</button>'+((nav&&ARRNOHIDE.includes(id))?'':'<button type="button" data-arr="hide">'+(it.hasAttribute('data-arr-hidden')?'보이기':'빼기')+'</button>')+(nav?'':'<select data-arr="move" aria-label="다른 탭으로 옮기기">'+D13T.map(([k,l])=>'<option value="'+k+'"'+(b.dataset.p===k?' selected':'')+'>'+l+' 탭</option>').join('')+'</select>');
+  it.appendChild(t)});
+ let bar=$('arrBar');if(!bar){bar=document.createElement('div');bar.id='arrBar';bar.className='noprint';document.body.appendChild(bar)}
+ bar.innerHTML='<b>'+(nav?'메뉴':'칸')+' 편집 중</b><span class="small">▲▼로 순서, 빼기로 숨기기'+(nav?'':', 탭 고르기로 다른 탭으로 옮겨요')+'</span><button type="button" data-arr="reset" class="ghost">처음대로</button><button type="button" data-arr="done" class="pri">다 됐어요</button>';bar.hidden=false;toast('편집 모드예요. 다 고치면 [다 됐어요]를 눌러 주세요')}
+function arrDone(){if(!ARRBOX)return;ARRBOX.classList.remove('arr-edit');ARRBOX.querySelectorAll('.arr-tools').forEach(x=>x.remove());arrRecord(ARRBOX);ARRBOX=null;const bar=$('arrBar');if(bar)bar.hidden=true;try{lookRender()}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-arr]');if(!b||b.tagName==='SELECT')return;e.preventDefault();e.stopPropagation();const act=b.dataset.arr;
+ if(act==='done'){arrDone();toast('배치를 저장했어요');return}
+ if(act==='reset'){if(!ARRBOX)return;const k=arrKey(ARRBOX);delete ARR[k];if(k.startsWith('p')&&ARR.move){for(const id of Object.keys(ARR.move))if(ARR.move[id]===k.slice(1))delete ARR.move[id]}arrSave();const box=ARRBOX;arrDone();toast('처음 배치로 되돌리려면 화면을 새로 고쳐 주세요');return}
+ const it=b.closest('.arr-tools')&&b.closest('.arr-tools').parentElement;if(!it||!ARRBOX)return;
+ if(act==='up'){let p=it.previousElementSibling;while(p&&!arrItems(ARRBOX).includes(p))p=p.previousElementSibling;if(p)ARRBOX.insertBefore(it,p)}
+ if(act==='down'){let n=it.nextElementSibling;while(n&&!arrItems(ARRBOX).includes(n))n=n.nextElementSibling;if(n)ARRBOX.insertBefore(n,it)}
+ if(act==='hide'){const h=!it.hasAttribute('data-arr-hidden');it.toggleAttribute('data-arr-hidden',h);b.textContent=h?'보이기':'빼기'}
+ arrRecord(ARRBOX)},true);
+document.addEventListener('change',e=>{const s=e.target.closest('select[data-arr="move"]');if(!s||!ARRBOX)return;const it=s.closest('.arr-tools').parentElement;const to=s.value;const dest=document.querySelector('#detail .dpane[data-p="'+to+'"]');if(!dest||dest===ARRBOX)return;ARR.move=ARR.move||{};ARR.move[arrId(it)]=to;const from=ARRBOX;it.querySelector('.arr-tools').remove();dest.appendChild(it);arrRecord(from);arrRecord(dest);arrSave();toast(D13T.find(x=>x[0]===to)[1]+' 탭으로 옮겼어요');arrDone();d13Tab(to)});
+/* 꾹 누르기(0.6초): 메뉴 탭, 칸 제목 */
+(()=>{let tm=null,sx=0,sy=0,fired=false;const tgt=e=>e.target.closest&&e.target.closest('nav.tabs a[data-v], #detail .dpane>*>legend, #detail .dpane>*>h3, #detail .dpane>details>summary');
+ document.addEventListener('pointerdown',e=>{const t=tgt(e);if(!t||e.button>0)return;fired=false;sx=e.clientX;sy=e.clientY;clearTimeout(tm);tm=setTimeout(()=>{fired=true;const box=t.matches('nav.tabs a')?t.parentElement:t.closest('.dpane');if(box)arrEdit(box);if(navigator.vibrate)try{navigator.vibrate(30)}catch(x){}},600)});
+ const cancel=()=>clearTimeout(tm);document.addEventListener('pointerup',cancel);document.addEventListener('pointercancel',cancel);document.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>12)cancel()});
+ document.addEventListener('click',e=>{if(fired&&tgt(e)){e.preventDefault();e.stopPropagation();fired=false}},true);
+ document.addEventListener('contextmenu',e=>{if(tgt(e))e.preventDefault()})})();
+function arrSettingsHTML(){const H=[];for(const [k,c] of Object.entries(ARR)){if(k==='move'||!c||!c.hide)continue;for(const id of c.hide)H.push([k,id])}
+ const nm=(k,id)=>k==='nav'?((document.querySelector('nav.tabs a[data-v="'+id+'"]')||{}).textContent||id)+' 메뉴':id+' 칸';
+ return '<h3>메뉴·칸 배치</h3><p class="small muted" style="margin:0 0 6px">메뉴 탭이나 건 화면의 칸 제목을 <b>꾹 누르면(0.6초)</b> 편집 모드가 돼요. ▲▼로 순서를 바꾸고, 빼기로 숨기고, 칸은 다른 탭으로 옮길 수 있어요. 휴대폰도 같아요.</p>'+
+ (H.length?'<ul class="hidl">'+H.map(([k,id])=>'<li><span>'+esc(nm(k,id))+'</span><button type="button" class="ghost" data-arrshow="'+esc(k)+'|'+esc(id)+'">다시 보이기</button></li>').join('')+'</ul>':'<p class="small muted">숨긴 메뉴·칸이 없어요.</p>')+
+ '<button type="button" class="ghost" data-arrall="1">메뉴·칸 배치 모두 처음대로</button>'}
+document.addEventListener('click',e=>{const s=e.target.closest('[data-arrshow]');if(s){const [k,id]=s.dataset.arrshow.split('|');const c=ARR[k];if(c&&c.hide)c.hide=c.hide.filter(x=>x!==id);arrSave();arrApply();lookRender();toast('다시 보이게 했어요');return}
+ const a=e.target.closest('[data-arrall]');if(a){ARR={};arrSave();toast('처음 배치로 되돌렸어요. 화면을 새로 고치면 순서도 처음대로 돌아와요');lookRender();arrApply()}});
+
+/* ===================== 통지서 미리 보며 바로 고치기 ===================== */
+const DQF=[['openContent','공개 내용'],['closedContent','비공개(부분 공개) 내용 및 사유']];
+function docKey(){const k=($('docSel')||{}).value||'decision';return k+'|'+(docModeV||'both')}
+function docLinesEd(k){const key=k+'|'+(docModeV||'both');const e=cur&&cur.docEdit&&cur.docEdit[key];return e&&e.length?e:docLines(k)}
+function docQuickInit(){const db=$('docBox');if(!db||$('docQuick'))return;const q=document.createElement('div');q.id='docQuick';q.className='noprint';
+ q.innerHTML='<div class="dq-h"><b>바로 고치기</b><span class="small muted">여기서 고치면 아래 통지서 미리 보기가 바로 바뀌어요. 통지서 종이 위 글도 눌러서 직접 고칠 수 있어요.</span></div><div class="dq-g">'+DQF.map(([k,l])=>'<div><label class="f" for="dq_'+k+'">'+l+'</label><textarea id="dq_'+k+'" data-dq="'+k+'"></textarea></div>').join('')+'</div>';
+ db.parentNode.insertBefore(q,db);
+ q.addEventListener('input',e=>{const t=e.target;if(!t.dataset.dq||!cur)return;const k=t.dataset.dq;cur[k]=t.value;const main=document.querySelector('#detail [data-k="'+k+'"]');if(main&&main!==t)main.value=t.value;try{logChange(k==='openContent'?'공개 내용':'비공개 내용',t.value)}catch(x){}saveCases();clearTimeout(docQuickInit.t);docQuickInit.t=setTimeout(()=>{try{docBox()}catch(x){}try{lawChkDraw()}catch(x){}},250)});
+ document.addEventListener('input',e=>{const t=e.target;if(!cur||!t.dataset||!t.dataset.k)return;const q2=document.querySelector('#docQuick [data-dq="'+t.dataset.k+'"]');if(q2&&q2!==t)q2.value=t.value})}
+function docQuickFill(){if(!cur)return;DQF.forEach(([k])=>{const t=$('dq_'+k);if(t&&document.activeElement!==t)t.value=cur[k]||''})}
+function docPaper(){const pre=$('docPre');if(!pre||!cur)return;const k=($('docSel')||{}).value||'decision';const key=docKey();const ed=cur.docEdit&&cur.docEdit[key];const L=ed&&ed.length?ed:docLines(k);
+ const ST={t:'font-size:19px;font-weight:800;text-align:center;letter-spacing:2px',c:'text-align:center',b:'font-weight:700',s:'font-size:13px;color:#555',h:'font-weight:700',r:'text-align:right',cb:'text-align:center;font-weight:700'};
+ const w=document.createElement('div');w.id='docPaperWrap';
+ w.innerHTML=(ed&&ed.length?'<div class="dp-ed small"><b>직접 고친 통지서예요.</b> 한글 받기·복사도 고친 그대로 나가요. <button type="button" class="ghost" id="dpReset">처음 글로 되돌리기</button></div>':'<div class="dp-ed small muted">종이 위 글을 눌러 바로 고칠 수 있어요. 고치면 이 건에 저장되고 받기·복사에 그대로 쓰여요.</div>')+
+ '<div class="dp-paper" id="docPaper">'+L.map(([t,s],i)=>s==='pb'?'<div class="dp-pb" data-st="pb" contenteditable="false">──────── 다음 쪽(붙임) ────────</div>':'<p class="dp-l" data-st="'+esc(s||'')+'" contenteditable="true" spellcheck="false" style="'+(ST[s]||'')+'">'+(esc(t)||'<br>')+'</p>').join('')+'</div>';
+ pre.replaceWith(w)}
+function docPaperSave(){if(!cur)return;const P=$('docPaper');if(!P)return;const L=[...P.children].map(el=>el.dataset.st==='pb'?['','pb']:[String(el.innerText!=null?el.innerText:el.textContent).replace(/\n$/,''),el.dataset.st||'']);cur.docEdit=cur.docEdit||{};cur.docEdit[docKey()]=L;saveCases();try{logChange('통지서 직접 고침',($('docSel')||{}).value||'')}catch(e){}
+ const b=document.querySelector('#docPaperWrap .dp-ed');if(b&&!b.querySelector('#dpReset'))b.innerHTML='<b>직접 고친 통지서예요.</b> 한글 받기·복사도 고친 그대로 나가요. <button type="button" class="ghost" id="dpReset">처음 글로 되돌리기</button>'}
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#docPaper')){clearTimeout(docPaperSave.t);docPaperSave.t=setTimeout(docPaperSave,400)}});
+document.addEventListener('keydown',e=>{const p=e.target.closest&&e.target.closest('#docPaper .dp-l');if(p&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();const n=document.createElement('p');n.className='dp-l';n.contentEditable='true';n.dataset.st='';n.innerHTML='<br>';p.after(n);n.focus();docPaperSave()}});
+document.addEventListener('click',e=>{if(e.target.id==='dpReset'&&cur){if(cur.docEdit)delete cur.docEdit[docKey()];saveCases();docBox();toast('처음 글로 되돌렸어요')}},true);
+
+(()=>{const st=document.createElement('style');st.textContent=
+'.lay6{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-bottom:18px}.layb{display:grid!important;grid-template-columns:64px 1fr;grid-template-rows:auto auto;gap:2px 10px;text-align:left;white-space:normal!important;border-radius:12px!important;padding:10px 12px!important;min-height:84px;align-items:start;width:100%}.layb.on{outline:3px solid var(--acc,var(--red));outline-offset:1px}.layb b{font-size:15px}.layb small{grid-column:2;font-weight:400;color:var(--mute);font-size:12.5px;line-height:1.45}'+
+'.laysw{grid-row:1/3;width:64px;height:46px;border-radius:8px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:12px 1fr;gap:3px;padding:4px;box-sizing:border-box;border:1px solid var(--line)}.laysw i{border-radius:3px}.laysw i:first-child{grid-column:1/3}'+
+'.laysw-base{background:#f3f4f6}.laysw-base i{background:#1d2430}.laysw-base i+i{background:#d3d8df}.laysw-a1{background:#fff}.laysw-a1 i{background:#1d3461}.laysw-a1 i+i{background:#e9eef5}.laysw-b2{background:#eef2f5}.laysw-b2 i{background:#0f3d3e}.laysw-b2 i+i{background:#fff}.laysw-c3{background:#f5f3fa}.laysw-c3 i{background:#5b3cc4}.laysw-c3 i+i{background:#ebe7f5}.laysw-d4{background:#efe9dd}.laysw-d4 i{background:#8a4b16}.laysw-d4 i+i{background:#fff}.laysw-e5{background:#0b1220}.laysw-e5 i{background:#ffd23f}.laysw-e5 i+i{background:#141d30}'+
+/* 칸반 */
+'.kb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:start;margin-bottom:14px}.kbcol{background:var(--soft);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:8px;min-height:120px}.kbch{display:flex;justify-content:space-between;align-items:center;padding:4px 6px}.kbch span{background:var(--bg);border-radius:999px;padding:0 8px;font-size:13px;font-weight:700}'+
+'.kbc{display:flex!important;flex-direction:column;align-items:stretch!important;gap:6px!important;text-align:left;white-space:normal!important;border-radius:12px!important;padding:10px 12px!important;margin:0!important;background:var(--bg)!important;width:100%}.kbh{display:flex;justify-content:space-between;font-size:13px}.kbd{font-weight:800}.kbd.soon{color:var(--warn)}.kbd.late{color:var(--red)}.kbt{font-size:14.5px;line-height:1.4}.kbm{display:flex;gap:6px;font-size:12px;font-weight:600;color:var(--mute)}.kbty{background:var(--soft);border-radius:6px;padding:1px 7px;color:var(--ink)}'+
+'#list.kbhide{display:none}.kbbar{margin:4px 0 8px;align-items:center}@media(max-width:900px){.kb{grid-template-columns:minmax(0,1fr)}.kbcol{min-height:0}}'+
+/* 1안 행정 포털형 */
+':root[data-lay=a1]{color-scheme:light;--bg:#ffffff;--ink:#1f2733;--mute:#4f5968;--line:#c9d1dd;--soft:#eef2f8;--red:#b3261e;--ok:#1f6e3a;--warn:#8a4d00;--acc:#1d3461}'+
+'[data-lay=a1] body{border-top:0}[data-lay=a1] header.top{background:#1d3461;color:#fff;margin:0 -20px;padding:14px 20px;align-items:center}[data-lay=a1] header.top h1{font-size:22px;letter-spacing:0}[data-lay=a1] header.top h1 small{color:#d6deeb;font-size:13px;margin-top:2px}[data-lay=a1] header.top button{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}[data-lay=a1] header.top button.pri{background:#fff;color:#1d3461;border-color:#fff}'+
+'[data-lay=a1] nav.tabs{border-bottom:1px solid var(--line);margin-top:0}[data-lay=a1] nav.tabs a.on{color:#1d3461;border-color:#1d3461}[data-lay=a1] button{border-radius:3px}[data-lay=a1] button.pri{background:#1d3461;color:#fff;border-color:#1d3461}[data-lay=a1] input,[data-lay=a1] select,[data-lay=a1] textarea{border-radius:3px}'+
+'[data-lay=a1] th{background:#e9eef5;color:#1f2733;border-bottom:1px solid var(--line);border-top:2px solid #1d3461}[data-lay=a1] td{border-bottom:1px solid #dfe4ec}[data-lay=a1] tbody tr:nth-child(even){background:#f7f9fc}[data-lay=a1] .stats{border-top:2px solid #1d3461}[data-lay=a1] .dhead{border-bottom:2px solid #1d3461}[data-lay=a1] .dtabs button{border-radius:3px}[data-lay=a1] .dtabs button.on{background:#1d3461;border-color:#1d3461;color:#fff}'+
+/* 2안 대시보드형 */
+':root[data-lay=b2]{color-scheme:light;--bg:#eef2f5;--ink:#1d2b2b;--mute:#4b5b5b;--line:#d5dee1;--soft:#e3f1f0;--red:#b8541a;--ok:#0b6b6a;--warn:#a3530f;--acc:#0b6b6a}'+
+'[data-lay=b2] body{border-top:0}[data-lay=b2] button{border-radius:10px}[data-lay=b2] button.pri{background:#0b6b6a;color:#fff;border-color:#0b6b6a}[data-lay=b2] input,[data-lay=b2] select,[data-lay=b2] textarea{border-radius:10px;background:#fff}'+
+'[data-lay=b2] .stats{border:0;gap:12px}[data-lay=b2] .stat{background:#fff;border:0!important;border-radius:14px;box-shadow:0 1px 2px rgba(15,61,62,.1)}[data-lay=b2] #list table,[data-lay=b2] .law,[data-lay=b2] .ty,[data-lay=b2] .sbox{background:#fff;border-radius:14px}[data-lay=b2] #list table{box-shadow:0 1px 2px rgba(15,61,62,.1)}[data-lay=b2] th{border-bottom:1px solid var(--line)}'+
+'[data-lay=b2] .dpane>*{background:#fff;border-radius:14px;padding:12px 16px!important;box-shadow:0 1px 2px rgba(15,61,62,.1);border-top:0!important}[data-lay=b2] .dpane>fieldset{padding-top:12px!important}[data-lay=b2] .dsec>h3,[data-lay=b2] .lawwrap>summary{border-top:0}[data-lay=b2] .d13s{background:#fff;border:0;box-shadow:0 1px 2px rgba(15,61,62,.1)}[data-lay=b2] .dtabs button.on{background:#0b6b6a;border-color:#0b6b6a;color:#fff}'+
+'@media(min-width:1100px){[data-lay=b2] body{padding-left:210px}[data-lay=b2] nav.tabs{position:fixed;left:0;top:0;bottom:0;width:210px;flex-direction:column;background:#0f3d3e;border:0;padding:84px 12px 12px;margin:0;gap:4px;z-index:6}[data-lay=b2] nav.tabs::before{content:"정보공개";position:absolute;top:24px;left:26px;color:#fff;font-weight:800;font-size:19px}[data-lay=b2] nav.tabs a{color:#d5ecea;border:0;border-radius:10px;margin:0;padding:11px 14px}[data-lay=b2] nav.tabs a.on{background:#d9f1ef;color:#0b2e2e}}'+
+/* 3안 칸반 */
+':root[data-lay=c3]{color-scheme:light;--bg:#f5f3fa;--ink:#231d33;--mute:#5d5670;--line:#ddd7ea;--soft:#ebe7f5;--red:#b3261e;--ok:#1d6b3a;--warn:#8a4d00;--acc:#5b3cc4}'+
+'[data-lay=c3] body{border-top:4px solid #5b3cc4}[data-lay=c3] button{border-radius:999px}[data-lay=c3] button.pri{background:#5b3cc4;color:#fff;border-color:#5b3cc4}[data-lay=c3] nav.tabs{border-bottom:1px solid var(--line);gap:6px;padding:6px 0}[data-lay=c3] nav.tabs a{border:0;border-radius:999px;padding:8px 14px;margin:0}[data-lay=c3] nav.tabs a.on{background:#5b3cc4;color:#fff}[data-lay=c3] input,[data-lay=c3] select,[data-lay=c3] textarea{border-radius:12px;background:#fff}[data-lay=c3] .kbc{border:1px solid var(--line)!important;background:#fff!important}[data-lay=c3] .dtabs button.on{background:#5b3cc4;border-color:#5b3cc4;color:#fff}[data-lay=c3] .d13s,[data-lay=c3] .ty,[data-lay=c3] .sbox{background:#fff;border-radius:14px}'+
+/* 4안 문서 편집기형 */
+':root[data-lay=d4]{color-scheme:light;--bg:#efe9dd;--ink:#2e2a24;--mute:#5f574a;--line:#d3c8b3;--soft:#f6f1e7;--red:#a1261b;--ok:#2d6a3e;--warn:#8a4b16;--acc:#8a4b16}'+
+'[data-lay=d4] body{border-top:0}[data-lay=d4] h1,[data-lay=d4] h2,[data-lay=d4] h3,[data-lay=d4] legend,[data-lay=d4] .dsec>h3{font-family:"Noto Serif KR","Nanum Myeongjo","Batang","바탕",serif}[data-lay=d4] nav.tabs{background:#faf7f1;border-bottom:1px solid var(--line)}[data-lay=d4] nav.tabs a.on{border-color:#8a4b16}[data-lay=d4] button{border-radius:6px;background:#fff}[data-lay=d4] button.pri{background:#8a4b16;color:#fff;border-color:#8a4b16}[data-lay=d4] input,[data-lay=d4] select,[data-lay=d4] textarea{border-radius:6px;background:#fff}'+
+'[data-lay=d4] .dpane>*,[data-lay=d4] #list table,[data-lay=d4] .ty,[data-lay=d4] .sbox{background:#fff;box-shadow:0 2px 10px rgba(60,45,20,.15);padding:14px 18px!important;border-top:0!important}[data-lay=d4] .dsec>h3,[data-lay=d4] .lawwrap>summary{border-top:0}[data-lay=d4] #list table{padding:0!important}[data-lay=d4] .d13s{background:#faf7f1}[data-lay=d4] .dtabs button.on{background:#8a4b16;border-color:#8a4b16;color:#fff}'+
+/* 5안 고대비 다크형 */
+':root[data-lay=e5]{color-scheme:dark;--bg:#0b1220;--ink:#e9eef8;--mute:#a8b4cc;--line:#2c3a55;--soft:#141d30;--red:#ff8a80;--ok:#9be7a8;--warn:#ffd23f;--acc:#ffd23f}'+
+'[data-lay=e5] body{border-top:0;font-size:17px}[data-lay=e5] nav.tabs{background:#070c17;border-bottom:1px solid var(--line)}[data-lay=e5] nav.tabs a.on{color:#ffd23f;border-color:#ffd23f}[data-lay=e5] button{border-radius:8px;background:transparent}[data-lay=e5] button.pri{background:#ffd23f;color:#111;border-color:#ffd23f}[data-lay=e5] input,[data-lay=e5] select,[data-lay=e5] textarea{background:#0b1220;border-radius:8px}'+
+'[data-lay=e5] .stat,[data-lay=e5] #list table,[data-lay=e5] .ty,[data-lay=e5] .sbox,[data-lay=e5] .dpane>*,[data-lay=e5] .d13s{background:#141d30;border-radius:10px}[data-lay=e5] .dpane>*{padding:12px 16px!important;border-top:0!important;border:1px solid var(--line)}[data-lay=e5] .dsec>h3,[data-lay=e5] .lawwrap>summary{border-top:0}[data-lay=e5] .stats{border:0;gap:10px}[data-lay=e5] .stat{border:1px solid var(--line)!important}[data-lay=e5] .dtabs button.on{background:#ffd23f;border-color:#ffd23f;color:#111}[data-lay=e5] .dtabs button.on .n{background:#111;color:#ffd23f}[data-lay=e5] .modal .box{border:1px solid var(--line)}'+
+'#e5keys{font-size:13px;color:var(--mute);margin:4px 0}#e5keys b{color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin:0 2px}'+
+'@media print{:root[data-lay]{color-scheme:light;--bg:#fff;--ink:#000;--mute:#444;--line:#999}[data-lay=b2] body{padding-left:0}[data-lay] nav.tabs{display:none}}';document.head.append(st)})();
+(()=>{const h=document.querySelector('header.top');if(h&&!$('e5keys')){const d=document.createElement('div');d.id='e5keys';d.className='noprint';d.hidden=true;d.innerHTML='단축키 <b>N</b> 새 건 <b>/</b> 찾기 <b>M</b> 개인정보 가리기 <b>T</b> 통지 <b>1~5</b> 단계 탭 <b>Esc</b> 닫기';h.after(d)}})();
+new MutationObserver(()=>{try{if(LOOK.lay==='c3')kbSync()}catch(e){}}).observe($('list'),{childList:true});
+try{applyLook()}catch(e){}
+
+try{docQuickInit();arrApply()}catch(e){console.error(e)}
 
 route();calc();
 (async()=>{try{dl=window.claude?.use?await window.claude.use('downloads'):null}catch(e){dl=null}})();
