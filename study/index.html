@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>공주님 공부방</title>
+<meta name="description" content="경영학, NCS, 철도법령을 공부하는 앱">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="공주님 공부방">
+<meta name="theme-color" content="#ffd9e6">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header id="top"><button id="back" aria-label="뒤로"></button><h1 id="title"></h1><button id="clock" hidden></button></header>
+<main id="main"></main>
+<nav id="nav" aria-label="주 메뉴"></nav>
+<dialog id="dlg"><form id="form" method="dialog"><h2 id="dt"></h2><div id="df"></div><div class="row"><button class="go" id="dok">저장</button><button type="button" id="dno">취소</button></div></form></dialog>
+<div id="toast" role="status" hidden><span></span><button hidden>되돌리기</button></div>
+<input type="file" id="pickpdf" accept="application/pdf,.pdf" multiple hidden><input type="file" id="pickjson" accept="application/json,.json" hidden>
+<script src="data.js"></script><script src="art.js"></script><script src="reader.js"></script><script src="app.js"></script>
+</body></html>
