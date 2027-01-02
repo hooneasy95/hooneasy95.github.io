@@ -4592,7 +4592,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.25.1',CACHE_VER='lotto-planner-13-25-1';
+const APP_VER='13.25.2',CACHE_VER='lotto-planner-13-25-2';
 /* v13.23: 지훈 계정 전용 — 정보공개 처리대장 바로 가기(다른 계정·체험 모드에는 안 보임) */
 const FOI_OWNER='35b566da-a786-4399-a8b2-750b9a30fdbf',FOI_URL='https://hooneasy95.github.io/foi/';
 const foiOn=()=>mode==='sb'&&!!user&&user.id===FOI_OWNER&&ACC.me?.id===FOI_OWNER&&ACC.me?.status==='approved'&&!!ACC.me?.is_admin;
@@ -6067,7 +6067,7 @@ function pickMsg(off=0){const n=new Date(),h=n.getHours(),dw=n.getDay();
 /* ================= 살림 (가계부) ================= */
 const MT=['money_txns','money_cats','money_budgets','money_assets','money_recurring','money_rules'];
 const KIND=['지출','수입','이체'];
-const METHODS=['신용카드','체크카드','현금','계좌이체','간편결제','상품권'];
+const METHODS=['신용카드','체크카드','현금','계좌이체','제로페이','간편결제','상품권'];
 const ASSET_TYPES=['입출금','예금·적금','투자','현금','카드','대출','기타'];
 const NEG_TYPES=['카드','대출'];
 const MDEF=[[0,'식비','#f2994a',['한식','중식','일식','양식','분식','패스트푸드','배달','고기·구이','구내식당','기타 외식']],[0,'카페·간식','#c08457',['커피·음료','베이커리','디저트','간식']],[0,'마트·생활','#4cc38a',['마트·장보기','편의점','생활용품','세탁·수선']],[0,'온라인쇼핑','#6f9cf2',['종합몰','식품배송','해외직구']],[0,'패션·미용','#f06595',['의류','신발·잡화','미용실','화장품']],[0,'교통·자동차','#38bdf8',['대중교통','택시','주유','전기차 충전','주차·통행료','정비·세차','자동차보험']],[0,'주거·통신','#22b8cf',['관리비','전기·가스·수도','휴대폰','인터넷·TV','주택대출 이자']],[0,'의료·건강','#20c997',['병원','치과','약국','헬스','건강식품']],[0,'금융','#94a3b8',['보험료','대출이자','수수료','세금·공과금']],[0,'문화·여가','#9775fa',['영화·공연','구독서비스','게임','도서','골프','취미']],[0,'여행','#12b886',['숙박','항공권','여행경비']],[0,'교육','#fab005',['강의','교재','자격증·시험']],[0,'반려동물','#d9a066',['사료·용품','동물병원','미용·호텔','펫보험']],[0,'경조·선물','#ffa94d',['경조사비','선물','부모님 용돈','기부']],[0,'기타','#adb5bd',['미분류','현금인출','기타 지출']],
@@ -6224,19 +6224,45 @@ function catOptions(kind,sel){return mcats(kind).map(c=>`<option ${c.main===sel?
 function editTx(id,pre){
  const t=DB.money_txns.find(x=>x.id===id)||{kind:0,amount:0,date:today(),time:hm(new Date()),main:'',sub:'',merchant:'',method:DB.money_txns.slice(-1)[0]?.method||'',memo:'',exclude:false,...(pre||{})};
  const merchants=[...new Set(DB.money_txns.map(x=>x.merchant).filter(Boolean))].slice(-200);
- const methods=[...new Set([...METHODS,...DB.money_txns.map(x=>x.method).filter(Boolean)])];
+ /* v13.25.2 결제수단(종류 선택+직접 입력)·계좌·카드(등록 카드/계좌 선택+직접 입력) */
+ const PAY_TYPES=['신용카드','체크카드','계좌이체','제로페이'];
+ const regCards=[...new Set(cardsCfg().map(c=>String(c.name||'').trim()).filter(Boolean))];
+ const assets=DB.money_assets.filter(a=>!a.deleted_at);
+ const rawMethod=String(t.method||'').trim();
+ let paySel='신용카드',payCustom='',assetSel='',assetCustom='';
+ const sep=rawMethod.indexOf(' · ');
+ const head=sep>0?rawMethod.slice(0,sep).trim():'',tail=sep>0?rawMethod.slice(sep+3).trim():'';
+ if(PAY_TYPES.includes(rawMethod))paySel=rawMethod;
+ else if(PAY_TYPES.includes(head)){paySel=head;
+   if(regCards.includes(tail))assetSel='card:'+tail;
+   else{const a=assets.find(x=>x.name===tail);if(a)assetSel=a.id;else if(tail)assetCustom=tail}}
+ else if(regCards.includes(rawMethod)){assetSel='card:'+rawMethod;paySel=rawMethod.includes('체크카드')?'체크카드':'신용카드'}
+ else if(rawMethod){const a=assets.find(x=>x.name===rawMethod);if(a)assetSel=a.id;else payCustom=rawMethod}
+ if(t.asset_id&&assets.some(a=>a.id===t.asset_id)){assetSel=t.asset_id;assetCustom=''}
  openDlg(`<h2>${id?'내역 고치기':'새 기록'}</h2><div class="seg" id="kindSeg">${KIND.map((l,i)=>`<label style="display:flex"><input type="radio" name="kind" value="${i}" ${t.kind===i?'checked':''} style="position:absolute;opacity:0;width:1px;height:1px"><span class="pp">${l}</span></label>`).join('')}</div>
  <label class="f">금액<input name="amount" inputmode="numeric" required value="${t.amount?(+t.amount).toLocaleString('ko-KR'):''}" placeholder="예: 12,000" style="font-size:1.4rem!important;font-weight:800"></label>
  <label class="f">내용 (가게·사람)<input name="merchant" list="dl-mer" value="${esc(t.merchant||'')}" placeholder="예: 김밥천국" autocomplete="off"><datalist id="dl-mer">${merchants.map(m=>`<option value="${esc(m)}">`).join('')}</datalist></label>
  <div class="two"><label class="f">분류<select name="main" id="mainSel">${catOptions(t.kind,t.main)}</select></label><label class="f">세부 분류<input name="sub" list="dl-sub" value="${esc(t.sub||'')}" placeholder="고르거나 직접 입력" autocomplete="off"><datalist id="dl-sub"></datalist></label></div>
  <div class="two"><label class="f">날짜<input type="date" name="date" value="${t.date}" required></label><label class="f">시간<input type="time" name="time" value="${esc(t.time||'')}"></label></div>
- <div class="two"><label class="f">결제수단<input name="method" list="dl-meth" value="${esc(t.method||'')}" placeholder="고르거나 직접 입력" autocomplete="off"><datalist id="dl-meth">${methods.map(m=>`<option value="${esc(m)}">`).join('')}</datalist></label><label class="f">계좌·카드<select name="asset"><option value="">고르지 않음</option>${DB.money_assets.map(a=>`<option value="${a.id}" ${t.asset_id===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label></div>
+ <div class="two"><div class="f">결제수단<select name="methodSel">${PAY_TYPES.map(m=>`<option value="${m}" ${paySel===m?'selected':''}>${m}</option>`).join('')}</select><input name="methodCustom" value="${esc(payCustom)}" placeholder="직접 입력 (채우면 이 값이 우선)" autocomplete="off"></div><div class="f">계좌·카드<select name="asset"><option value="">고르지 않음</option>${regCards.length?`<optgroup label="등록 카드">${regCards.map(n=>`<option value="card:${esc(n)}" ${assetSel==='card:'+n?'selected':''}>${esc(n)}</option>`).join('')}</optgroup>`:''}${assets.length?`<optgroup label="계좌·자산">${assets.map(a=>`<option value="${a.id}" ${assetSel===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</optgroup>`:''}</select><input name="assetCustom" value="${esc(assetCustom)}" placeholder="계좌·카드 이름 직접 입력" autocomplete="off"></div></div>
  <label class="f">메모<input name="memo" value="${esc(t.memo||'')}"></label>
  <label class="toggle" style="border:0;padding:.2rem 0"><span><b>통계에서 빼기</b><br><span class="small muted">회사 경비처럼 돌려받을 돈</span></span><input type="checkbox" class="sw" name="exclude" ${t.exclude?'checked':''}></label>
  <label class="toggle" style="border:0;padding:.2rem 0"><span><b>이 내용은 다음부터 이 분류로</b></span><input type="checkbox" class="sw" name="learn" ${id?'':'checked'}></label>${btns(!!id)}`,async act=>{
   if(act==='del'){await upsert('money_txns',{...t,deleted_at:new Date().toISOString()});lastDel={t:'money_txns',row:t};toast('지웠어요',()=>restore());return}
   const f=new FormData(body),amount=parseAmount(f.get('amount'));if(!amount){toast('금액을 적어 주세요');return false}
-  const row={...t,kind:+f.get('kind'),amount,merchant:f.get('merchant').trim()||null,main:f.get('main'),sub:f.get('sub').trim()||null,date:f.get('date'),time:f.get('time')||null,method:f.get('method').trim()||null,asset_id:f.get('asset')||null,memo:f.get('memo')||null,exclude:!!f.get('exclude')};
+  const payType=f.get('methodSel')||'신용카드',payCustomIn=(f.get('methodCustom')||'').trim(),assetVal=f.get('asset')||'',assetCustomIn=(f.get('assetCustom')||'').trim();
+  let assetId=null,assetName='',assetType='';
+  if(assetCustomIn){let a=DB.money_assets.find(x=>!x.deleted_at&&x.name===assetCustomIn);
+   if(!a)a=await upsert('money_assets',{name:assetCustomIn,type:assetCustomIn.includes('카드')?'카드':'입출금',balance:0,include:false});
+   assetId=a.id;assetName=a.name;assetType=a.type||''}
+  else if(assetVal.startsWith('card:')){assetName=assetVal.slice(5);assetType='카드'}
+  else if(assetVal){const a=DB.money_assets.find(x=>x.id===assetVal);if(a){assetId=a.id;assetName=a.name;assetType=a.type||''}}
+  let base=payCustomIn||payType;
+  if(!payCustomIn&&assetName){
+   if(assetType==='카드'||assetName.includes('카드'))base=assetName.includes('체크카드')?'체크카드':'신용카드';
+   else if(payType==='신용카드'||payType==='체크카드')base='계좌이체'}
+  const method=(assetName&&!base.includes(assetName)?`${base} · ${assetName}`:base)||null;
+  const row={...t,kind:+f.get('kind'),amount,merchant:f.get('merchant').trim()||null,main:f.get('main'),sub:f.get('sub').trim()||null,date:f.get('date'),time:f.get('time')||null,method,asset_id:assetId,memo:f.get('memo')||null,exclude:!!f.get('exclude')};
   await upsert('money_txns',row);
   if(f.get('learn')&&row.merchant){const ex=DB.money_rules.find(r=>r.keyword===row.merchant);await upsert('money_rules',{...(ex||{}),keyword:row.merchant,kind:row.kind,main:row.main,sub:row.sub})}
   toast(id?'고쳤어요':`${KIND[row.kind]} ${won(amount)} 기록했어요`);
