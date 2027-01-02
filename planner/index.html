@@ -1741,6 +1741,183 @@ img,svg,video,canvas{max-width:100%}
 
 <script src="vendor/supabase.min.js"></script>
 <script>if(!window.supabase)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')</script>
+<!-- TinyASR (Telegram, Apache-2.0) 기기 내 음성 인식 엔진: 공식 데모와 같은 워커 코드 -->
+<script id="tasr-threads" type="text/plain">
+// Each engine has its own memory and helpers: live recognition and language ID can run concurrently.
+let MEM, H = 0, ctl, runTask;
+const mem = () => new Uint8Array(MEM.buffer);
+function str(p) { if (!p) return null; const m = mem(); let e = p; while (m[e]) e++; return new TextDecoder().decode(m.slice(p, e)); }
+const SPIN = 2000;  // checks before sleeping (the next step usually comes within microseconds)
+function parallel_for(n, task, ctx) {
+  ctl[1] = n; ctl[4] = task; ctl[5] = ctx; Atomics.store(ctl, 2, 0); Atomics.store(ctl, 3, 0);
+  Atomics.add(ctl, 0, 1); Atomics.notify(ctl, 0);
+  for (;;) { const i = Atomics.add(ctl, 2, 1); if (i >= n) break; runTask(task, ctx, i); }
+  // every helper reports once per step (all of them started before the first): ctx is not used after this returns
+  for (let k = 0, done; (done = Atomics.load(ctl, 3)) < H; k++) if (k > SPIN) Atomics.wait(ctl, 3, done, 1);
+}
+async function instantiate(m, name) {
+  const now = () => performance.now() / 1000;
+  if (m.mt && m.threads > 1 && self.crossOriginIsolated && typeof SharedArrayBuffer === "function") {
+    const helpers = [];
+    let src, timeout;
+    try {
+      MEM = new WebAssembly.Memory({ initial: 1024, maximum: 16384, shared: true });
+      ctl = new Int32Array(new SharedArrayBuffer(64));  // step, n, next task, helpers done, task, ctx
+      const mod = new WebAssembly.Module(m.mt);
+      const ex = new WebAssembly.Instance(mod, { env: { memory: MEM, now, parallel_for } }).exports;
+      runTask = ex[name + "_web_task"];
+      if (!runTask) throw new Error("not a threaded build");
+      const STACK = 1 << 20, alloc = ex[name + "_alloc"];
+      src = URL.createObjectURL(new Blob([m.helper], { type: "text/javascript" }));
+      await new Promise((resolve, reject) => {
+        let up = 0;
+        timeout = setTimeout(() => reject(new Error("helper startup timed out")), 10000);
+        for (let k = 1; k < m.threads; k++) {
+          const w = new Worker(src);
+          helpers.push(w);
+          w.onerror = w.onmessageerror = e => { e.preventDefault(); reject(e); };
+          w.onmessage = () => { if (++up === m.threads - 1) resolve(); };
+          w.postMessage({ mod, name, memory: MEM, ctl, top: alloc(STACK) + STACK, tls: alloc(ex.__tls_size.value), spin: SPIN });
+        }
+      });
+      H = helpers.length;
+      for (const w of helpers) w.onerror = w.onmessageerror = w.onmessage = null;
+      return ex;
+    } catch (err) {
+      helpers.forEach(w => w.terminate());
+      runTask = null;
+      console.warn(name + ": using one thread", err);
+    } finally {
+      clearTimeout(timeout);
+      if (src) URL.revokeObjectURL(src);
+    }
+  }
+  const ex = new WebAssembly.Instance(new WebAssembly.Module(m.wasm), { env: { now } }).exports;
+  MEM = ex.memory;
+  return ex;
+}
+</script>
+<script id="tasr-worker" type="text/plain">
+// Recognition worker: tinyasr (WebAssembly), one Models per downloaded model, one Session per recording. All the
+// session logic (streaming pass, re-decodes, Silero VAD, end of turn) is in the library; this only moves bytes and JSON.
+let x = null;
+const models = {};  // file -> tinyasr_models pointer
+const BEAM = 1;  // beam width of the full-context pass (0: the library's default, 4; 1: greedy): greedy, beam 4 is ~20% slower in wasm
+let S = 0, M = 0;
+function put(b) { const p = x.tinyasr_alloc(b.length); mem().set(b, p); return [p, b.length]; }
+function cstr(s) { return put(new TextEncoder().encode(s + "\0")); }
+function free([p, n]) { x.tinyasr_dealloc(p, n); }
+function withPcm(a, f) {
+  const p = x.tinyasr_alloc(a.length * 4);
+  new Float32Array(MEM.buffer, p, a.length).set(a);
+  try { return f(p); } finally { x.tinyasr_dealloc(p, a.length * 4); }
+}
+let vad = null, para = null;
+
+function load(file, buf) {
+  if (models[file]) return;
+  const a = put(new Uint8Array(buf)), v = put(vad), err = x.tinyasr_alloc(256);
+  const m = x.tinyasr_load(a[0], a[1], v[0], v[1], err, 256);
+  free(a); free(v);
+  const e = str(err); x.tinyasr_dealloc(err, 256);
+  if (!m) throw new Error(e || "could not load " + file);
+  if (para) {
+    const pb = put(para), pe = x.tinyasr_alloc(256);
+    x.tinyasr_set_para(m, pb[0], pb[1], pe, 256);
+    free(pb); x.tinyasr_dealloc(pe, 256);
+  }
+  if (H) x.tinyasr_set_parallel_for(m, x.tinyasr_web_parallel_for(), 0, H + 1);
+  models[file] = m;
+}
+// A session / file takes exactly one language (tinylid picks it, below); without one, or with several, the library
+// returns NULL and says why
+function create(make, lang) {
+  const l = cstr(lang || ""), err = x.tinyasr_alloc(512);
+  mem()[err] = 0;
+  const p = make(l[0], err, 512), e = str(err);
+  free(l); x.tinyasr_dealloc(err, 512);
+  if (!p) throw new Error(e || "could not start recognition");
+  return p;
+}
+const newSession = lang => create((l, err, n) => x.tinyasr_session_new(M, l, x.tinyasr_clock(), BEAM, 0, err, n), lang);
+function stop() {
+  if (!S) return;
+  postMessage({ type: "events", ev: JSON.parse(str(x.tinyasr_session_finish(S))) });
+  x.tinyasr_session_free(S); S = 0;
+}
+
+onmessage = async ev => {
+  const m = ev.data;
+  try {
+    if (m.type === "init") {
+      vad = new Uint8Array(m.vad);
+      para = m.para ? new Uint8Array(m.para) : null;
+      x = await instantiate(m, "tinyasr");
+      postMessage({ type: "ready", threads: H + 1 });
+    } else if (m.type === "model") {
+      const t = performance.now();
+      load(m.file, m.buf);
+      postMessage({ type: "loaded", file: m.file, ms: performance.now() - t });
+    } else if (m.type === "start") {
+      stop();
+      M = models[m.file];
+      S = newSession(m.lang);
+    } else if (m.type === "replay") {
+      // auto-detect switched the language: the old session is dropped (no events), a new one hears the recording so far
+      if (S) { x.tinyasr_session_free(S); S = 0; }
+      M = models[m.file];
+      S = newSession(m.lang);
+      const ev = [];
+      for (const c of m.chunks) ev.push(...JSON.parse(str(withPcm(c, p => x.tinyasr_session_push(S, p, c.length)))));
+      postMessage({ type: "events", reset: true, ev });
+      if (m.finish) stop();
+    } else if (m.type === "audio") {
+      if (S) postMessage({ type: "events", ev: JSON.parse(str(withPcm(m.x, p => x.tinyasr_session_push(S, p, m.x.length)))) });
+    } else if (m.type === "stop") {
+      stop(); postMessage({ type: "stopped" });
+    } else if (m.type === "file") {
+      stop();
+      const t = performance.now();
+      const totalSec = m.x.length / 16000;
+      const f = create((l, err, n) => x.tinyasr_file_new(models[m.file], l, BEAM, err, n), m.lang);
+      const drain = () => {
+        for (let r; (r = x.tinyasr_file_next(f));) {
+          postMessage({ type: "events", ev: [{ type: "commit", words: JSON.parse(str(r)) }] });
+          postMessage({ type: "progress", done: totalSec > 0 ? Math.min(1, x.tinyasr_file_position(f) / totalSec) : 1, lang: str(x.tinyasr_file_lang(f)) });
+        }
+      };
+      for (let off = 0; off < m.x.length; off += 80000) {
+        const ch = m.x.subarray(off, Math.min(off + 80000, m.x.length));
+        withPcm(ch, p => x.tinyasr_file_push(f, p, ch.length));
+        drain();
+      }
+      x.tinyasr_file_finish(f);
+      drain();
+      const lang = str(x.tinyasr_file_lang(f));
+      x.tinyasr_file_free(f);
+      postMessage({ type: "filedone", rtf: (performance.now() - t) / 1000 / totalSec, lang });
+    }
+  } catch (err) { postMessage({ type: "error", text: String(err && err.stack || err) }); }
+};
+</script>
+<script id="tasr-helper" type="text/plain">
+// A helper thread of either engine: the same module on the shared memory, its own stack and thread-local
+// storage; runs its share of every parallel step (see parallel_for there)
+onmessage = ev => {
+  const w = ev.data;
+  const e = new WebAssembly.Instance(w.mod, { env: { memory: w.memory, now: () => performance.now() / 1000, parallel_for: () => { throw new Error("nested parallel step"); } } }).exports;
+  e.__stack_pointer.value = w.top; e.__wasm_init_tls(w.tls);
+  postMessage("up");
+  const ctl = w.ctl, runTask = e[w.name + "_web_task"]; let seen = 0;
+  for (;;) {
+    for (let k = 0; Atomics.load(ctl, 0) === seen; k++) if (k > w.spin) Atomics.wait(ctl, 0, seen);
+    seen = Atomics.load(ctl, 0);
+    const n = ctl[1], task = ctl[4], ctx = ctl[5];
+    for (;;) { const i = Atomics.add(ctl, 2, 1); if (i >= n) break; runTask(task, ctx, i); }
+    Atomics.add(ctl, 3, 1); Atomics.notify(ctl, 3);
+  }
+};
+</script>
 <script>
 {
 /* ================= 설정값 ================= */
@@ -4316,7 +4493,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.24.0',CACHE_VER='lotto-planner-13-24-0';
+const APP_VER='13.25.0',CACHE_VER='lotto-planner-13-25-0';
 /* v13.23: 지훈 계정 전용 — 정보공개 처리대장 바로 가기(다른 계정·체험 모드에는 안 보임) */
 const FOI_OWNER='35b566da-a786-4399-a8b2-750b9a30fdbf',FOI_URL='https://hooneasy95.github.io/foi/';
 const foiOn=()=>mode==='sb'&&!!user&&user.id===FOI_OWNER&&ACC.me?.id===FOI_OWNER&&ACC.me?.status==='approved'&&!!ACC.me?.is_admin;
@@ -4750,7 +4927,7 @@ async function voiceHandle(txt){
  if(/(\d|만|천)\s*원|\d+\s*만\b/.test(txt)&&/(썼|결제|샀|지출|사먹|먹었|냈)/.test(txt)){const q=mQuickParse(txt.replace(/(썼어|썼다|결제했어|샀어|냈어)/g,''));if(q.amount){await upsert('money_txns',{kind:q.kind,amount:q.amount,date:q.date,time:hm(new Date()),main:q.main,sub:q.sub||null,merchant:q.merchant||null,source:'음성'});render();toast(`${q.main} ${won(q.amount)} 기록했어요`);say(`${q.main} ${q.amount}원 기록했어요`);return}}
  await addQuick(txt.replace(/(추가해 ?줘|등록해 ?줘|넣어 ?줘|적어 ?줘)$/,''));say('기록했어요');
 }
-function voiceStart(){
+function voiceStartWeb(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){toast('이 브라우저는 말로 입력을 못 써요. 키보드의 마이크 버튼으로 입력칸에 말해 주세요');$('#quickIn')?.focus();return}
  const r=new SR();r.lang='ko-KR';r.interimResults=true;r.maxAlternatives=1;let fin='';
@@ -4761,6 +4938,175 @@ function voiceStart(){
  dlg.addEventListener('close',()=>{try{r.stop()}catch(x){}},{once:true});
  try{r.start()}catch(e){toast('마이크를 켜지 못했어요')}
 }
+/* ================= v13.25 말로 입력: TinyASR 기기 내 음성 인식 =================
+   텔레그램이 공개한 TinyASR(Apache-2.0)로, 말소리가 서버로 가지 않고 이 기기 안에서만 글로 바뀐다.
+   한국어 모델(약 36MB)은 처음 한 번만 공식 주소에서 받아 기기에 저장해 두고, 다음부터는 저장본을 쓴다.
+   준비가 안 되면 기존 브라우저 음성 인식(voiceStartWeb)으로 넘어간다. */
+const TASR={base:'https://dkaraush.github.io/tinyasr/',worker:null,ready:false,loading:null,rec:null};
+async function tasrGunzip(buf){
+ const b=new Uint8Array(buf,0,Math.min(2,buf.byteLength));
+ if(b[0]!==0x1f||b[1]!==0x8b||!('DecompressionStream'in window))return buf;
+ return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+}
+async function tasrFetch(url,onProg){
+ let cache=null;
+ try{cache=await caches.open('lotto-tinyasr-v1');const hit=await cache.match(url);if(hit)return hit.arrayBuffer()}catch(e){}
+ const r=await fetch(url);
+ if(!r.ok)throw new Error(url+' '+r.status);
+ const total=+r.headers.get('content-length')||0;
+ let buf;
+ if(r.body&&r.body.getReader){
+  const rd=r.body.getReader(),parts=[];let got=0;
+  for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if(onProg)onProg(got,total)}
+  buf=await new Blob(parts).arrayBuffer();
+ }else buf=await r.arrayBuffer();
+ if(cache){try{await cache.put(url,new Response(buf.slice(0)))}catch(e){}}
+ return buf;
+}
+function tasrWait(type,timeout){
+ return new Promise((res,rej)=>{
+  const to=setTimeout(()=>{cleanup();rej(new Error('timeout '+type))},timeout||120000);
+  const h=e=>{const m=e.data;if(m.type===type){cleanup();res(m)}else if(m.type==='error'){cleanup();rej(new Error(m.text||'tasr error'))}};
+  const cleanup=()=>{clearTimeout(to);TASR.worker.removeEventListener('message',h)};
+  TASR.worker.addEventListener('message',h);
+ });
+}
+async function tasrInit(onProg){
+ if(TASR.ready)return;
+ if(TASR.loading)return TASR.loading;
+ TASR.loading=(async()=>{
+  const B=TASR.base;
+  const wasmP=tasrFetch(B+'web/tinyasr-relaxed.wasm').then(b=>WebAssembly.validate(b)?b:tasrFetch(B+'web/tinyasr.wasm')).catch(()=>tasrFetch(B+'web/tinyasr.wasm'));
+  const [wasm,vadG,paraG]=await Promise.all([
+   wasmP,
+   tasrFetch(B+'models/silero_vad.onnx.gz'),
+   tasrFetch(B+'models/tinypar.tpar.gz').catch(()=>null),
+  ]);
+  const vad=await tasrGunzip(vadG),para=paraG?await tasrGunzip(paraG):null;
+  const src=URL.createObjectURL(new Blob([document.getElementById('tasr-threads').textContent,document.getElementById('tasr-worker').textContent],{type:'text/javascript'}));
+  TASR.worker=new Worker(src);
+  const readyP=tasrWait('ready',60000);
+  TASR.worker.postMessage({type:'init',wasm,vad,para,mt:null,threads:1,helper:document.getElementById('tasr-helper').textContent},[wasm,vad].concat(para?[para]:[]));
+  await readyP;
+  if(onProg)onProg(0,37771646);
+  const modelG=await tasrFetch(B+'models/ko.tzf.gz',onProg);
+  const model=await tasrGunzip(modelG);
+  const loadedP=tasrWait('loaded',120000);
+  TASR.worker.postMessage({type:'model',file:'ko.tzf',buf:model},[model]);
+  await loadedP;
+  TASR.ready=true;
+ })();
+ try{await TASR.loading}catch(e){TASR.loading=null;if(TASR.worker){try{TASR.worker.terminate()}catch(x){}TASR.worker=null}throw e}
+}
+async function tasrOpenMic(onChunk){
+ const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+ const ctx=new (window.AudioContext||window.webkitAudioContext)();
+ const proc=`class P extends AudioWorkletProcessor{constructor(){super();this.r=sampleRate/16000;this.t=0;this.p=0;this.q=0;this.o=[]}
+process(i){const c=i[0][0];if(!c)return true;const r=this.r,n=c.length,x=new Float32Array(n);
+for(let j=0;j<n;j++){const a=j>0?c[j-1]:this.p,b=c[j],d=j+1<n?c[j+1]:c[j];x[j]=r>=2?(a+b+d)/3:b}
+let t=this.t;while(t<n-1){const k=Math.floor(t),f=t-k,a=k<0?this.q:x[k];this.o.push(a+(x[k+1]-a)*f);t+=r}
+this.t=t-n;this.p=c[n-1];this.q=x[n-1];
+if(this.o.length>=640){const o=Float32Array.from(this.o);this.o=[];this.port.postMessage(o,[o.buffer])}return true}}
+registerProcessor("p",P)`;
+ await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([proc],{type:'text/javascript'})));
+ const src=ctx.createMediaStreamSource(stream),node=new AudioWorkletNode(ctx,'p');
+ node.port.onmessage=e=>onChunk(e.data);
+ src.connect(node);
+ if(ctx.state==='suspended')await ctx.resume();
+ return{stream,ctx};
+}
+const tasrJoin=ws=>ws.map((w,i)=>(i&&!w.join?' ':'')+w.text).join('').replace(/\s+/g,' ').trim();
+async function voiceStart(){
+ if(TASR.rec)return;
+ if(!navigator.mediaDevices||!window.Worker||!window.WebAssembly){voiceStartWeb();return}
+ const first=!TASR.ready;
+ openDlg(`<h2>말로 입력</h2>
+ <div class="row" style="flex-wrap:nowrap;gap:.8rem">${chars()?`<div style="width:4.5rem;flex:none">${lotto('happy','sit')}</div>`:''}
+ <div style="flex:1"><p id="vTxt" style="margin:0;font-size:1.1rem;font-weight:750;min-height:1.6rem">${first?'음성 인식을 준비하고 있어요…':'듣고 있어요. 말씀해 주세요…'}</p>
+ <p class="small muted" id="vSub" style="margin:.4rem 0 0">${first?'처음 한 번만 한국어 음성 모델(약 36MB)을 받아요. 와이파이에서 받는 걸 권해요. 말소리는 서버로 가지 않고 이 기기 안에서만 글로 바뀌어요.':'예: 내일 오후 3시 본부 회의 · 점심 김밥 8천원 썼어 · 오늘 일정 알려줘 · 출근'}</p>
+ <div id="vProg" style="display:${first?'block':'none'};height:.5rem;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden;margin-top:.6rem"><div id="vBar" style="height:100%;width:0%;background:#2f9e6e;transition:width .2s"></div></div></div></div>
+ <div class="row"><span class="spacer"></span><button class="btn sm" type="button" id="vStop">다 말했어요</button><button class="btn sm" value="cancel">그만</button></div>`,async()=>{});
+ const rec={committed:[],open:[],tail:[],done:false,mic:null,heardSpeech:false,lastLoud:Date.now(),started:Date.now(),timer:null};
+ TASR.rec=rec;
+ const txtEl=()=>document.getElementById('vTxt'),subEl=()=>document.getElementById('vSub');
+ const show=()=>{const el=txtEl();if(!el)return;const t=tasrJoin([...rec.committed,...rec.open,...rec.tail]);el.textContent=t||'듣고 있어요. 말씀해 주세요…'};
+ const onMsg=e=>{
+  const m=e.data;if(m.type!=='events')return;
+  for(const ev of m.ev||[]){
+   if(ev.type==='commit'){rec.committed.push(...ev.words);rec.open=[];rec.tail=[]}
+   else if(ev.type==='replace'){rec.committed=[...ev.words];rec.open=[];rec.tail=[]}
+   else if(ev.type==='partial'){rec.open=ev.open||[];rec.tail=ev.tail||[]}
+  }
+  show();
+ };
+ const cleanup=()=>{
+  clearInterval(rec.timer);
+  if(rec.mic){try{rec.mic.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{rec.mic.ctx.close()}catch(e){}rec.mic=null}
+  if(TASR.worker)TASR.worker.removeEventListener('message',onMsg);
+  if(TASR.rec===rec)TASR.rec=null;
+ };
+ const finish=async()=>{
+  if(rec.done)return;rec.done=true;
+  const mic=rec.mic;rec.mic=null;
+  if(mic){try{mic.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{mic.ctx.close()}catch(e){}}
+  clearInterval(rec.timer);
+  let stopped=false;
+  const waitStop=new Promise(res=>{
+   const h=e=>{if(e.data.type==='stopped'){TASR.worker.removeEventListener('message',h);res()}};
+   TASR.worker.addEventListener('message',h);
+   setTimeout(()=>{TASR.worker.removeEventListener('message',h);res()},4000);
+  });
+  try{TASR.worker.postMessage({type:'stop'})}catch(e){}
+  await waitStop;
+  const heard=tasrJoin([...rec.committed,...rec.open,...rec.tail]).replace(/[.\s]+$/,'');
+  cleanup();
+  if(dlg.open)dlg.close();
+  if(!heard){toast('잘 못 들었어요. 다시 해 주세요');return}
+  openDlg(`<h2>이렇게 들었어요</h2>
+  <label class="f">들은 말<textarea id="vHeard" rows="3" style="font-size:1.05rem">${esc(heard)}</textarea></label>
+  <p class="small muted" style="margin:0">틀린 글자가 있으면 고쳐서 기록하세요. 이름·숫자는 한 번 확인해 주세요.</p>
+  <div class="row" style="flex-wrap:wrap;gap:.4rem"><button class="btn sm" type="button" id="vAgain">다시 말하기</button><button class="btn sm" type="button" id="vCopy">복사</button><button class="btn sm" type="button" id="vFill">입력칸에 넣기</button><span class="spacer"></span><button class="btn sm" value="cancel">취소</button><button class="btn pri sm" type="button" id="vGo">기록하기</button></div>`,async()=>{});
+  const val=()=>document.getElementById('vHeard').value.trim();
+  document.getElementById('vAgain').onclick=()=>{dlg.close();setTimeout(voiceStart,150)};
+  document.getElementById('vCopy').onclick=async()=>{try{await navigator.clipboard.writeText(val());toast('복사했어요')}catch(e){toast('복사하지 못했어요')}};
+  document.getElementById('vFill').onclick=()=>{const t=val();dlg.close();setTimeout(()=>{const q=document.getElementById('quickIn');if(q){q.value=t;q.focus()}else toast('입력칸이 있는 화면에서 다시 해 주세요')},150)};
+  document.getElementById('vGo').onclick=async()=>{const t=val();dlg.close();if(!t)return;if(S.view==='ai')aiSend(t);else await voiceHandle(t)};
+ };
+ document.getElementById('vStop').onclick=()=>{if(rec.mic||rec.committed.length||rec.open.length)finish();else{cleanup();if(dlg.open)dlg.close()}};
+ dlg.addEventListener('close',()=>{if(!rec.done){rec.done=true;try{TASR.worker&&TASR.worker.postMessage({type:'stop'})}catch(e){}cleanup()}},{once:true});
+ try{
+  await tasrInit((got,total)=>{
+   const bar=document.getElementById('vBar'),sub=subEl();
+   if(bar&&total)bar.style.width=Math.min(100,Math.round(got/total*100))+'%';
+   if(sub&&total)sub.textContent=`한국어 음성 모델을 받는 중이에요… ${(got/1048576).toFixed(1)} / ${(total/1048576).toFixed(1)}MB (처음 한 번만 받아요)`;
+  });
+  if(rec.done)return;
+  const prog=document.getElementById('vProg');if(prog)prog.style.display='none';
+  const sub=subEl();if(sub)sub.textContent='예: 내일 오후 3시 본부 회의 · 점심 김밥 8천원 썼어 · 오늘 일정 알려줘 · 출근';
+  show();
+  TASR.worker.addEventListener('message',onMsg);
+  TASR.worker.postMessage({type:'start',file:'ko.tzf',lang:'ko'});
+  rec.mic=await tasrOpenMic(x=>{
+   let peak=0;for(const v of x){const a=Math.abs(v);if(a>peak)peak=a}
+   if(peak>0.02){rec.heardSpeech=true;rec.lastLoud=Date.now()}
+   try{TASR.worker.postMessage({type:'audio',x},[x.buffer])}catch(e){}
+  });
+  rec.timer=setInterval(()=>{
+   if(rec.done)return;
+   if(Date.now()-rec.started>60000){finish();return}
+   if(rec.heardSpeech&&Date.now()-rec.lastLoud>3500)finish();
+  },500);
+ }catch(e){
+  const wasDone=rec.done;cleanup();
+  if(wasDone)return;
+  if(dlg.open)dlg.close();
+  const denied=e&&(e.name==='NotAllowedError'||e.name==='SecurityError');
+  if(denied){toast('마이크 사용을 허용해 주세요. 브라우저 주소창의 자물쇠에서 마이크를 켤 수 있어요');return}
+  toast('기기 내 음성 인식을 준비하지 못해 기존 방식으로 들을게요');
+  voiceStartWeb();
+ }
+}
+
 /* ================= 내보내기 ================= */
 const EXP=[['events','일정'],['tasks','할 일'],['money','가계부'],['attend','출퇴근'],['overtime','초과근무'],['habits','운동'],['focus','집중']];
 function expRows(k,from,to){const inR=d=>d&&d>=from&&d<=to,q=[];
