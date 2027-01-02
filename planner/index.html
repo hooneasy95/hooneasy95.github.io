@@ -1732,6 +1732,44 @@ img,svg,video,canvas{max-width:100%}
 @keyframes lrFlash{from{opacity:1}to{opacity:0}}
 @media print{#lrun{display:none!important}}
 .foi-ln{text-decoration:none}.foi-ln svg{width:1.25rem;height:1.25rem}.subnav a.foi-nav{display:inline-flex;align-items:center;gap:.35rem;border:0;background:none;color:var(--sub);font:inherit;font-weight:750;padding:.45rem .8rem;border-radius:.7rem;white-space:nowrap;text-decoration:none}.subnav a.foi-nav svg{width:1rem;height:1rem}.subnav a.foi-nav:hover{color:var(--ink)}.subm a.foi-subm{flex:none;display:inline-flex;align-items:center;gap:.3rem;min-height:2.35rem;border:0;background:none;color:var(--sub);font:inherit;font-weight:750;padding:.25rem .7rem;border-radius:.8rem;text-decoration:none}.subm a.foi-subm svg{width:1rem;height:1rem}
+/* v13.25.1 오늘의 연못 카드 */
+.pond-c{overflow:hidden;padding:0!important}
+.pd-scene svg{display:block;width:100%;height:auto}
+.pond-c{--pdsky1:#8ecfeb;--pdsky2:#cdeef7;--pdsky3:#eaf6ee;--pdsun:#ffd66e;--pdmtn:#7fa8c9;--pdhill:#8fbf7d;--pdpine:#4e8f57;--pdpond1:#8fd0c2;--pdpond2:#3e8f83}
+.pond-c.pd-dawn{--pdsky1:#f6b8a0;--pdsky2:#fbd9b8;--pdsky3:#fdf0d8;--pdsun:#ffb26b;--pdmtn:#a08bb5;--pdhill:#7fae7c;--pdpond1:#9fd3c8;--pdpond2:#4a968a}
+.pond-c.pd-dusk{--pdsky1:#5d6fb8;--pdsky2:#e88ca0;--pdsky3:#fbc49a;--pdsun:#ff9e5e;--pdmtn:#5d5f96;--pdhill:#5f8f6d;--pdpine:#3c7350;--pdpond1:#6fb3ad;--pdpond2:#2f6f74}
+.pond-c.pd-night{--pdsky1:#141c3d;--pdsky2:#26325e;--pdsky3:#3d4a78;--pdmtn:#2c3866;--pdhill:#2f5c48;--pdpine:#26513e;--pdpond1:#2e6b74;--pdpond2:#1d4a54}
+.pd-stars{opacity:0;transition:opacity 1s}.pd-night .pd-stars{opacity:1}.pd-dusk .pd-stars{opacity:.45}
+.pd-star{animation:pdTw 2.8s ease-in-out infinite}@keyframes pdTw{50%{opacity:.25}}
+.pd-moon{opacity:0;transition:opacity 1s}.pd-night .pd-moon{opacity:1}
+.pd-sun{transition:opacity 1s,transform 1s}.pd-night .pd-sun{opacity:0;transform:translateY(26px)}
+.pd-dawn .pd-sun,.pd-dusk .pd-sun{transform:translateY(20px)}
+.pd-cloud{animation:pdCloud 26s ease-in-out infinite alternate}@keyframes pdCloud{to{transform:translateX(26px)}}
+.pd-night .pd-cloud{opacity:.18!important}
+.pd-win{opacity:0;transition:opacity 1s}.pd-night .pd-win,.pd-dusk .pd-win{opacity:.75}
+.pd-lantern{opacity:.35;transition:opacity 1s}.pd-night .pd-lantern,.pd-dusk .pd-lantern{opacity:1}
+.pd-shimmer{animation:pdShim 5s ease-in-out infinite alternate}@keyframes pdShim{to{transform:translateX(14px);opacity:.65}}
+.pd-pad{opacity:.55;transition:opacity .6s}.pd-pad.on{opacity:1}
+.pd-lotus{transform-box:fill-box;transform-origin:50% 100%;transition:transform .8s cubic-bezier(.34,1.56,.64,1)}
+.pd-rip{opacity:0;transform-box:fill-box;transform-origin:center}
+.pd-rip.on{animation:pdRip 2.8s ease-out infinite}@keyframes pdRip{0%{transform:scale(.55);opacity:.65}100%{transform:scale(1.35);opacity:0}}
+.pd-koi{animation:pdSwim ease-in-out infinite alternate}@keyframes pdSwim{from{transform:translateX(-26px)}to{transform:translateX(38px)}}
+.pd-dragon{animation:pdDragon 13s ease-in-out infinite}
+@keyframes pdDragon{0%{transform:translate(70px,150px)}28%{transform:translate(250px,118px) rotate(-6deg)}55%{transform:translate(430px,146px) rotate(5deg)}80%{transform:translate(300px,104px) rotate(-4deg)}100%{transform:translate(70px,150px)}}
+.pd-wing{transform-box:fill-box;transform-origin:100% 100%;animation:pdWing .16s ease-in-out infinite alternate}
+.pd-wing.w2{transform-origin:100% 0}@keyframes pdWing{to{transform:rotate(-8deg) scaleY(.55)}}
+.pd-petal{animation:pdFall 9s linear infinite}
+@keyframes pdFall{0%{transform:translateY(-16px) rotate(0);opacity:0}12%{opacity:.9}55%{transform:translate(-26px,120px) rotate(160deg)}100%{transform:translate(8px,238px) rotate(320deg);opacity:0}}
+.pd-flies{opacity:0;transition:opacity 1s}.pd-night .pd-flies,.pd-all .pd-flies{opacity:1}
+.pd-fly{animation:pdFly 3.2s ease-in-out infinite}@keyframes pdFly{0%,100%{opacity:.15;transform:translateY(0)}50%{opacity:1;transform:translateY(-10px)}}
+.pd-spark{animation:pdTw 1.6s ease-in-out infinite}
+.pd-foot{display:flex;align-items:center;gap:.7rem;padding:.65rem .9rem .1rem}
+.pd-foot b{display:block;font-size:.98rem}
+.pd-foot span{display:block;font-size:.83rem;opacity:.72;margin-top:.1rem}
+.pd-foot em{margin-left:auto;font-style:normal;font-weight:800;color:#d6336c;background:#fff0f6;border-radius:99px;padding:.28rem .7rem;font-size:.85rem;white-space:nowrap}
+.pd-bar{height:7px;border-radius:99px;background:rgba(120,130,140,.18);margin:.55rem .9rem .85rem;overflow:hidden}
+.pd-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f2a7c3,#e56b9f);transition:width .7s ease}
+@media (prefers-reduced-motion:reduce){:root:not([data-mv]) .pond-c *{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -1941,7 +1979,7 @@ const FONTS=[['','기본 (프리텐다드)','"Pretendard Variable",Pretendard,-a
 const PLACES={창원:[35.2279,128.6811],마산:[35.2131,128.5811],진해:[35.1333,128.7104],고성:[34.973,128.3223],김해:[35.2285,128.8894],양산:[35.335,129.0373],함안:[35.2725,128.4065],창녕:[35.5446,128.4924],밀양:[35.5038,128.7467],진주:[35.1798,128.1076],통영:[34.8544,128.4331],거제:[34.8806,128.6211],부산:[35.1796,129.0756],서울:[37.5665,126.978]};
 const DEFAULT_LABELS={app:'로또 플래너',whome:'업무',inbox:'받은 공문함',docs:'문서함',dash:'한눈에 보기',ai:'AI 비서',meeting:'AI 회의실',home:'오늘',calendar:'달력',tasks:'업무',personal:'개인',cycle:'달빛 노트',money:'살림',focus:'집중',work:'근무',habits:'운동',study:'공부',pet:'로또',gather:'모아보기',deco:'꾸미기',settings:'설정',routines:'정기 업무',attend:'출퇴근',more:'더보기',trash:'휴지통'};
 const DEFAULT_PREFS={showShift:true,showOvertime:true,showHolidays:true,showEvents:true,showTasks:true,showRoutines:true,showHabits:true,showCharacters:true,fxDay:true,fxSky:true,fxLotto:true,showPartners:true,showWeather:true,keepOcrText:false,showClock:true,dashFocus:false,dashAttend:true,accent:'pink',bg:'pastel',tabs:['home','calendar','tasks','money'],layoutVer:6,deskLook:'glass',homeStyle:'1',aiPop:true,showPeek:true,style:'pro',showQuote:true,showCycle:false,focusSets:'25,50',breakSets:'5,15',stageNames:'할 일,작성 중,검토·결재,완료',workStart:'09:00',lunch:'12:00',lunchEnd:'13:00',off:'18:00',
- dashStats:false,homeMe:true,homeWife:false,homeTasks:true,homeMoney:true,homeOt:true,homeInb:true,petHome:true,stHome:true,homeTools:true,myDuty:'일근',dashToday:true,dashWork:true,dashHabits:false,dashRoutines:false,dashMatrix:false,notify:false,weekStart:0,theme:'light',
+ dashStats:false,homeMe:true,homeWife:false,homeTasks:true,homeMoney:true,homeOt:true,homeInb:true,petHome:true,stHome:true,homePond:true,homeTools:true,myDuty:'일근',dashToday:true,dashWork:true,dashHabits:false,dashRoutines:false,dashMatrix:false,notify:false,weekStart:0,theme:'light',
  size:1,font:'',bold:false,bigChk:false,lat:35.2279,lon:128.6811,place:'창원',labels:{}};
 const HOLI={'2026-01-01':'신정','2026-02-16':'설날 연휴','2026-02-17':'설날','2026-02-18':'설날 연휴','2026-03-01':'삼일절','2026-03-02':'대체공휴일','2026-05-05':'어린이날','2026-05-24':'부처님오신날','2026-05-25':'대체공휴일','2026-06-03':'지방선거','2026-06-06':'현충일','2026-08-15':'광복절','2026-08-17':'대체공휴일','2026-09-24':'추석 연휴','2026-09-25':'추석','2026-09-26':'추석 연휴','2026-09-28':'대체공휴일','2026-10-03':'개천절','2026-10-05':'대체공휴일','2026-10-09':'한글날','2026-12-25':'성탄절','2027-01-01':'신정','2027-02-06':'설날 연휴','2027-02-07':'설날','2027-02-08':'설날 연휴','2027-02-09':'대체공휴일','2027-03-01':'삼일절','2027-05-05':'어린이날','2027-05-13':'부처님오신날','2027-06-06':'현충일','2027-08-15':'광복절','2027-08-16':'대체공휴일','2027-09-14':'추석 연휴','2027-09-15':'추석','2027-09-16':'추석 연휴','2027-10-03':'개천절','2027-10-04':'대체공휴일','2027-10-09':'한글날','2027-10-11':'대체공휴일','2027-12-25':'성탄절','2027-12-27':'대체공휴일'};
 
@@ -2709,6 +2747,67 @@ document.addEventListener('click',e=>{if(Date.now()<PM_SUPPRESS&&e.target.closes
 document.addEventListener('contextmenu',e=>{const c=e.target.closest?.('[data-pmp]');if(c){e.preventDefault();const[k,i]=c.dataset.pmp.split(':');pmPresetEdit(k,+i)}});
 document.addEventListener('contextmenu',e=>{if(e.target.closest?.('.tabbar')){e.preventDefault();tbEditDlg()}});
 /* v13: 휴대폰 첫 화면 — 한 정보는 한 번만 */
+/* v13.25.1: 오늘의 연못 — 오늘 할 일 완료 비율만큼 연꽃이 피는 장면 카드 (시간대별 하늘) */
+function pondCard(){
+ if(prefs().homePond===false)return'';
+ const t=today(),ts=tasksOn(t).concat(openTasks().filter(x=>x.due_date&&x.due_date<t));
+ const tot=ts.length,dn=ts.filter(x=>x.done_at).length;
+ const blooms=!tot||!dn?0:dn>=tot?8:Math.min(7,Math.max(1,Math.round(dn/tot*8)));
+ const h=new Date().getHours(),ph=h<5?'night':h<8?'dawn':h<17?'day':h<20?'dusk':'night';
+ const all=tot>0&&dn>=tot;
+ const msg=!tot?'오늘 할 일이 없어요. 연못이 잔잔해요':all?'오늘 연못이 활짝 폈어요. 고생했어요!':!dn?'첫 할 일을 끝내면 연꽃이 피어요':`연꽃 ${blooms}송이가 폈어요 · ${tot-dn}개 남았어요`;
+ const SP=[[86,238,1],[150,262,.85],[214,232,1.1],[282,258,.9],[348,230,1.05],[414,256,.85],[472,234,.95],[512,260,.75]];
+ const lotus=(x,y,s,on,i)=>`<g transform="translate(${x} ${y-4})"><g class="pd-lotus ${on?'on':''}" style="transform:scale(${on?s:0});transition-delay:${i*90}ms"><path d="M0 0C-13-4-20-16-19-28C-9-24-3-14 0-4Z" fill="#f7c3d8"/><path d="M0 0C13-4 20-16 19-28C9-24 3-14 0-4Z" fill="#f7c3d8"/><path d="M0 0C-10-8-12-24-6-36C2-28 3-12 0 0Z" fill="#f2a7c3"/><path d="M0 0C10-8 12-24 6-36C-2-28-3-12 0 0Z" fill="#f2a7c3"/><path d="M0 2C-7-10-6-28 0-40C6-28 7-10 0 2Z" fill="#e56b9f"/><circle cx="0" cy="-9" r="4.6" fill="#ffd66e"/><circle cx="-2.4" cy="-10.5" r="1.1" fill="#e8a13a"/><circle cx="2.4" cy="-10.5" r="1.1" fill="#e8a13a"/><circle cx="0" cy="-6.6" r="1.1" fill="#e8a13a"/></g></g>`;
+ const pad=(x,y,s,on,i)=>`<g class="pd-pad ${on?'on':''}"><ellipse cx="${x}" cy="${y}" rx="${34*s}" ry="${12*s}" fill="#4e9e57"/><path d="M${x} ${y}L${x+32*s} ${y-7*s}A${34*s} ${12*s} 0 0 1 ${x+32*s} ${y+7*s}Z" fill="var(--pdpond2)"/><path d="M${x-24*s} ${y-2*s}Q${x} ${y-8*s} ${x+20*s} ${y-3*s}" stroke="#79c483" stroke-width="2" fill="none" opacity=".7"/>${tot&&!on?`<g transform="translate(${x} ${y-2}) scale(${s*.62})"><path d="M0 0C-6-8-5-22 0-30C5-22 6-8 0 0Z" fill="#f2a7c3"/><path d="M0 0C-9-3-13-12-13-20C-6-16-2-8 0 0Z" fill="#f7c3d8"/></g>`:''}<ellipse class="pd-rip ${on?'on':''}" style="animation-delay:${i*.7}s" cx="${x}" cy="${y}" rx="${38*s}" ry="${14*s}" fill="none" stroke="#fff" stroke-width="2"/></g>`;
+ const koi=(x,y,c,c2,dur,delay)=>`<g class="pd-koi" style="animation-duration:${dur}s;animation-delay:${delay}s"><g transform="translate(${x} ${y})"><path d="M-26 0Q-8-11 16-6Q30-2 34 0Q30 2 16 6Q-8 11-26 0Z" fill="${c}"/><path d="M-24 0L-40-10Q-36 0-40 10Z" fill="${c2}"/><path d="M-2-7Q6-14 14-8Q6-4-2-7Z" fill="${c2}" opacity=".85"/><circle cx="24" cy="-2" r="2.2" fill="#263238"/><path d="M6-5Q10 0 6 5" stroke="${c2}" stroke-width="3" fill="none" opacity=".7"/></g></g>`;
+ const stars=[[40,34],[110,20],[190,44],[268,24],[340,40],[420,22],[500,48],[150,66],[390,64],[470,84],[70,78],[300,72]].map(([x,y],i)=>`<circle class="pd-star" style="animation-delay:${i*.45}s" cx="${x}" cy="${y}" r="${i%3?1.6:2.4}" fill="#fff"/>`).join('');
+ const flies=[[70,196],[150,176],[238,204],[330,182],[420,200],[498,178],[196,158],[452,152]].map(([x,y],i)=>`<circle class="pd-fly" style="animation-delay:${i*.6}s" cx="${x}" cy="${y}" r="3.2" fill="#ffe98a"/>`).join('');
+ const petals=[[120,0],[250,2.6],[380,1.3],[480,4],[60,5.2]].map(([x,dl])=>`<g transform="translate(${x} 0)"><path class="pd-petal" style="animation-delay:${dl}s" d="M0 0C7-3 12 3 10 10C4 13-3 8 0 0Z" fill="#f9c9dc" opacity=".9"/></g>`).join('');
+ return `<section class="card pond-c pd-${ph} ${all?'pd-all':''}" aria-label="오늘의 연못, 할 일 ${tot}개 중 ${dn}개 완료">
+ <div class="pd-scene"><svg viewBox="0 0 560 300" role="img" aria-hidden="true">
+ <defs>
+ <linearGradient id="pd-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--pdsky1)"/><stop offset=".62" style="stop-color:var(--pdsky2)"/><stop offset="1" style="stop-color:var(--pdsky3)"/></linearGradient>
+ <linearGradient id="pd-pond" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--pdpond1)"/><stop offset="1" style="stop-color:var(--pdpond2)"/></linearGradient>
+ <radialGradient id="pd-glow"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+ </defs>
+ <rect width="560" height="300" fill="url(#pd-sky)"/>
+ <g class="pd-stars">${stars}</g>
+ <g class="pd-sun"><circle cx="478" cy="54" r="40" fill="url(#pd-glow)"/><circle cx="478" cy="54" r="21" fill="var(--pdsun)"/></g>
+ <g class="pd-moon"><circle cx="478" cy="54" r="34" fill="url(#pd-glow)" opacity=".55"/><path d="M492 34a24 24 0 1 0 10 34A19 19 0 0 1 492 34Z" fill="#f6efce"/></g>
+ <g fill="#fff" opacity=".75" class="pd-cloud"><ellipse cx="120" cy="46" rx="42" ry="13"/><ellipse cx="152" cy="38" rx="30" ry="11"/><ellipse cx="330" cy="30" rx="34" ry="10"/></g>
+ <path d="M0 158L84 92L150 138L232 78L318 140L404 96L486 142L560 104V300H0Z" fill="var(--pdmtn)" opacity=".55"/>
+ <path d="M0 182Q110 128 238 164Q372 200 470 158Q524 136 560 152V300H0Z" fill="var(--pdhill)"/>
+ <g>
+  <path d="M34 150Q112 96 196 148Q204 154 196 158Q112 122 42 160Q30 158 34 150Z" fill="#43332b"/>
+  <path d="M52 146Q112 108 178 144" stroke="#6b5344" stroke-width="3" fill="none"/>
+  <path d="M70 138Q112 116 160 136M92 128Q112 118 138 126" stroke="#5a4638" stroke-width="2.4" fill="none"/>
+  <rect x="62" y="156" width="108" height="54" rx="3" fill="#f3e5cf"/>
+  <rect x="62" y="156" width="108" height="8" fill="#8a6a4f"/>
+  <g fill="#fff6df" stroke="#8a6a4f" stroke-width="2"><rect x="74" y="170" width="24" height="34"/><rect x="104" y="170" width="24" height="34"/><rect x="134" y="170" width="24" height="34"/></g>
+  <g stroke="#c9a87c" stroke-width="1.6"><path d="M86 170v34M74 187h24M116 170v34M104 187h24M146 170v34M134 187h24"/></g>
+  <rect class="pd-win" x="74" y="170" width="84" height="34" fill="#ffd66e"/>
+  <rect x="56" y="206" width="120" height="7" rx="3" fill="#a98a68"/>
+ </g>
+ <g class="pd-lantern"><line x1="196" y1="150" x2="196" y2="168" stroke="#5a4638" stroke-width="2"/><circle cx="196" cy="180" r="17" fill="url(#pd-glow)"/><rect x="188" y="168" width="16" height="22" rx="7" fill="#ffcf87" stroke="#c98a3d" stroke-width="1.6"/><path d="M188 176h16M188 183h16" stroke="#c98a3d" stroke-width="1.2"/></g>
+ <g><path d="M452 214Q458 168 446 138" stroke="#6b4a33" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M450 168Q420 150 398 154M449 156Q478 138 502 144" stroke="#6b4a33" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <g fill="var(--pdpine)"><ellipse cx="398" cy="146" rx="42" ry="17"/><ellipse cx="452" cy="126" rx="50" ry="20"/><ellipse cx="504" cy="140" rx="40" ry="16"/><ellipse cx="430" cy="106" rx="34" ry="14"/></g>
+ <g fill="#000" opacity=".12"><ellipse cx="398" cy="152" rx="38" ry="12"/><ellipse cx="504" cy="146" rx="36" ry="11"/></g></g>
+ <g fill="var(--pdpine)" opacity=".9"><circle cx="262" cy="168" r="24"/><circle cx="292" cy="178" r="18"/><circle cx="330" cy="166" r="21"/></g>
+ <ellipse cx="280" cy="246" rx="272" ry="56" fill="url(#pd-pond)"/>
+ <g opacity=".2" fill="#fff6df"><path d="M62 226h108l-10 16H76Z"/><path d="M40 218Q112 200 190 216l-8 8Q112 212 48 226Z"/></g>
+ <g class="pd-shimmer" stroke="#fff" stroke-linecap="round"><path d="M60 240h52M150 272h70M300 282h84M420 240h58M238 224h44" stroke-width="3" opacity=".35"/><path d="M110 256h40M360 266h52M470 272h44" stroke-width="2.4" opacity=".28"/></g>
+ ${koi(150,252,'#f28c4b','#e56b2d',11,0)}${koi(392,268,'#ffffff','#f2a7c3',14,-5)}${koi(300,238,'#f6b73c','#e56b2d',17,-9)}
+ ${SP.map(([x,y,s],i)=>pad(x,y,s,i<blooms,i)).join('')}
+ ${SP.map(([x,y,s],i)=>lotus(x,y,s,i<blooms,i)).join('')}
+ <g class="pd-dragon"><g transform="translate(0 0)"><ellipse cx="0" cy="0" rx="15" ry="3.4" fill="#2f8f83"/><circle cx="16" cy="0" r="4" fill="#25756b"/><ellipse class="pd-wing" cx="-2" cy="-7" rx="13" ry="4.4" fill="#cfeef2" opacity=".8" transform="rotate(-24)"/><ellipse class="pd-wing w2" cx="-2" cy="7" rx="13" ry="4.4" fill="#cfeef2" opacity=".8" transform="rotate(24)"/></g></g>
+ ${petals}
+ <g class="pd-flies">${flies}</g>
+ ${all?`<g class="pd-spark" fill="#fff3a6"><path d="M120 120l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/><path d="M430 96l2.4 7 7 2.4-7 2.4-2.4 7-2.4-7-7-2.4 7-2.4Z"/><path d="M282 84l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/></g>`:''}
+ </svg></div>
+ <div class="pd-foot"><div><b>오늘의 연못</b><span>${msg}</span></div><em>연꽃 ${dn}/${tot}</em></div>
+ <div class="pd-bar"><i style="width:${tot?Math.round(dn/tot*100):0}%"></i></div>
+ </section>`;
+}
 function vToday(){
  const p=prefs(),t=today(),d=S.schDay||t,isT=d===t,dd=parse(d),MG=ctxMsg(msgOff),now=hm(new Date()),DY=doodOn(d)?dayInfo(d):null;
  const wx=isT&&p.showWeather&&WX&&WX.key===`${p.lat},${p.lon}`&&WX.t!=null?WX:null,[wn,wi]=wx?WCODE(wx.code):['',''];
@@ -2740,7 +2839,7 @@ function vToday(){
  ${more?`<button class="td-m" data-act="tdAll">${rows.length-LIM}개 더 보기</button>`:''}
  ${done.length?`<details class="td-x"><summary>끝낸 일 ${done.length}개</summary>${done.map(tRow).join('')}</details>`:''}
  ${rt.length?`<details class="td-x" ${S.tdR?'open':''} data-det="tdR"><summary>정기 업무 ${rl.length?`${rl.length}개 남음`:'모두 확인했어요'}<span class="td-b"><i style="width:${Math.round((rt.length-rl.length)/rt.length*100)}%"></i></span></summary>${CYCLES.map(([c,l])=>{const x=rt.filter(r=>r.cycle===c);return x.length?`<p class="td-c">${l}</p>${x.map(r=>`<div class="td-r ${isChecked(r)?'done':''}"><input type="checkbox" class="chk" data-act="toggleRoutine" data-id="${r.id}" ${isChecked(r)?'checked':''} aria-label="완료"><button data-act="editRoutine" data-id="${r.id}"><b>${esc(r.title)}</b></button></div>`).join('')}`:''}).join('')}</details>`:''}</section>
- </div><div class="tdr">${isT?petCard()+stCard():''}${isT?`${qk.length?`<nav class="tq" aria-label="바로 가기">${qk.map(k=>qkBtn(k,att,t)).join('')}</nav>`:''}
+ </div><div class="tdr">${isT?pondCard()+petCard()+stCard():''}${isT?`${qk.length?`<nav class="tq" aria-label="바로 가기">${qk.map(k=>qkBtn(k,att,t)).join('')}</nav>`:''}
  ${up.length?`<section class="tu"><h2>다가오는 일</h2>${up.slice(0,3).map(u=>`<button ${u.a}><em class="${u.i<=3?'soon':''}">D-${u.i}</em><b>${esc(u.n)}</b><small>${fmtDate(u.k).replace(/^\d+년 /,'')} · ${u.s}</small></button>`).join('')}</section>`:''}
  ${p.homeMoney!==false||p.homeOt!==false?`<div class="tm">${p.homeMoney!==false?`<button data-go="money"><small>이번 달 지출</small><b>${spend.toLocaleString()}<i>원</i></b><span>${lastM?`지난달 이맘때보다 ${wonS(Math.abs(spend-lastM))}원 ${spend>lastM?'많아요':'적어요'}`:spend?'살림에서 자세히':'아직 기록이 없어요'}</span></button>`:''}${p.homeOt!==false?`<button data-go="work"><small>이번 달 초과근무</small><b>${Math.round(otH*10)/10}<i>시간</i></b><span>${otH?`예상 수당 ${wonS(payCalc(ym).total)}원`:'아직 기록이 없어요'}</span></button>`:''}</div>`:''}${quoteCard()}`:''}</div></div>`}
 /* v13: 화면·도구 찾기 목록 (검색용 낱말 포함) */
@@ -4489,11 +4588,11 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
   const say=D.late.length?`기한이 지난 일 ${D.late.length}개부터 정리하면 좋아요.`:D.td.length?`오늘 마감 ${D.td.length}개가 있어요.`:'오늘 급한 마감은 없어요.';
   return `<div class="dk L-deadline">${head}<section class="dk-strip"><div><b>${D.late.length}</b><span>기한 지남</span></div><div><b>${D.td.length}</b><span>오늘 마감</span></div><div><b>${D.wk.length}</b><span>이번 주 마감</span></div><div><b>${inb}</b><span>공문 대기</span></div><p>${say}</p></section><div class="dk-grid g2">${dkDeadlines(12)}<div class="dk-col">${dkToday()}${dkAttend()}${dkInbox()}</div></div></div>`}
  if(L==='flow')return `<div class="dk L-flow">${head}${dkFlowBar()}<div class="dk-grid g3"><section class="card dk-c dk-nowc"><h2>지금 할 일</h2>${nxt?`<div class="dk-nx"><input type="checkbox" class="chk" data-act="toggleTask" data-id="${nxt.id}" aria-label="완료"><button data-act="editTask" data-id="${nxt.id}"><b>${esc(nxt.title)}</b><small>${nxt.due_date?fmtDate(nxt.due_date)+' 마감':'마감 없음'}</small></button></div>`:'<p>지금 급한 일은 없어요</p>'}<button class="btn sm" data-act="ftQuick">집중 시작</button></section>${dkDeadlines(3)}<div class="dk-col">${dkInbox()}${dkUpcoming(5)}</div></div></div>`;
- return `<div class="dk L-today">${nxHero()}${head}<div class="dk-grid g2r">${dkToday()}<div class="dk-col">${dkDeadlines(5)}${dkInbox()}${dkUpcoming(7)}</div></div></div>`}
+ return `<div class="dk L-today">${nxHero()}${head}<div class="dk-grid g2r">${dkToday()}<div class="dk-col">${pondCard()}${dkDeadlines(5)}${dkInbox()}${dkUpcoming(7)}</div></div></div>`}
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.25.0',CACHE_VER='lotto-planner-13-25-0';
+const APP_VER='13.25.1',CACHE_VER='lotto-planner-13-25-1';
 /* v13.23: 지훈 계정 전용 — 정보공개 처리대장 바로 가기(다른 계정·체험 모드에는 안 보임) */
 const FOI_OWNER='35b566da-a786-4399-a8b2-750b9a30fdbf',FOI_URL='https://hooneasy95.github.io/foi/';
 const foiOn=()=>mode==='sb'&&!!user&&user.id===FOI_OWNER&&ACC.me?.id===FOI_OWNER&&ACC.me?.status==='approved'&&!!ACC.me?.is_admin;
@@ -4562,7 +4661,7 @@ function vSched(){
   ${sh.length?`<div class="list" style="margin-top:.4rem">${sh.map(shRow).join('')}</div>`:''}
   <form class="quick sc-q" id="quickForm"><input id="quickIn" placeholder="예: 금요일 3시 본부 회의" autocomplete="off" aria-label="일정 빠른 입력"><button type="button" class="ib" data-act="voice" aria-label="말로 입력">${icon('mic')}</button><button class="btn pri">추가</button></form>
   <p class="qhint">시간을 쓰면 일정, 안 쓰면 할 일이 돼요. 업무·개인은 알아서 나눠요.</p></section>
- <section class="card sc-side"><div class="wd-h"><h2>${d===t?'오늘 할 일':'이날 할 일'}</h2><span class="spacer"></span><button class="btn sm" data-act="spGo" data-v="work">업무 →</button></div>
+ <section class="card sc-side">${d===t?pondCard():''}<div class="wd-h"><h2>${d===t?'오늘 할 일':'이날 할 일'}</h2><span class="spacer"></span><button class="btn sm" data-act="spGo" data-v="work">업무 →</button></div>
   ${ts.length?ts.map(x=>`<label class="sc-task ${x.done_at?'done':''}"><input type="checkbox" class="chk" data-act="toggleTask" data-id="${x.id}" ${x.done_at?'checked':''}><span data-act="editTask" data-id="${x.id}"><b>${flag(x)}${esc(x.title)}</b><small class="${areaOf(x)==='work'?'w':'l'}">${areaOf(x)==='work'?'업무':'개인'}${x.due_date<d?' · '+ddayLab(x.due_date):''}</small></span></label>`).join(''):'<p class="small muted" style="margin:.4rem 0">없어요</p>'}
   <h2 style="margin:1rem 0 .4rem">다가오는 7일</h2>${up.join('')||'<p class="small muted" style="margin:.2rem 0">7일 안에 잡힌 일정이 없어요</p>'}</section></div></div>`;
 }
@@ -5395,7 +5494,7 @@ function qkMenu(k){const q=qkList(),i=q.indexOf(k),B=(m,l,off,c='')=>`<button ty
   if(m==='reset'){await homeSet('homeQk',null,'바로 가기를 처음대로 돌렸어요');return}
   if(m==='hide'){n.splice(i,1);await homeSet('homeQk',n,'첫 화면에서 뺐어요. 설정에서 다시 넣을 수 있어요');return}
   const j=m==='prev'?i-1:i+1;[n[i],n[j]]=[n[j],n[i]];await homeSet('homeQk',n,'순서를 바꿨어요')})}
-const HCARD=[['.inbban','homeInb','정리한 공문 알림'],['.st-card','stHome','공부 카드','목표 시간·과목 수정',()=>stSubsDlg()],['.pt-c','petHome','로또 돌봄 카드','하루 산책·밥 횟수 수정',()=>petInfoDlg()],['.tm [data-go=money]','homeMoney','이번 달 지출'],['.tm [data-go=work]','homeOt','이번 달 초과근무']];
+const HCARD=[['.inbban','homeInb','정리한 공문 알림'],['.st-card','stHome','공부 카드','목표 시간·과목 수정',()=>stSubsDlg()],['.pt-c','petHome','로또 돌봄 카드','하루 산책·밥 횟수 수정',()=>petInfoDlg()],['.tm [data-go=money]','homeMoney','이번 달 지출'],['.tm [data-go=work]','homeOt','이번 달 초과근무'],['.pond-c','homePond','오늘의 연못 카드']];
 function hcMenu(h){const[,k,l,el,ef]=h;
  openDlg(`<h2>${esc(termText(l))}</h2><div class="mm-list">${el?`<button type="button" class="btn" data-m="edit">${el}</button>`:''}<button type="button" class="btn danger" data-m="hide">첫 화면에서 숨기기</button></div><p class="small muted" style="margin:0">숨겨도 기록은 지워지지 않아요.</p><div class="row"><span class="spacer"></span><button class="btn ghost sm" value="cancel">닫기</button></div>`,async()=>{});
  const e=body.querySelector('[data-m=edit]');if(e)e.onclick=()=>ef();
@@ -5747,7 +5846,7 @@ function vSettings(){
  <div class="card"><h2>카카오톡 공유</h2><p class="small muted" style="margin:.2rem 0 .6rem">키가 없어도 휴대폰 공유 창에서 카톡을 골라 보낼 수 있어요. 카카오 개발자 사이트에서 받은 JavaScript 키를 넣으면 카톡 카드 모양으로 보내져요.</p><div class="row"><span class="small">${kakaoKeyOf()?'카카오 카드 공유 켜짐 ✓':'키 없음 (공유 창 방식)'}</span><span class="spacer"></span><button class="btn sm" data-act="kakaoKey">${prefs().kakaoKey?'키 바꾸기':'키 넣기'}</button></div></div>
  <div class="card"><h2>움직임과 그림</h2>${fxLow()?tg('fxForce','움직임 켜기','이 기기는 「움직임 줄이기」가 켜져 있어 그림이 멈춰 있어요. 켜면 이 앱에서는 움직여요'):''}${tg('fxDay','오늘의 로또 그림','날마다 다른 그림이 첫 화면 위에 나와요. 기념일·명절·절기에는 그날 그림으로 바뀌어요')}<div class="row" style="margin:.3rem 0 .6rem"><span style="flex:1"><b>가족 생일</b><br><span class="small muted">그날은 생일 축하 그림이 나와요</span></span><button class="btn sm" data-act="famDlg">보기 · 넣기</button></div>${tg('fxLotto','로또가 돌아다니기','가끔 화면 아래를 지나가고, 할 일을 끝내면 축하해 줘요')}${tg('fxSky','날씨 효과','비나 눈이 올 때, 맑은 밤에 배경이 살짝 움직여요')}</div>
  <div class="card"><h2>화면에 보일 것</h2>${tg('showShift','근무 배지')}${tg('showOvertime','초과근무')}${tg('showHolidays','공휴일','2026~2027년, 참고용')}${tg('showEvents','일정')}${tg('showTasks','달력에 할 일')}${tg('showHabits','운동 표시')}${tg('showRoutines',esc(L('routines')))}${tg('keepOcrText','영수증 글자 메모에 남기기','사진에서 읽은 글자를 내역 메모에 함께 저장해요. 사진 자체는 저장하지 않아요')}${tg('showWeather','날씨·미세먼지','오늘 화면 위에 보여요. 지역은 「글씨 · 화면」의 지역을 따라가요')}${tg('showPartners','연결 계정 일정','상대가 공유를 켠 일정만 보여요')}${tg('showQuote','명언·응원 문구','홈 아래에 나와요. 들어올 때마다 바뀌고, 누르면 다음 문구')}<label class="f" style="margin:.4rem 0 .6rem">문구 종류<select data-pref-sel="quoteCat">${[['all','전부'],['quote','명언'],['cheer','응원'],['life','인생 조언'],['bitter','쓴소리']].map(([k,l])=>`<option value="${k}" ${(p.quoteCat||'all')===k?'selected':''}>${l}</option>`).join('')}</select></label>${tg('showCycle',esc(L('cycle')),'켜면 「앱」 화면과 달력에 나와요. 꺼도 「더보기」에서 바로 들어갈 수 있어요')}${tg('showPeek','화면 아래 로또 한마디')}${tg('showCharacters','로또 캐릭터')}
-  <h2 style="margin-top:1rem">첫 화면 카드</h2><p class="small muted">켜고 끄면 첫 화면에 바로 반영돼요. 아내 근무는 일 시작하면 켜세요.</p>${tg('homeMe','내 근무 표시','휴대폰에서는 교대근무일 때만 보여요')}${tg('homeWife','아내 근무 표시','일 시작 전에는 꺼 두세요')}${tg('homeTasks','오늘 할 일')}${tg('homeMoney','이번 달 지출')}${tg('homeOt','이번 달 초과근무')}${tg('homeInb','정리한 공문 알림')}${tg('stHome','공부 카드','과목을 넣어야 나와요')}${tg('petHome','로또 돌봄 카드')}<div class="row" style="margin:.6rem 0"><span style="flex:1"><b>바로 가기 단추</b><br><span class="small muted">첫 화면에서 꾹 눌러도 바꿀 수 있어요</span></span><button type="button" class="btn sm" data-act="qkAll">고르기</button></div><h2 style="margin-top:1rem">첫 화면</h2>${tg('dashStats','숫자 요약')}${tg('dashToday','오늘 할 일·일정')}${tg('dashWork','근무 미리보기')}${tg('dashHabits','운동 체크')}${tg('dashRoutines',esc(L('routines'))+' 요약')}${tg('dashFocus','집중 타이머')}${tg('dashAttend','출퇴근 버튼')}${tg('dashMatrix','중요·급함 나눠 보기')}
+  <h2 style="margin-top:1rem">첫 화면 카드</h2><p class="small muted">켜고 끄면 첫 화면에 바로 반영돼요. 아내 근무는 일 시작하면 켜세요.</p>${tg('homeMe','내 근무 표시','휴대폰에서는 교대근무일 때만 보여요')}${tg('homeWife','아내 근무 표시','일 시작 전에는 꺼 두세요')}${tg('homeTasks','오늘 할 일')}${tg('homeMoney','이번 달 지출')}${tg('homeOt','이번 달 초과근무')}${tg('homeInb','정리한 공문 알림')}${tg('stHome','공부 카드','과목을 넣어야 나와요')}${tg('petHome','로또 돌봄 카드')}${tg('homePond','오늘의 연못 카드','할 일을 끝낼수록 연꽃이 피어요')}<div class="row" style="margin:.6rem 0"><span style="flex:1"><b>바로 가기 단추</b><br><span class="small muted">첫 화면에서 꾹 눌러도 바꿀 수 있어요</span></span><button type="button" class="btn sm" data-act="qkAll">고르기</button></div><h2 style="margin-top:1rem">첫 화면</h2>${tg('dashStats','숫자 요약')}${tg('dashToday','오늘 할 일·일정')}${tg('dashWork','근무 미리보기')}${tg('dashHabits','운동 체크')}${tg('dashRoutines',esc(L('routines'))+' 요약')}${tg('dashFocus','집중 타이머')}${tg('dashAttend','출퇴근 버튼')}${tg('dashMatrix','중요·급함 나눠 보기')}
   ${tg('notify','알림','앱이 열려 있을 때만 (휴대폰 앱 버전에서 꺼져 있어도 오게 할 예정)')}</div>
  <div class="card"><h2>메뉴 이름</h2><p class="small muted">원하는 이름으로 바꿀 수 있어요. 비우면 기본 이름으로 돌아가요.</p>
   <div class="two">${Object.keys(DEFAULT_LABELS).map(k=>`<label class="f">${k==='app'?'앱 이름':DEFAULT_LABELS[k]}<input data-label="${k}" value="${esc(p.labels?.[k]||'')}" placeholder="${esc(termText(DEFAULT_LABELS[k]))}"></label>`).join('')}</div></div>
