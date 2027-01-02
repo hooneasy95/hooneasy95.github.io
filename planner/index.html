@@ -682,7 +682,7 @@ dialog.docfull{width:min(860px,100vw);max-width:100vw;height:100dvh;max-height:1
 .hlog{margin-top:.5rem;padding:.6rem .7rem;border-radius:.8rem;background:var(--hover);display:grid;gap:.4rem}.hlog .row{gap:.4rem}.hlog input,.hlog select{min-width:0}.hl-list{margin:.4rem 0 0;font-size:.85rem;color:var(--sub)}
 .mo-off{font-style:normal;font-size:.7rem;font-weight:700;padding:.05rem .35rem;border-radius:.35rem;background:var(--hover);color:var(--sub);margin-left:.25rem}
 .aptile.dragging,.tltile.dragging{opacity:.45;outline:2px dashed var(--sp,#5c7cfa)}body.dnd-on{cursor:grabbing;user-select:none}
-#root .td-r,#root .tu button,#root .item:not([data-pick]),#root .st-ex,.td .tq button,.td .st-card,.td .inbban,.td .pt-c,.td .tm button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.g-r{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.g-r.picked{padding-right:.55rem;background:var(--accsoft);border-radius:.7rem;outline:2px solid var(--acc);outline-offset:-2px}.g-r.nopick{opacity:.45}.g-r .pickbox{margin-left:.45rem;flex:none}.lpm-on{opacity:.72;transition:opacity .3s .12s}
+#root .td-r,#root .tu button,#root .item:not([data-pick]),#root .st-ex,.td .tq button,.td .st-card,.td .inbban,.td .pt-c,.td .tm button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.g-r{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.g-r.picked{padding-right:.55rem;background:var(--accsoft);border-radius:.7rem;outline:2px solid var(--acc);outline-offset:-2px}.g-r.nopick{opacity:.45}.g-r .pickbox{margin-left:.45rem;flex:none}.lpm-on{opacity:.72;transition:opacity .3s .12s,transform .3s .12s}[data-lp-del]{-webkit-touch-callout:none;user-select:none}[data-lp-del].lpm-on{transform:scale(.99)}
 [data-dnd]{-webkit-touch-callout:none;user-select:none}.mhid{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.7rem 0 0}.mtip{margin:.5rem 0 0;font-size:.74rem}.mm-list{display:grid;gap:.45rem}.mm-list .btn{justify-content:flex-start}
 
 :root[data-desk=glass] .app{grid-template-columns:7.2rem minmax(0,1fr)}
@@ -4592,7 +4592,7 @@ function vDeskHome(L){const t=today(),D=dkDue(),now=new Date(),hour=now.getHours
 
 
 /* ===== v12 전면 개편 ===== */
-const APP_VER='13.25.2',CACHE_VER='lotto-planner-13-25-2';
+const APP_VER='13.25.3',CACHE_VER='lotto-planner-13-25-3';
 /* v13.23: 지훈 계정 전용 — 정보공개 처리대장 바로 가기(다른 계정·체험 모드에는 안 보임) */
 const FOI_OWNER='35b566da-a786-4399-a8b2-750b9a30fdbf',FOI_URL='https://hooneasy95.github.io/foi/';
 const foiOn=()=>mode==='sb'&&!!user&&user.id===FOI_OWNER&&ACC.me?.id===FOI_OWNER&&ACC.me?.status==='approved'&&!!ACC.me?.is_admin;
@@ -4947,9 +4947,9 @@ function cardSpent(c,ym){const st=+c.startDay||1;let from,to;if(st<=1){from=ym+'
  return DB.money_txns.filter(t=>!t.deleted_at&&t.kind===0&&!t.exclude&&t.date>=from&&t.date<=to&&keys.some(k=>(t.method||'').includes(k))&&!(c.skip||'').split(',').map(x=>x.trim()).filter(Boolean).some(k=>(t.main||'').includes(k)||(t.merchant||'').includes(k))).reduce((a,t)=>a+(+t.amount||0),0)}
 function mCards(){
  const cs=cardsCfg(),ym=MS.mon;
- return monNav()+`<div class="row" style="margin-bottom:.7rem"><p class="small muted" style="margin:0;flex:1">결제수단 이름에 카드 이름이 들어간 지출을 모아 이번 달 실적을 계산해요. 실적 제외 항목(예: 아파트관리비, 세금)도 적어 둘 수 있어요.</p><button class="btn pri sm" data-act="editCard">+ 카드</button></div>
+ return monNav()+`<div class="row" style="margin-bottom:.7rem"><p class="small muted" style="margin:0;flex:1">결제수단 이름에 카드 이름이 들어간 지출을 모아 이번 달 실적을 계산해요. 실적 제외 항목(예: 아파트관리비, 세금)도 적어 둘 수 있어요. 카드를 꾹 누르면 지울 수 있어요.</p><button class="btn pri sm" data-act="editCard">+ 카드</button></div>
  ${cs.length?`<div class="grid g2">${cs.map((c,i)=>{const sp=cardSpent(c,ym),tiers=(c.tiers||[]).slice().sort((a,b)=>a.amt-b.amt),goal=+c.goal||tiers.at(-1)?.amt||0,next=tiers.find(t=>sp<t.amt),got=tiers.filter(t=>sp>=t.amt).at(-1),p=goal?Math.min(100,sp/goal*100):0;
-  return `<div class="card"><div class="row"><span class="mico" style="--c:#ffa8a8">${icon('money')}</span><h2 style="margin:0;flex:1">${esc(c.name)}</h2><button class="btn ghost sm" data-act="editCard" data-v="${i}">고치기</button></div>
+  return `<div class="card" data-lp-del="card:${i}" title="꾹 누르면 지울 수 있어요"><div class="row"><span class="mico" style="--c:#ffa8a8">${icon('money')}</span><h2 style="margin:0;flex:1">${esc(c.name)}</h2><button class="btn ghost sm" data-act="editCard" data-v="${i}">고치기</button></div>
   <div class="row" style="margin:.6rem 0 .2rem;align-items:baseline"><b style="font-size:1.5rem">${won(sp)}</b><span class="small muted">/ 목표 ${won(goal)}</span></div><div class="bar" style="height:.6rem"><i style="width:${p}%;${p>=100?'background:var(--ok)':''}"></i></div>
   <p class="small" style="margin:.5rem 0 0;font-weight:750;color:${next?'var(--accink)':'var(--ok)'}">${next?`${won(next.amt-sp)} 더 쓰면 「${esc(next.benefit||'다음 혜택')}」`:goal?'이번 달 실적을 채웠어요':'목표를 넣어 주세요'}</p>
   ${tiers.length?`<div class="list" style="margin-top:.4rem">${tiers.map(t=>`<div class="item" style="padding:.35rem .2rem"><span class="dot" style="background:${sp>=t.amt?'var(--ok)':'var(--line)'}"></span><div class="t" style="cursor:default"><span class="tt">${wonS(t.amt)}원 이상</span><div class="meta"><span>${esc(t.benefit||'')}</span></div></div>${sp>=t.amt?'<b class="small" style="color:var(--ok)">달성</b>':''}</div>`).join('')}</div>`:''}
@@ -5505,10 +5505,22 @@ const ACT_RUN=(a,id)=>{const b=document.createElement('button');b.hidden=true;b.
 let LPM_T=null,LPM_EAT=false,LPM_EL=null;
 function lpmHit(t){
  if(!t?.closest||!mode||S.pick||S.bEdit||dlg.open||!t.closest('#root')||t.closest('input,select,textarea,[data-pick],[draggable=true]'))return null;
+ const lp=t.closest('[data-lp-del]');if(lp&&!t.closest('button'))return lp;
  const hc=lpmHome(t);if(hc)return hc;const own=t.closest('[data-act]');let el=own&&LPM_ED[own.dataset.act]?own:null;
  if(!own){const r=t.closest('.td-r,.item');el=r&&[...r.querySelectorAll('[data-act]')].find(x=>LPM_ED[x.dataset.act])||null}
  if(!el||(el.dataset.act==='editAtt'?!attOn(el.dataset.day):!el.dataset.id))return null;return el}
+function lpDelDlg(spec){
+ const cut=spec.indexOf(':'),kind=spec.slice(0,cut),key=spec.slice(cut+1);
+ if(kind==='card'){
+  const c=cardsCfg()[+key];if(!c)return;const name=c.name||'이 카드';
+  openDlg(`<h2>「${esc(name)}」 카드를 지울까요?</h2><p class="small muted" style="margin:0">카드 실적 목록에서만 지워져요. 지출 기록은 그대로 남아요.</p><div class="mm-list" style="margin-top:.7rem"><button type="button" class="btn danger" data-m="del">삭제</button></div><div class="row" style="margin-top:.6rem"><span class="spacer"></span><button class="btn ghost sm" value="cancel">닫기</button></div>`,async()=>{});
+  body.querySelector('[data-m=del]').onclick=async()=>{dlg.close();const cs=cardsCfg().slice();let idx=+key;if(cs[idx]?.name!==name)idx=cs.findIndex(x=>x.name===name);if(idx<0)return;cs.splice(idx,1);await setPref('cards',cs);render();toast('카드를 지웠어요')};return}
+ const t=DB.money_txns.find(x=>x.id===key&&!x.deleted_at);if(!t)return;
+ const name=t.merchant||t.sub||t.main||KIND[t.kind];
+ openDlg(`<h2>「${esc(name)}」 내역을 지울까요?</h2><p class="small muted" style="margin:0">${esc(fmtDate(t.date))} · ${esc(t.main||'')} · ${won(t.amount)}</p><div class="mm-list" style="margin-top:.7rem"><button type="button" class="btn danger" data-m="del">삭제</button></div><div class="row" style="margin-top:.6rem"><span class="spacer"></span><button class="btn ghost sm" value="cancel">닫기</button></div>`,async()=>{});
+ body.querySelector('[data-m=del]').onclick=async()=>{dlg.close();await softDel('money_txns',t);render()}}
 function lpmOpen(el){
+ if(el.dataset.lpDel){lpDelDlg(el.dataset.lpDel);return}
  if(el.dataset.qk){qkMenu(el.dataset.qk);return}const hc=el.closest('.td')&&HCARD.find(h=>el.matches(h[0]));if(hc){hcMenu(hc);return}
  const{act:a,id,day}=el.dataset,row=a==='editEvent'?DB.events.find(x=>x.id===id):a==='editTask'?DB.tasks.find(x=>x.id===id):null;
  const name=(row?.title||(el.querySelector('.tt,b')||el).textContent||'').trim().replace(/^고치기$/,'이 항목').slice(0,60);
@@ -6134,7 +6146,7 @@ function donut(parts,total){
  return `<svg viewBox="0 0 100 100" style="width:9rem;height:9rem;transform:rotate(-90deg);flex:none" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--hover)" stroke-width="14"/>${parts.map(([,v,c])=>{const l=total?v/total*C:0;const h=`<circle cx="50" cy="50" r="40" fill="none" stroke="${esc(c)}" stroke-width="14" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-off}"/>`;off+=l;return h}).join('')}</svg>`;
 }
 function txRow(t){const c=mcolor(t.main),mine=t.user_id===user?.id||mode==='demo'&&!t.user_id||t.user_id==='demo'||!t.user_id;
- return `<div class="item" ${mine?`data-act="editTx" data-id="${t.id}" style="cursor:pointer"`:''}><span class="mico" style="--c:${esc(c)}">${esc((t.main||'?').slice(0,1))}</span><div class="t"><span class="tt">${esc(t.merchant||t.sub||t.main||KIND[t.kind])}</span><div class="meta"><span>${esc(t.main||'')}${t.sub?' · '+esc(t.sub):''}</span>${t.method?`<span>· ${esc(t.method)}</span>`:''}${t.recurring_id?'<span class="tag" style="background:var(--accsoft);color:var(--acc)">고정</span>':''}${t.exclude?'<span>· 통계 제외</span>':''}${!mine?`<span class="tag" style="background:var(--hover);color:var(--ink)">${esc(nameOf(t.user_id))}</span>`:''}${t.memo?`<span>· ${esc(t.memo.slice(0,30))}</span>`:''}</div></div><b class="amt ${t.kind===1?'inc':t.kind===2?'trf':''}">${t.kind===0?'-':t.kind===1?'+':''}${won(t.amount)}</b></div>`}
+ return `<div class="item" ${mine?`data-act="editTx" data-id="${t.id}" data-lp-del="tx:${t.id}" title="꾹 누르면 지울 수 있어요" style="cursor:pointer"`:''}><span class="mico" style="--c:${esc(c)}">${esc((t.main||'?').slice(0,1))}</span><div class="t"><span class="tt">${esc(t.merchant||t.sub||t.main||KIND[t.kind])}</span><div class="meta"><span>${esc(t.main||'')}${t.sub?' · '+esc(t.sub):''}</span>${t.method?`<span>· ${esc(t.method)}</span>`:''}${t.recurring_id?'<span class="tag" style="background:var(--accsoft);color:var(--acc)">고정</span>':''}${t.exclude?'<span>· 통계 제외</span>':''}${!mine?`<span class="tag" style="background:var(--hover);color:var(--ink)">${esc(nameOf(t.user_id))}</span>`:''}${t.memo?`<span>· ${esc(t.memo.slice(0,30))}</span>`:''}</div></div><b class="amt ${t.kind===1?'inc':t.kind===2?'trf':''}">${t.kind===0?'-':t.kind===1?'+':''}${won(t.amount)}</b></div>`}
 function vMoney(){
  const tabs=[['home','요약'],['list','내역'],['budget','예산'],['cards','카드 실적'],['assets','보유 현황'],['fixed','고정지출'],['stats','통계'],['report','분석 보고서']];
  const ps=mpartners();
